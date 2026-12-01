@@ -1,7 +1,6 @@
 const barlow = "'Barlow Condensed', sans-serif";
 
 const proofLines = [
-  'Kroma Wellness signed as the first founding brand.',
   'NCTR Merch earns today.',
   'Crescendo status opens with your first 360LOCK.',
 ];

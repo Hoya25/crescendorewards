@@ -30,9 +30,6 @@ export function Section5Engines() {
             </div>
           ))}
         </div>
-        <p className="mt-8" style={{ fontFamily: dmSans, fontSize: '14px', color: 'var(--landing-muted)' }}>
-          Kroma Wellness signed as the first founding brand.
-        </p>
       </div>
     </section>
   );

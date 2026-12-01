@@ -17,9 +17,6 @@ export function WellnessRewardsSection() {
             <h2 className="text-xl font-bold uppercase mt-1 text-white" style={{ fontFamily: '"Barlow Condensed", sans-serif' }}>
               KROMA WELLNESS
             </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Kroma Wellness signed as the first founding brand.
-            </p>
           </div>
           <a
             href="https://kromawellness.com"
