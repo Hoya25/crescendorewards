@@ -67,3 +67,7 @@ verify_jwt = false
 # Public submission share page data — anon-callable, returns only safe fields
 [functions.get-public-submission]
 verify_jwt = false
+
+# Ally Path step 01 — public form, validated + rate limited in code
+[functions.submit-ally-application]
+verify_jwt = false

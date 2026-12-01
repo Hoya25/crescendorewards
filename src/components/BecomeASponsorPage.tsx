@@ -101,7 +101,7 @@ export function BecomeASponsorPage() {
             </div>
             <CardTitle>Application Submitted!</CardTitle>
             <CardDescription>
-              We'll review your application within 24-48 hours and get back to you via email.
+              Received. We read every application ourselves and will reply by email.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -347,7 +347,7 @@ export function BecomeASponsorPage() {
         <div className="max-w-2xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4">Apply to Become a Sponsor</h2>
           <p className="text-center text-muted-foreground mb-8">
-            Fill out the form below and we'll get back to you within 24-48 hours.
+            Fill out the form below and we will reply by email.
           </p>
           
           {!profile && (
@@ -484,7 +484,7 @@ export function BecomeASponsorPage() {
               { q: 'How do I get paid?', a: 'For contributed rewards, you receive NCTR when members claim your rewards. These can be used within our ecosystem or converted.' },
               { q: 'Can individuals sponsor?', a: 'Yes! Anyone can become a sponsor. Individual contributors are welcome to support the community with personal contributions.' },
               { q: 'How are members verified?', a: 'Members earn access through active participation in the community. They commit NCTR to demonstrate long-term involvement.' },
-              { q: 'What\'s the approval process?', a: 'We review all applications within 24-48 hours. Approved sponsors can immediately start listing rewards.' },
+              { q: 'What\'s the approval process?', a: 'We read every application ourselves and reply by email. Approved sponsors can start listing rewards.' },
             ].map((faq, i) => (
               <Card key={i}>
                 <CardHeader className="pb-2">

@@ -410,7 +410,7 @@ export function useSponsor(): UseSponsorReturn {
       if (error) throw error;
 
       await fetchSponsorData();
-      toast.success('Application submitted! We\'ll review it within 24-48 hours.');
+      toast.success('Application received. We read every application ourselves.');
       return true;
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to submit application';

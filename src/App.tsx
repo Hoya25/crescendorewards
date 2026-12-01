@@ -39,7 +39,7 @@ const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ defau
 const EarnNCTR = lazy(() => import('./components/EarnNCTR').then(m => ({ default: m.EarnNCTR })));
 const RewardsPool = lazy(() => import('./components/RewardsPool').then(m => ({ default: m.RewardsPool })));
 const SponsorsPage = lazy(() => import('./components/SponsorsPage').then(m => ({ default: m.SponsorsPage })));
-const BecomeASponsorPage = lazy(() => import('./components/BecomeASponsorPage').then(m => ({ default: m.BecomeASponsorPage })));
+const AllyPathRoute = lazy(() => import('./components/sponsor/AllyPathRoute').then(m => ({ default: m.AllyPathRoute })));
 const SponsorProfilePage = lazy(() => import('./components/SponsorProfilePage').then(m => ({ default: m.SponsorProfilePage })));
 const SponsorDashboard = lazy(() => import('./components/sponsor/SponsorDashboard').then(m => ({ default: m.SponsorDashboard })));
 const SponsorProfileEditor = lazy(() => import('./components/sponsor/SponsorProfileEditor'));
@@ -295,9 +295,9 @@ function AppRoutes() {
               path="/become-sponsor" 
               element={
                 isAuthenticated ? (
-                  <AppLayout><BecomeASponsorPage /></AppLayout>
+                  <AppLayout><AllyPathRoute /></AppLayout>
                 ) : (
-                  <BecomeASponsorPage />
+                  <AllyPathRoute />
                 )
               } 
             />

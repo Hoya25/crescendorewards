@@ -441,6 +441,28 @@ export type Database = {
         }
         Relationships: []
       }
+      ally_application_attempts: {
+        Row: {
+          created_at: string
+          email_hash: string
+          id: number
+          ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email_hash: string
+          id?: number
+          ip_hash: string
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string
+          id?: number
+          ip_hash?: string
+        }
+        Relationships: []
+      }
       auth_nonces: {
         Row: {
           created_at: string
@@ -3107,6 +3129,7 @@ export type Database = {
           reward_origin: string
           reward_type: string
           scheduling_notes: string | null
+          sponsor_id: string | null
           status: string
           status_tier_claims_cost: Json | null
           stock_quantity: number | null
@@ -3151,6 +3174,7 @@ export type Database = {
           reward_origin?: string
           reward_type: string
           scheduling_notes?: string | null
+          sponsor_id?: string | null
           status?: string
           status_tier_claims_cost?: Json | null
           stock_quantity?: number | null
@@ -3194,6 +3218,7 @@ export type Database = {
           reward_origin?: string
           reward_type?: string
           scheduling_notes?: string | null
+          sponsor_id?: string | null
           status?: string
           status_tier_claims_cost?: Json | null
           stock_quantity?: number | null
@@ -3209,6 +3234,13 @@ export type Database = {
             columns: ["parent_submission_id"]
             isOneToOne: false
             referencedRelation: "reward_submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_submissions_sponsor_id_fkey"
+            columns: ["sponsor_id"]
+            isOneToOne: false
+            referencedRelation: "sponsors"
             referencedColumns: ["id"]
           },
           {
@@ -3820,6 +3852,7 @@ export type Database = {
       sponsor_applications: {
         Row: {
           admin_notes: string | null
+          brand_key: string | null
           company_name: string
           contact_email: string
           contact_name: string
@@ -3837,6 +3870,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           admin_notes?: string | null
+          brand_key?: string | null
           company_name: string
           contact_email: string
           contact_name: string
@@ -3853,6 +3887,7 @@ export type Database = {
         }
         Update: {
           admin_notes?: string | null
+          brand_key?: string | null
           company_name?: string
           contact_email?: string
           contact_name?: string
@@ -3923,6 +3958,9 @@ export type Database = {
       }
       sponsors: {
         Row: {
+          application_id: string | null
+          bh_brand_ref: string | null
+          brand_key: string | null
           contact_email: string | null
           cover_image_url: string | null
           created_at: string
@@ -3945,6 +3983,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          application_id?: string | null
+          bh_brand_ref?: string | null
+          brand_key?: string | null
           contact_email?: string | null
           cover_image_url?: string | null
           created_at?: string
@@ -3966,6 +4007,9 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
+          application_id?: string | null
+          bh_brand_ref?: string | null
+          brand_key?: string | null
           contact_email?: string | null
           cover_image_url?: string | null
           created_at?: string
@@ -3987,6 +4031,13 @@ export type Database = {
           website_url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "sponsors_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "sponsor_applications"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sponsors_user_id_fkey"
             columns: ["user_id"]
@@ -4971,6 +5022,10 @@ export type Database = {
         Returns: Json
       }
       claim_signup_bonus: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_sponsor_by_email: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       cleanup_expired_nonces: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -5183,6 +5238,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_ally_path_live: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_current_user_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -5191,6 +5247,7 @@ export type Database = {
       is_reserved_slug: { Args: { slug: string }; Returns: boolean }
       is_self_or_admin: { Args: { p_subject: string }; Returns: boolean }
       is_valid_slug: { Args: { slug: string }; Returns: boolean }
+      my_ally_path_status: { Args: Record<PropertyKey, never>; Returns: string }
       perform_daily_checkin: { Args: Record<PropertyKey, never>; Returns: Json }
       perform_social_share: { Args: { p_platform: string }; Returns: Json }
       process_referral: { Args: { p_referrer_code: string }; Returns: Json }

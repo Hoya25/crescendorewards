@@ -37,6 +37,7 @@ interface SponsorApplication {
   description: string | null;
   type: string;
   intended_contribution: string | null;
+  brand_key?: string | null;
   status: string;
   admin_notes: string | null;
   reviewed_by: string | null;
@@ -75,6 +76,8 @@ export function AdminSponsorApplications() {
   const [reviewingApplication, setReviewingApplication] = useState<SponsorApplication | null>(null);
   const [reviewAction, setReviewAction] = useState<'approve' | 'reject' | 'more_info'>('approve');
   const [adminNotes, setAdminNotes] = useState('');
+  const [brandKey, setBrandKey] = useState('');
+  const [bhBrandRef, setBhBrandRef] = useState('');
   const [processing, setProcessing] = useState(false);
 
   useEffect(() => {
@@ -124,6 +127,8 @@ export function AdminSponsorApplications() {
     setReviewingApplication(application);
     setReviewAction(action);
     setAdminNotes(application.admin_notes || '');
+    setBrandKey(application.brand_key || '');
+    setBhBrandRef('');
     setShowReviewModal(true);
   };
 
@@ -155,6 +160,12 @@ export function AdminSponsorApplications() {
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)/g, '');
 
+        const allyLinkFields = {
+          brand_key: brandKey.trim() || null,
+          application_id: reviewingApplication.id,
+          bh_brand_ref: bhBrandRef.trim() || null,
+        };
+
         const { error: sponsorError } = await supabase
           .from('sponsors')
           .insert({
@@ -167,7 +178,8 @@ export function AdminSponsorApplications() {
             type: reviewingApplication.type,
             is_active: true,
             is_verified: true,
-          });
+            ...allyLinkFields,
+          } as any);
 
         if (sponsorError) {
           // If it's a duplicate slug, try with timestamp
@@ -185,7 +197,8 @@ export function AdminSponsorApplications() {
                 type: reviewingApplication.type,
                 is_active: true,
                 is_verified: true,
-              });
+                ...allyLinkFields,
+              } as any);
             if (retryError) throw retryError;
           } else {
             throw sponsorError;
@@ -469,6 +482,19 @@ export function AdminSponsorApplications() {
                 rows={3}
               />
             </div>
+
+            {reviewAction === 'approve' && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="review-brand-key">Brand key</Label>
+                  <Input id="review-brand-key" value={brandKey} onChange={(e) => setBrandKey(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="review-bh-ref">Bounty Hunter brand ref (optional)</Label>
+                  <Input id="review-bh-ref" value={bhBrandRef} onChange={(e) => setBhBrandRef(e.target.value)} />
+                </div>
+              </div>
+            )}
 
             {reviewAction === 'approve' && (
               <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg">

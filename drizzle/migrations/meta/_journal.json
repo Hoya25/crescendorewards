@@ -85,6 +85,13 @@
       "when": 1795613887115,
       "tag": "0011_phase1e_takedown_support",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796140899373,
+      "tag": "0012_ally_path_phase1",
+      "breakpoints": true
     }
   ]
 }

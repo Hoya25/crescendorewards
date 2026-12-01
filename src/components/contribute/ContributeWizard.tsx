@@ -290,6 +290,18 @@ export function ContributeWizard() {
 
       let insertRow: Record<string, unknown>;
 
+      // Ally Path: brand submissions from a linked, active sponsor carry its id.
+      let brandSponsorId: string | null = null;
+      if (state.is_brand_submission && unifiedProfile?.id) {
+        const { data: sp } = await supabase
+          .from('sponsors')
+          .select('id')
+          .eq('user_id', unifiedProfile.id)
+          .eq('is_active', true)
+          .maybeSingle();
+        brandSponsorId = sp?.id ?? null;
+      }
+
       if (state.is_brand_submission) {
         const claims = state.claims_required as number;
         insertRow = {
@@ -305,6 +317,7 @@ export function ContributeWizard() {
           claims_required: claims,
           nctr_value: 0,
           lock_rate: '360',
+          ...(brandSponsorId ? { sponsor_id: brandSponsorId } : {}),
         };
       } else {
         const floor = state.floor_usd_amount as number;
