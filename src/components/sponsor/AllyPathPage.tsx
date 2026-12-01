@@ -229,10 +229,12 @@ export default function AllyPathPage() {
             )}
           </div>
 
-          <p style={{ fontFamily: barlow, fontWeight: 700, fontSize: 32, lineHeight: 1.1, marginTop: 72, marginBottom: 0 }}>
-            We build it and own it together.
-          </p>
         </div>
+      </section>
+      <section className="w-full px-6 md:px-12 py-24 md:py-32" style={{ backgroundColor: 'var(--nctr-charcoal)' }} data-testid="ally-closing-band">
+        <p className="text-center" style={{ fontFamily: barlow, fontWeight: 700, fontSize: '20px', lineHeight: 1.15, color: 'var(--landing-band-text)', margin: 0 }}>
+          We build it and own it together.
+        </p>
       </section>
       {!user && <LandingFooter />}
     </div>
