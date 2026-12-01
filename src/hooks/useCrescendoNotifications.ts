@@ -31,7 +31,7 @@ export function useCrescendoNotifications() {
       const { data, error } = await supabase
         .from('notifications')
         .select('*')
-        .eq('user_id', profile.id)
+        .eq('user_id', profile.auth_user_id)
         .eq('is_hidden', false)
         .order('created_at', { ascending: false })
         .limit(20);
@@ -86,7 +86,7 @@ export function useCrescendoNotifications() {
       const { error } = await supabase
         .from('notifications')
         .update({ is_read: true })
-        .eq('user_id', profile.id)
+        .eq('user_id', profile.auth_user_id)
         .eq('is_read', false);
 
       if (error) throw error;
@@ -112,7 +112,7 @@ export function useCrescendoNotifications() {
           event: 'INSERT',
           schema: 'public',
           table: 'notifications',
-          filter: `user_id=eq.${profile.id}`,
+          filter: `user_id=eq.${profile.auth_user_id}`,
         },
         (payload) => {
           const newNotification = payload.new as CrescendoNotification;
