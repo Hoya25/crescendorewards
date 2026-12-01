@@ -103,10 +103,25 @@ const TIER_OPTIONS = [
   { value: 'diamond', label: 'Diamond only' },
 ];
 
-export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } = {}) {
+/** Plain line for each resubmit_reward_submission error code. */
+export function resubmitErrorMessage(err: unknown): string {
+  const msg = String((err as any)?.message ?? '');
+  if (/\b(not_owner|not_latest_version|not_editable)\b/.test(msg)) return "This listing can't be edited.";
+  if (/\bmember_contributions_paused\b/.test(msg)) return 'Listing your own reward is coming.';
+  if (/\bsponsor_link_required\b/.test(msg)) return 'Your application is with us. You can pick your first reward as soon as it is confirmed.';
+  if (/\binvalid_[a-z_]+\b/.test(msg)) return 'Check the highlighted fields and try again.';
+  return 'Resubmit failed. Try again.';
+}
+
+type EditReason = { kind: 'changes' | 'declined'; text: string | null };
+
+export function ContributeWizard({ brandMode = false, editId = null }: { brandMode?: boolean; editId?: string | null } = {}) {
   const navigate = useNavigate();
   const { user } = useAuthContext();
   const { profile: unifiedProfile } = useUnifiedUser();
+  const isEdit = !!editId;
+  const [editStatus, setEditStatus] = useState<'loading' | 'ready' | 'blocked'>(isEdit ? 'loading' : 'ready');
+  const [editReason, setEditReason] = useState<EditReason | null>(null);
   // Brand mode (linked sponsor): skip the Individual/Brand question and always submit as a brand.
   const START_STEP: WizardStep = brandMode ? 1 : 'gate';
   const START_STATE: WizardState = brandMode ? { ...INITIAL_STATE, is_brand_submission: true } : INITIAL_STATE;
@@ -119,7 +134,65 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
   // last fetched NCTR price (informational snapshot for submission)
   const lastNctrPrice = useRef<number | null>(null);
 
-  const STORAGE_KEY = user?.id ? `contribute-wizard-${user.id}` : null;
+  // Edits never use the saved new-listing draft.
+  const STORAGE_KEY = user?.id && !isEdit ? `contribute-wizard-${user.id}` : null;
+
+  // Edit mode: load the row and only allow it when resubmit_reward_submission's checks would pass.
+  useEffect(() => {
+    if (!isEdit) return;
+    if (!user?.id) return;
+    let cancelled = false;
+    (async () => {
+      const { data: row } = await supabase
+        .from('reward_submissions')
+        .select('*')
+        .eq('id', editId as string)
+        .maybeSingle();
+      const r: any = row;
+      const editable = !!r && r.user_id === user.id && r.is_latest_version && (
+        r.status === 'rejected' || r.status === 'approved' || (r.status === 'pending' && !!r.change_requested_at)
+      );
+      let allowed = editable;
+      if (allowed) {
+        const { data: isAdmin } = await supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' });
+        if (r.reward_origin === 'contributor' && !isAdmin) {
+          const { data: live } = await supabase.rpc('is_member_contribute_live' as any);
+          allowed = live === true;
+        }
+        if (allowed && r.is_brand_submission && !isAdmin) {
+          // The insert trigger requires an active linked sponsor for brand rows.
+          const { data: sp } = unifiedProfile?.id
+            ? await supabase.from('sponsors').select('id').eq('user_id', unifiedProfile.id).eq('is_active', true).maybeSingle()
+            : { data: null };
+          allowed = !!sp;
+        }
+      }
+      if (cancelled) return;
+      if (!allowed) { setEditStatus('blocked'); return; }
+      setState({
+        is_brand_submission: !!r.is_brand_submission,
+        title: r.title ?? '',
+        description: r.description ?? '',
+        image_urls: Array.isArray(r.image_urls) && r.image_urls.length ? r.image_urls : (r.image_url ? [r.image_url] : []),
+        delivery_method: r.delivery_method ?? null,
+        scheduling_notes: r.scheduling_notes ?? null,
+        fulfillment_timing: r.fulfillment_timing ?? null,
+        fulfillment_days: r.fulfillment_days ?? null,
+        fulfillment_date: r.fulfillment_date ?? null,
+        inventory_type: r.inventory_type ?? null,
+        inventory_count: r.inventory_count ?? null,
+        floor_usd_amount: r.floor_usd_amount ?? null,
+        lock_option: (r.lock_option as LockOption) ?? '360lock',
+        claims_required: r.claims_required ?? null,
+        required_status_tier: r.required_status_tier ?? null,
+      });
+      if (r.status === 'pending' && r.change_requested_at) setEditReason({ kind: 'changes', text: r.change_request_reason ?? null });
+      else if (r.status === 'rejected') setEditReason({ kind: 'declined', text: r.rejection_reason ?? null });
+      setStep(1);
+      setEditStatus('ready');
+    })();
+    return () => { cancelled = true; };
+  }, [isEdit, editId, user?.id, unifiedProfile?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -147,17 +220,19 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.state) setState({ ...START_STATE, ...parsed.state, ...(brandMode ? { is_brand_submission: true } : {}) });
-        if (parsed.step !== undefined) setStep(brandMode && parsed.step === 'gate' ? 1 : parsed.step);
+        if (parsed.step !== undefined && parsed.step !== 'done') setStep(brandMode && parsed.step === 'gate' ? 1 : parsed.step);
       }
     } catch { /* ignore */ }
   }, [STORAGE_KEY]);
 
   useEffect(() => {
     if (!STORAGE_KEY) return;
+    // Never persist the done screen: clear the draft once it shows, so /contribute reopens fresh.
+    if (step === 'done') { sessionStorage.removeItem(STORAGE_KEY); return; }
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ state, step }));
   }, [STORAGE_KEY, state, step]);
 
-  if (!trustLoaded) {
+  if (!trustLoaded || editStatus === 'loading') {
     return (
       <div className="min-h-[60vh] flex items-center justify-center text-neutral-400 font-mono text-sm">
         Loading...
@@ -183,6 +258,17 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
     );
   }
 
+  if (editStatus === 'blocked') {
+    return (
+      <div className="max-w-2xl mx-auto px-6 py-16" data-testid="contribute-edit-blocked">
+        <p className="font-['DM_Sans'] text-lg text-neutral-100 mb-4">This listing can't be edited.</p>
+        <Link to="/my-submissions" className="font-['DM_Sans'] text-sm text-neutral-400 underline underline-offset-4">
+          Back to My Submissions
+        </Link>
+      </div>
+    );
+  }
+
   const showReviewBanner = trustStatus === 'requires_review';
 
   const update = (patch: Partial<WizardState>) => setState((s) => ({ ...s, ...patch }));
@@ -197,7 +283,7 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
 
   const goBack = () => {
     if (step === 'gate' || step === 'done') return;
-    if (step === 1) { if (!brandMode) setStep('gate'); }
+    if (step === 1) { if (!brandMode && !isEdit) setStep('gate'); }
     else setStep(((step as number) - 1) as WizardStep);
   };
 
@@ -251,6 +337,28 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
     }
   };
 
+  // Admin alert for a new pending row; the returned error is checked and logged (non-fatal).
+  const notifyAdmin = async (submissionId: string) => {
+    try {
+      const notifyPromise = supabase.functions.invoke('send-submission-notification', {
+        body: { submissionId, status: 'pending' },
+      });
+      const notifyRes: any = await Promise.race([
+        notifyPromise,
+        new Promise((resolve) => setTimeout(() => resolve({ error: new Error('timeout') }), 10_000)),
+      ]);
+      if (notifyRes?.error) {
+        let body: unknown = null;
+        try { body = await notifyRes.error?.context?.json?.(); } catch { /* no body */ }
+        console.error('send-submission-notification failed (non-fatal):', {
+          submissionId, error: notifyRes.error, body,
+        });
+      }
+    } catch (notifyErr) {
+      console.warn('send-submission-notification failed (non-fatal):', notifyErr);
+    }
+  };
+
   const handleSubmit = async () => {
     if (!user?.id) {
       toast.error('You must be signed in.');
@@ -271,6 +379,39 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
     }
 
     setSubmitting(true);
+    if (isEdit) {
+      try {
+        const fields = {
+          title: state.title.trim(),
+          description: state.description.trim(),
+          image_url: state.image_urls[0] ?? null,
+          image_urls: state.image_urls,
+          delivery_method: state.delivery_method,
+          scheduling_notes: state.scheduling_notes,
+          fulfillment_timing: state.fulfillment_timing,
+          fulfillment_days: state.fulfillment_days,
+          fulfillment_date: state.fulfillment_date,
+          inventory_type: state.inventory_type,
+          inventory_count: state.inventory_count,
+          claims_required: state.claims_required,
+          required_status_tier: state.required_status_tier || null,
+        };
+        const { data: newId, error } = await supabase.rpc('resubmit_reward_submission' as any, {
+          p_parent_id: editId, p_fields: fields,
+        });
+        if (error) throw error;
+        setSubmittedId(newId as string);
+        await notifyAdmin(newId as string);
+        setStep('done');
+        toast.success('Sent for review.');
+      } catch (err) {
+        console.error('Resubmit failed:', err);
+        toast.error(resubmitErrorMessage(err));
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     try {
       const baseRow = {
         user_id: user.id,
@@ -367,28 +508,10 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
       }
 
       // Fire admin notification (non-blocking)
-      try {
-        const notifyPromise = supabase.functions.invoke('send-submission-notification', {
-          body: { submissionId: inserted.id, status: 'pending' },
-        });
-        const notifyRes: any = await Promise.race([
-          notifyPromise,
-          new Promise((resolve) => setTimeout(() => resolve({ error: new Error('timeout') }), 10_000)),
-        ]);
-        if (notifyRes?.error) {
-          let body: unknown = null;
-          try { body = await notifyRes.error?.context?.json?.(); } catch { /* no body */ }
-          console.error('send-submission-notification failed (non-fatal):', {
-            submissionId: inserted.id, error: notifyRes.error, body,
-          });
-        }
-      } catch (notifyErr) {
-        console.warn('send-submission-notification failed (non-fatal):', notifyErr);
-      }
+      await notifyAdmin(inserted.id as string);
 
-      if (STORAGE_KEY) sessionStorage.removeItem(STORAGE_KEY);
       setStep('done');
-      toast.success('Reward submitted for review!');
+      toast.success('Sent for review.');
     } catch (err) {
       console.error('Submission failed:', err);
       const msg = err instanceof Error ? err.message : 'Submission failed. Please try again.';
@@ -458,7 +581,7 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
               </Button>
               <Button
                 variant="outline"
-                onClick={resetWizard}
+                onClick={() => { if (isEdit) navigate('/contribute'); else resetWizard(); }}
                 className="rounded-none border-neutral-700 bg-transparent text-neutral-200 hover:bg-neutral-900"
               >
                 List another
@@ -509,6 +632,17 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
           </div>
         )}
 
+        {isEdit && editReason && step === 1 && (
+          <div className="mb-8 border border-neutral-700 bg-[#131313] px-4 py-3" data-testid="edit-reason">
+            <p className="font-['DM_Mono'] text-xs uppercase tracking-widest text-neutral-500 mb-1">
+              {editReason.kind === 'changes' ? 'What to change' : 'Why it was declined'}
+            </p>
+            {editReason.text && (
+              <p className="font-['DM_Sans'] text-sm text-neutral-200 whitespace-pre-wrap break-words">{editReason.text}</p>
+            )}
+          </div>
+        )}
+
         {step !== 'gate' && (
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
@@ -553,7 +687,7 @@ export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } 
                 disabled={!canAdvance() || submitting}
                 className="rounded-none bg-[#E2FF6D] text-black hover:bg-[#E2FF6D]/90 disabled:opacity-40"
               >
-                {submitting ? <><Loader2 className="animate-spin" /> Submitting...</> : 'List My Reward'}
+                {submitting ? <><Loader2 className="animate-spin" /> Submitting...</> : (isEdit ? 'Resubmit' : 'List My Reward')}
               </Button>
             )}
           </div>

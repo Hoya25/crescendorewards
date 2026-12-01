@@ -153,6 +153,8 @@ export function AdminSubmissions() {
             email
           )
         `)
+        // Latest versions only: an older version never appears twice in the queue (history shows it).
+        .eq('is_latest_version', true)
         .order('created_at', { ascending: false });
 
       if (error) throw error;

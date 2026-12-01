@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { useSponsor } from '@/hooks/useSponsor';
 import { useMemberContributeLive } from '@/hooks/useMemberContributeLive';
@@ -6,6 +6,8 @@ import { ContributeWizard } from './ContributeWizard';
 
 /** Decides the /contribute mode before the wizard renders. */
 export function ContributeEntry() {
+  const [params] = useSearchParams();
+  const editId = params.get('edit');
   const { isAdmin, isLoading: adminLoading } = useAdminRole();
   const { sponsor, loading: sponsorLoading } = useSponsor();
   const { live, loading: liveLoading } = useMemberContributeLive();
@@ -18,6 +20,8 @@ export function ContributeEntry() {
     );
   }
 
+  // Edit mode: the wizard loads the row and applies the same checks as resubmit_reward_submission.
+  if (editId) return <ContributeWizard key={editId} editId={editId} />;
   if (isAdmin) return <ContributeWizard />;
   if (sponsor && sponsor.is_active) return <ContributeWizard brandMode />;
   if (sponsor && !sponsor.is_active) {

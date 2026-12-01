@@ -5315,6 +5315,10 @@ export type Database = {
       perform_social_share: { Args: { p_platform: string }; Returns: Json }
       process_referral: { Args: { p_referrer_code: string }; Returns: Json }
       register_wallet_address: { Args: { p_wallet: string }; Returns: Json }
+      resubmit_reward_submission: {
+        Args: { p_fields: Json; p_parent_id: string }
+        Returns: string
+      }
       reward_submission_content_hash: {
         Args: {
           s: Omit<

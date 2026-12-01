@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
 import { supabase } from '@/lib/supabase';
@@ -18,10 +18,9 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { UpdateRewardModal } from '@/components/UpdateRewardModal';
 import { RewardVersionHistory } from '@/components/RewardVersionHistory';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
-import { ResubmitModal } from '@/components/ResubmitModal';
+import { useContributeAccess } from '@/hooks/useContributeAccess';
 
 interface RewardSubmission {
   id: string;
@@ -63,12 +62,9 @@ export function MySubmissionsPage() {
   const [selectedSubmission, setSelectedSubmission] = useState<RewardSubmission | null>(null);
   const [copied, setCopied] = useState(false);
   const [shareStats, setShareStats] = useState<Record<string, any>>({});
-  const [showUpdateModal, setShowUpdateModal] = useState(false);
-  const [submissionToUpdate, setSubmissionToUpdate] = useState<RewardSubmission | null>(null);
   const [showVersionHistory, setShowVersionHistory] = useState(false);
   const [versionHistoryId, setVersionHistoryId] = useState<string | null>(null);
-  const [showResubmitModal, setShowResubmitModal] = useState(false);
-  const [submissionToResubmit, setSubmissionToResubmit] = useState<RewardSubmission | null>(null);
+  const { canList } = useContributeAccess();
 
   useEffect(() => {
     if (user) {
@@ -256,29 +252,9 @@ export function MySubmissionsPage() {
     }
   };
 
-  const handleUpdateClick = (submission: RewardSubmission) => {
-    setSubmissionToUpdate(submission);
-    setShowUpdateModal(true);
-  };
-
   const handleViewHistory = (submissionId: string) => {
     setVersionHistoryId(submissionId);
     setShowVersionHistory(true);
-  };
-
-  const handleUpdateSuccess = () => {
-    fetchSubmissions();
-    setShowUpdateModal(false);
-  };
-
-  const handleResubmitClick = (submission: RewardSubmission) => {
-    setSubmissionToResubmit(submission);
-    setShowResubmitModal(true);
-  };
-
-  const handleResubmitSuccess = () => {
-    fetchSubmissions();
-    setShowResubmitModal(false);
   };
 
   // Extract rejection reason from admin notes for display
@@ -334,6 +310,11 @@ export function MySubmissionsPage() {
                 Track the status of your reward submissions
               </p>
             </div>
+            {canList && (
+              <Button asChild className="shrink-0">
+                <Link to="/contribute">List a Reward</Link>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -571,74 +552,30 @@ export function MySubmissionsPage() {
                       </div>
                     )}
 
-                    {/* Resubmit Section for Rejected Submissions */}
-                    {submission.status === 'rejected' && submission.is_latest_version && (
+                    {/* Edit and resubmit: latest version when declined, changes requested, or live */}
+                    {submission.is_latest_version && (
+                      submission.status === 'rejected' ||
+                      submission.status === 'approved' ||
+                      (submission.status === 'pending' && !!submission.change_requested_at)
+                    ) && (
                       <div className="border-t pt-4 mt-4 mb-4">
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <RefreshCcw className="w-5 h-5 text-primary" />
-                              <h4 className="font-semibold">Try Again</h4>
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                              Address the feedback above and resubmit for another review
-                            </p>
-                          </div>
-                          <div className="flex gap-2 w-full sm:w-auto">
-                            {(submission.version > 1 || submission.parent_submission_id) && (
-                              <Button
-                                variant="outline"
-                                onClick={() => handleViewHistory(submission.id)}
-                                className="gap-2 flex-1 sm:flex-initial"
-                              >
-                                <History className="w-4 h-4" />
-                                History
-                              </Button>
-                            )}
+                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:justify-end">
+                          {(submission.version > 1 || submission.parent_submission_id) && (
                             <Button
-                              onClick={() => handleResubmitClick(submission)}
-                              className="gap-2 flex-1 sm:flex-initial"
+                              variant="outline"
+                              onClick={() => handleViewHistory(submission.id)}
+                              className="gap-2"
                             >
-                              <RefreshCcw className="w-4 h-4" />
-                              Resubmit with Changes
+                              <History className="w-4 h-4" />
+                              History
                             </Button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Version Management for Approved Submissions */}
-                    {submission.status === 'approved' && submission.is_latest_version && (
-                      <div className="border-t pt-4 mt-4 mb-4">
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Edit className="w-5 h-5 text-primary" />
-                              <h4 className="font-semibold">Manage Your Reward</h4>
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                              Keep your reward up-to-date by submitting improvements
-                            </p>
-                          </div>
-                          <div className="flex gap-2 w-full sm:w-auto">
-                            {(submission.version > 1 || submission.parent_submission_id) && (
-                              <Button
-                                variant="outline"
-                                onClick={() => handleViewHistory(submission.id)}
-                                className="gap-2 flex-1 sm:flex-initial"
-                              >
-                                <History className="w-4 h-4" />
-                                History
-                              </Button>
-                            )}
-                            <Button
-                              onClick={() => handleUpdateClick(submission)}
-                              className="gap-2 flex-1 sm:flex-initial"
-                            >
+                          )}
+                          <Button asChild className="gap-2">
+                            <Link to={`/contribute?edit=${submission.id}`}>
                               <Edit className="w-4 h-4" />
-                              Update Reward
-                            </Button>
-                          </div>
+                              Edit and resubmit
+                            </Link>
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -823,16 +760,6 @@ export function MySubmissionsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Update Reward Modal */}
-      {submissionToUpdate && (
-        <UpdateRewardModal
-          open={showUpdateModal}
-          onClose={() => setShowUpdateModal(false)}
-          submission={submissionToUpdate}
-          onSuccess={handleUpdateSuccess}
-        />
-      )}
-
       {/* Version History Modal */}
       {versionHistoryId && (
         <RewardVersionHistory
@@ -842,15 +769,6 @@ export function MySubmissionsPage() {
         />
       )}
 
-      {/* Resubmit Modal */}
-      {submissionToResubmit && (
-        <ResubmitModal
-          open={showResubmitModal}
-          onClose={() => setShowResubmitModal(false)}
-          submission={submissionToResubmit}
-          onSuccess={handleResubmitSuccess}
-        />
-      )}
     </div>
   );
 }
