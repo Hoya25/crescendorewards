@@ -6,13 +6,6 @@ const MID_GREY = '#5A5A58';
 export function StepContribute() {
   return (
     <div className="text-center space-y-5">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="text-5xl"
-      >
-        🎁
-      </motion.div>
       <motion.h1
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -43,7 +36,7 @@ export function StepContribute() {
         >
           <p className="text-sm font-semibold text-white mb-1">Collect</p>
           <p className="text-xs" style={{ color: MID_GREY }}>
-            Earn NCTR through what you do, then commit it through 360LOCK to rise in status and unlock rewards.
+            Earn NCTR through what you do, then commit it through 360LOCK to rise in status. Status opens rewards.
           </p>
         </motion.div>
         <motion.div

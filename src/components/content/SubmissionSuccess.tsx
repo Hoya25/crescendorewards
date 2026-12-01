@@ -12,7 +12,7 @@ export function SubmissionSuccess() {
         <CheckCircle2 className="h-16 w-16 mx-auto text-emerald-500" />
         <h2 className="text-2xl font-bold">Thanks for sharing!</h2>
         <p className="text-muted-foreground">
-          Your content has been submitted for review. Our team will review it within 24-48 hours.
+          Your content has been submitted for review.
         </p>
 
         <div className="text-left bg-muted/50 rounded-lg p-4 space-y-2 max-w-md mx-auto">

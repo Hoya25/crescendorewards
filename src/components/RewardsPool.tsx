@@ -737,7 +737,7 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
             Your rewards. Your <span style={{ color: '#E2FF6D' }}>say</span>.
           </h1>
           <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '15px', color: '#D9D9D9', maxWidth: '480px', lineHeight: 1.7, margin: 0 }}>
-            Your Wingman keeps working — watching your six, learning what matters to you, and spotting paths you haven't seen yet. The more you engage, the smarter it gets.
+            Your Wingman keeps working: watching your six, learning what matters to you, and spotting paths you haven't seen yet. The more you engage, the smarter it gets.
           </p>
         </div>
       </div>
@@ -1193,7 +1193,7 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
             <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '16px', color: '#6B6B68' }}>
               No {activeCategory !== 'all' ? (categoryLabels[activeCategory] || activeCategory).toLowerCase() : ''} rewards right now.
               <br />
-              Check back soon — the community adds new rewards every week.
+              Rewards appear here as allies add them.
             </p>
             <Button
               variant="outline"
@@ -1371,7 +1371,7 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
                         className="w-full font-semibold"
                         style={{ backgroundColor: '#C8FF00', color: '#000' }}
                       >
-                        Get Claims to Unlock
+                        Get Claims
                       </Button>
                     )}
                     <p className="text-xs text-muted-foreground text-center">

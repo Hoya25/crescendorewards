@@ -371,7 +371,7 @@ export function RewardCard({
               }}
             >
               <Lock style={{ width: '14px', height: '14px' }} />
-              Unlocks at {requiredTierDisplay}
+              Opens at {requiredTierDisplay}
             </button>
           </div>
         ) : isEngineLocked ? (
@@ -396,7 +396,7 @@ export function RewardCard({
               }}
             >
               <Layers style={{ width: '14px', height: '14px' }} />
-              Join {lockingEngineDisplayName || lockingEngineSlug} to unlock
+              Join {lockingEngineDisplayName || lockingEngineSlug} to open
             </button>
             <button
               type="button"
@@ -486,12 +486,6 @@ export function RewardCard({
           <div className="flex-1 [&>button]:w-full [&>span>button]:w-full">
             <BackRewardButton rewardId={reward.id} rewardName={reward.title} tierRequired={(reward as any).min_tier_required ?? null} />
           </div>
-        </div>
-
-        {/* Delivery Info */}
-        <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border/50">
-          <Clock className="w-3 h-3" />
-          <span>Delivery: Within 24 hours</span>
         </div>
 
         {/* Sponsor Badge */}

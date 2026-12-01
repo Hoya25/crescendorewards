@@ -20,15 +20,15 @@ interface SubmissionNotificationRequest {
 
 const STATUS_CONFIG: Record<string, { emoji: string; subject: string; headline: string; message: string; color: string; cta?: { text: string; url: string } }> = {
   pending: {
-    emoji: "📝",
+    emoji: "",
     subject: "Submission Received",
     headline: "Submission Received!",
-    message: "We've received your reward submission and it's now in our review queue. Our team will review it within 2-3 business days.",
+    message: "We've received your reward submission and it's now in our review queue.",
     color: "#f59e0b",
     cta: { text: "View My Submissions", url: "https://crescendo-nctr-live.lovable.app/my-submissions" }
   },
   approved: {
-    emoji: "🎉",
+    emoji: "",
     subject: "Submission Approved!",
     headline: "Congratulations!",
     message: "Your reward submission has been approved and is now live in the marketplace! Members can now claim your reward.",
@@ -36,15 +36,15 @@ const STATUS_CONFIG: Record<string, { emoji: string; subject: string; headline: 
     cta: { text: "View in Marketplace", url: "https://crescendo-nctr-live.lovable.app/rewards" }
   },
   rejected: {
-    emoji: "❌",
+    emoji: "",
     subject: "Submission Needs Work",
-    headline: "Submission Rejected",
-    message: "Unfortunately, your reward submission was not approved. But don't worry — you can resubmit with changes!",
+    headline: "Submission Declined",
+    message: "Your reward submission was not approved. You can resubmit with changes.",
     color: "#ef4444",
-    cta: { text: "Resubmit Now", url: "https://crescendo-nctr-live.lovable.app/my-submissions" }
+    cta: { text: "Edit and resubmit", url: "https://crescendo-nctr-live.lovable.app/my-submissions" }
   },
   needs_changes: {
-    emoji: "✏️",
+    emoji: "",
     subject: "Changes Requested",
     headline: "Almost There!",
     message: "Your submission is close, but our team has requested a few changes before it can be approved.",
@@ -137,16 +137,17 @@ serve(async (req: Request): Promise<Response> => {
     if (status === "rejected" && declineReason) {
       rejectionDetailsHtml = `
         <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-          <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #dc2626;">📋 Reason for Rejection</h3>
+          <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #dc2626;">Why it was declined</h3>
           <p style="margin: 0; color: #7f1d1d; font-size: 14px;">${safeText(declineReason, 2000)}</p>
         </div>
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-          <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #16a34a;">💡 How to Resubmit</h3>
+          <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #16a34a;">How to Resubmit</h3>
           <ol style="margin: 0; padding-left: 20px; color: #166534; font-size: 14px;">
-            <li style="margin-bottom: 8px;">Go to My Submissions page</li>
-            <li style="margin-bottom: 8px;">Find your rejected submission</li>
-            <li style="margin-bottom: 8px;">Click "Resubmit with Changes"</li>
-            <li>Address the feedback and submit again</li>
+            <li style="margin-bottom: 8px;">Go to My Submissions</li>
+            <li style="margin-bottom: 8px;">Find the listing</li>
+            <li style="margin-bottom: 8px;">Choose "Edit and resubmit"</li>
+            <li style="margin-bottom: 8px;">Make your changes</li>
+            <li>Choose "Resubmit"</li>
           </ol>
         </div>
       `;
@@ -157,7 +158,7 @@ serve(async (req: Request): Promise<Response> => {
     if (status === "approved" && rewardId) {
       approvalDetailsHtml = `
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-          <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #16a34a;">🚀 What's Next?</h3>
+          <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #16a34a;">What's Next?</h3>
           <ul style="margin: 0; padding-left: 20px; color: #166534; font-size: 14px;">
             <li style="margin-bottom: 8px;">Your reward is now visible in the marketplace</li>
             <li style="margin-bottom: 8px;">Members can claim it using their claims balance</li>
@@ -175,7 +176,7 @@ serve(async (req: Request): Promise<Response> => {
     const emailResponse = await resend.emails.send({
       from: "Crescendo <onboarding@resend.dev>",
       to: [profile.email],
-      subject: `${statusConfig.emoji} ${statusConfig.subject} - ${rewardTitle}`,
+      subject: `${statusConfig.emoji}${statusConfig.subject} - ${rewardTitle}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -186,7 +187,7 @@ serve(async (req: Request): Promise<Response> => {
         <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f4f4f5;">
           <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
             <div style="background: linear-gradient(135deg, ${statusConfig.color} 0%, ${statusConfig.color}cc 100%); border-radius: 16px 16px 0 0; padding: 32px; text-align: center;">
-              <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 700;">${statusConfig.emoji} ${statusConfig.headline}</h1>
+              <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 700;">${statusConfig.emoji}${statusConfig.headline}</h1>
             </div>
             
             <div style="background: white; border-radius: 0 0 16px 16px; padding: 32px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
@@ -244,7 +245,7 @@ serve(async (req: Request): Promise<Response> => {
     let adminSend: { id?: string; error?: unknown; skipped?: string } = { skipped: "not_pending" };
 
     if (status === "pending") {
-      let categoryLabel = category || "—";
+      let categoryLabel = category || "Not set";
       if (!category) {
         const { data: sub } = await supabaseClient
           .from("reward_submissions")
@@ -361,12 +362,12 @@ serve(async (req: Request): Promise<Response> => {
           ? `Submission approved: ${rewardTitle}`
           : status === "needs_changes"
           ? `Changes requested: ${rewardTitle}`
-          : `Submission needs work: ${rewardTitle}`;
+          : `Submission declined: ${rewardTitle}`;
         const message = status === "approved"
           ? `Your reward "${rewardTitle}" is now live in the marketplace.`
           : status === "needs_changes"
           ? `Your reward "${rewardTitle}" needs changes.${changeReason ? " What to change: " + changeReason : ""}`
-          : `Your reward "${rewardTitle}" was not approved.${declineReason ? " Reason: " + declineReason : ""} You can resubmit with changes.`;
+          : `Your reward "${rewardTitle}" was declined.${declineReason ? " Reason: " + declineReason : ""} You can edit and resubmit.`;
         const metadata: Record<string, unknown> = { submission_id: submissionId };
         if (rewardId) metadata.reward_id = rewardId;
 

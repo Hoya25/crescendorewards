@@ -98,14 +98,6 @@ import { CATEGORY_LABELS, CATEGORY_ICONS, TIER_EMOJIS, getCategoryIcon } from '@
 const categoryIcons = CATEGORY_ICONS;
 const categoryLabels = CATEGORY_LABELS;
 
-const tierEmojis: Record<string, string> = {
-  bronze: '🥉',
-  silver: '🥈',
-  gold: '🥇',
-  platinum: '💎',
-  diamond: '👑',
-};
-
 // Helper to extract Crescendo data from unified profile
 const getCrescendoData = (profile: any) => {
   const crescendoData = profile?.crescendo_data || {};
@@ -518,7 +510,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
   const CategoryIcon = categoryIcons[reward.category] || Gift;
   const userTier = getUserTier(tier);
   const userTierDisplay = getTierDisplayName(userTier);
-  const userTierEmoji = tierEmojis[userTier] || '🥉';
   
   // CANONICAL tier gate column: rewards.min_tier_required (kept in sync server-side).
   const effectiveMinTier = (reward as any).min_tier_required ?? null;
@@ -775,7 +766,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                 <div className="grid grid-cols-2 gap-4">
                   {/* User Status */}
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl">{userTierEmoji}</span>
                     <div>
                       <p className="text-xs text-muted-foreground uppercase tracking-wide">Your Status</p>
                       <p className="font-bold">{userTierDisplay}</p>
@@ -789,12 +779,10 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                       <p className="font-bold flex items-center justify-end gap-1.5">
                         {!effectiveMinTier || effectiveMinTier === 'bronze' ? (
                           <>
-                            <span className="text-emerald-500">🔓</span>
                             <span className="text-emerald-600 dark:text-emerald-400">All Members</span>
                           </>
                         ) : (
                           <>
-                            <span>{tierEmojis[effectiveMinTier.toLowerCase()] || '🎫'}</span>
                             <span>{effectiveMinTier.charAt(0).toUpperCase() + effectiveMinTier.slice(1)}+</span>
                           </>
                         )}
@@ -816,18 +804,18 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                   <div className="text-center py-4 space-y-4">
                     <Lock className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
                     <p className="text-lg font-semibold text-muted-foreground">
-                      Unlock at {getTierDisplayName(effectiveMinTier || '')}
+                      Opens at {getTierDisplayName(effectiveMinTier || '')}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       This reward requires {getTierDisplayName(effectiveMinTier || '')} status or higher.
                       {userTier && (
-                        <> You're currently <span className="font-semibold capitalize">{userTierDisplay}</span> — keep earning to level up!</>
+                        <> You're currently <span className="font-semibold capitalize">{userTierDisplay}</span>. Keep earning to level up.</>
                       )}
                     </p>
                     <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                      <p className="text-sm text-primary font-medium mb-1">🚀 Level Up Your Status</p>
+                      <p className="text-sm text-primary font-medium mb-1">Level Up Your Status</p>
                       <p className="text-xs text-muted-foreground">
-                        Keep earning through bounties, referrals, and NCTR Merch to unlock this reward!
+                        Keep earning through bounties, referrals, and NCTR Merch to open this reward.
                       </p>
                     </div>
                     <Button 
@@ -915,7 +903,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                           style={isCurrentTier ? { borderLeftColor: '#E2FF6D' } : undefined}
                         >
                           <span className={cn("flex items-center gap-2", isCurrentTier && "font-semibold")}>
-                            {tierEmojis[tier] || '🎫'} {displayName}
+                            {displayName}
                             {isCurrentTier && (
                               <Badge variant="secondary" className="text-[10px] px-1.5 py-0">You</Badge>
                             )}
@@ -966,7 +954,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                   onClick={() => navigate('/membership')}
                 >
                   <Lock className="w-5 h-5" />
-                  Unlock at {getTierDisplayName(effectiveMinTier || '')}
+                  Opens at {getTierDisplayName(effectiveMinTier || '')}
                 </Button>
               ) : !inStock ? (
                 <Button
@@ -1000,7 +988,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                   {claiming ? (
                     <><Loader2 className="w-5 h-5 animate-spin" /> Processing...</>
                   ) : (
-                    <><CheckCircle2 className="w-5 h-5" /> {pricing.isFree ? 'Claim Now — FREE' : `Claim for ${pricing.price} Claims`}</>
+                    <><CheckCircle2 className="w-5 h-5" /> {pricing.isFree ? 'Claim Free' : `Claim for ${pricing.price} Claims`}</>
                   )}
                 </Button>
               ) : (
@@ -1013,7 +1001,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                       onClick={() => navigate('/buy-claims')}
                     >
                       <Coins className="w-5 h-5" />
-                      Get Claims to Unlock
+                      Get Claims
                     </Button>
                   )}
                   <p className="text-xs text-muted-foreground text-center">
@@ -1097,7 +1085,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                         )}
                       >
                         <span className="flex items-center gap-2">
-                          <span>{tierEmojis[tier] || '🎫'}</span>
                           {displayName}
                           {tier === userTier && (
                             <Badge variant="outline" className="text-xs">You</Badge>
@@ -1182,7 +1169,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
             {isLocked ? (
               <p className="text-muted-foreground flex items-center gap-1">
                 <Lock className="w-4 h-4" />
-                Unlocks with status
+                Opens with status
               </p>
             ) : pricing.isFree ? (
               <p className="text-2xl font-black text-emerald-500">FREE</p>
@@ -1238,7 +1225,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
             rel="noopener noreferrer"
             className="flex items-center gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 p-4 bg-card hover:bg-accent transition-colors"
           >
-            <span className="text-2xl">🛒</span>
             <div>
               <p className="text-sm font-semibold text-foreground">Kroma Wellness is a founding brand</p>
             </div>
@@ -1287,9 +1273,9 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                   </Label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { value: 'base', label: 'Base', icon: '🔵' },
-                      { value: 'ethereum', label: 'Ethereum', icon: '⟠' },
-                      { value: 'solana', label: 'Solana', icon: '◎' },
+                      { value: 'base', label: 'Base' },
+                      { value: 'ethereum', label: 'Ethereum' },
+                      { value: 'solana', label: 'Solana' },
                     ].map((wallet) => (
                       <Button
                         key={wallet.value}
@@ -1299,15 +1285,14 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                         className="flex items-center gap-1.5"
                         onClick={() => setShippingInfo({ ...shippingInfo, walletType: wallet.value })}
                       >
-                        <span>{wallet.icon}</span>
                         <span className="text-xs">{wallet.label}</span>
                       </Button>
                     ))}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {[
-                      { value: 'polygon', label: 'Polygon', icon: '⬡' },
-                      { value: 'other', label: 'Other', icon: '🔗' },
+                      { value: 'polygon', label: 'Polygon' },
+                      { value: 'other', label: 'Other' },
                     ].map((wallet) => (
                       <Button
                         key={wallet.value}
@@ -1317,7 +1302,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                         className="flex items-center gap-1.5"
                         onClick={() => setShippingInfo({ ...shippingInfo, walletType: wallet.value })}
                       >
-                        <span>{wallet.icon}</span>
                         <span className="text-xs">{wallet.label}</span>
                       </Button>
                     ))}
@@ -1475,7 +1459,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
         }}
         rewardTitle={reward?.title || ''}
         isLoading={claiming}
-        userTierEmoji={tier?.badge_emoji || tierEmojis[userTier] || '💧'}
         userTierName={tier?.display_name || getTierDisplayName(userTier)}
         userTierColor={tier?.badge_color || 'hsl(var(--primary))'}
         userPrice={pricing.price}

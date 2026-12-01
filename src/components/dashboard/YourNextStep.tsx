@@ -232,7 +232,7 @@ function Condition3({ navigate, locked, target }: { navigate: (path: string) => 
       <TierProgress locked={locked} target={target} tierColor={TIER_COLORS.bronze} tierName="Silver" />
       <p className="text-sm text-white/70 mb-4">
         Commit <span className="font-semibold text-white">{remaining.toLocaleString()}</span> more NCTR to reach Silver
-        and unlock Tier 2 bounties and better rewards.
+        and open Tier 2 bounties and better rewards.
       </p>
       <Button
         onClick={() => navigate("/brands")}

@@ -405,7 +405,7 @@ export function VisualRewardCard({
             }}
             onClick={handleCtaClick}
           >
-            Unlocks at {requiredTier}
+            Opens at {requiredTier}
           </button>
           <BackRewardButton
             rewardId={reward.id}

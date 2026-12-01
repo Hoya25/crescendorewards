@@ -100,7 +100,7 @@ export function SponsorContentTab({ sponsorName, sponsorId, sponsoredRewards }: 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sponsor-content'] });
-      toast({ title: 'Content submitted!', description: 'Your content is being reviewed and will appear on the platform within 24-48 hours.' });
+      toast({ title: 'Content submitted!', description: 'Your content is being reviewed.' });
       resetForm();
       setShowAddDialog(false);
     },
@@ -130,7 +130,7 @@ export function SponsorContentTab({ sponsorName, sponsorId, sponsoredRewards }: 
         <div className="flex items-center gap-4 p-4 rounded-lg bg-primary/5 border border-primary/20">
           <Film className="h-8 w-8 text-primary shrink-0" />
           <div className="flex-1">
-            <p className="font-semibold">🎬 Bring your rewards to life!</p>
+            <p className="font-semibold">Bring your rewards to life.</p>
             <p className="text-sm text-muted-foreground">Add videos and images to increase engagement with your sponsored rewards.</p>
           </div>
           <Button onClick={() => setShowAddDialog(true)}>

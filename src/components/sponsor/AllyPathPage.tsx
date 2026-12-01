@@ -9,7 +9,7 @@ import { LandingFooter } from '@/components/landing/LandingFooter';
 import { barlow, dmSans, sectionClass, sectionHeading, darkButton } from '@/components/landing/landingStyles';
 
 const STEPS = [
-  { n: '01', title: 'Tell us who you are.', body: 'Five questions. A few minutes.' },
+  { n: '01', title: 'Tell us who you are.', body: 'A short form. A few minutes.' },
   { n: '02', title: 'Pick your first reward.', body: 'One is enough to begin. Add more whenever you want.' },
   { n: '03', title: 'Approve it in writing.', body: 'You see the listing exactly as members will. Nothing goes up until you say yes.' },
   { n: '04', title: 'Your rewards go up.', body: 'They appear on "What your status opens" with your Founding Ally mark and the date you joined.' },

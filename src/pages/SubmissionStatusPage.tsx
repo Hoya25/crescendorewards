@@ -169,7 +169,7 @@ function OwnerView({ row, reward, onCopy }: { row: OwnerRow; reward: { reward_id
 
       {row.status === 'approved' && reward && (
         <p style={{ color: MUTED, marginTop: 16, fontSize: 14 }}>
-          Your reward is live. Share the link — anyone who opens it sees a clean public preview.
+          Your reward is listed. Share the link: anyone who opens it sees a clean public preview.
         </p>
       )}
 

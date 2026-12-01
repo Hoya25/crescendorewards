@@ -78,7 +78,7 @@ const DELIVERY_OPTIONS = [
   { value: 'shipping', label: 'Shipping', desc: "You'll ship a physical item" },
   { value: 'platform_delivery', label: 'Platform delivery', desc: 'Delivered via Discord, Slack, etc.' },
   { value: 'scheduling', label: 'Scheduling', desc: 'Requires scheduling a time' },
-  { value: 'manual', label: 'Manual', desc: 'Custom handoff — describe in Step 1' },
+  { value: 'manual', label: 'Manual', desc: 'A custom handoff you describe in your listing' },
 ];
 
 const TIMING_OPTIONS = [
@@ -95,7 +95,7 @@ const INVENTORY_OPTIONS = [
 ];
 
 const TIER_OPTIONS = [
-  { value: '', label: 'None — no restriction' },
+  { value: '', label: 'None, open to every status' },
   { value: 'bronze', label: 'Bronze or higher' },
   { value: 'silver', label: 'Silver or higher' },
   { value: 'gold', label: 'Gold or higher' },
@@ -373,7 +373,7 @@ export function ContributeWizard({ brandMode = false, editId = null }: { brandMo
       state.floor_usd_amount > SOFT_WARN_FLOOR_USD
     ) {
       const ok = window.confirm(
-        `You're listing this at $${state.floor_usd_amount}. That's a large amount — are you sure?`,
+        `You're listing this at $${state.floor_usd_amount}. That's a large amount. Are you sure?`,
       );
       if (!ok) return;
     }
@@ -746,7 +746,7 @@ function Step1({
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     if (!storagePrefix) {
-      toast.error('Profile not loaded yet — please wait a moment.');
+      toast.error('Profile not loaded yet. Please wait a moment.');
       return;
     }
     const remaining = MAX_IMAGES - state.image_urls.length;
@@ -1087,7 +1087,7 @@ function Step5Individual({
         )}
         {showSoftWarn && (
           <p className="font-['DM_Sans'] text-xs text-yellow-300 mt-2">
-            Heads up — that's a sizable listing. You'll be asked to confirm on submit.
+            Heads up: that's a sizable listing. You'll be asked to confirm on submit.
           </p>
         )}
       </Field>
@@ -1147,7 +1147,7 @@ function Step5Individual({
               Paid in NCTR, committed for {LOCK_OPTIONS[lock as LockOption].durationDays} days, then withdrawable.
             </p>
             {(oracleFailed || !nctrPrice) && !priceLoading && (
-              <p className="font-['DM_Mono'] text-2xl text-neutral-700 mt-2">—</p>
+              <p className="font-['DM_Mono'] text-2xl text-neutral-700 mt-2">Not available right now</p>
             )}
           </div>
 
@@ -1188,7 +1188,7 @@ function Step5Brand({
           Brand contribution
         </p>
         <p className="font-['DM_Sans'] text-neutral-300 text-sm">
-          You're contributing this reward on behalf of a brand. There's no NCTR payout — this is a direct contribution to the community.
+          You're contributing this reward on behalf of a brand. It goes directly to alliance members.
         </p>
       </div>
 

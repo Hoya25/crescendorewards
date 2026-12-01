@@ -27,7 +27,6 @@ interface ClaimConfirmationDialogProps {
   rewardTitle: string;
   isLoading?: boolean;
   // Status-based pricing info
-  userTierEmoji: string;
   userTierName: string;
   userTierColor: string;
   userPrice: number;
@@ -93,7 +92,7 @@ function getDeliverySuccessContent(method: DeliveryMethod | null | undefined): {
       return {
         icon: <CheckCircle2 className="w-8 h-8 text-teal-500" />,
         title: "Claim Received!",
-        description: "Our team has received your claim and will process it within 24-48 hours. We'll contact you via email.",
+        description: "Our team has received your claim and will be in touch by email.",
       };
     default:
       return {
@@ -110,7 +109,6 @@ export function ClaimConfirmationDialog({
   onConfirm,
   rewardTitle,
   isLoading = false,
-  userTierEmoji,
   userTierName,
   userTierColor,
   userPrice,
@@ -251,7 +249,6 @@ export function ClaimConfirmationDialog({
             style={{ backgroundColor: `${userTierColor}10` }}
           >
             <div className="flex items-center gap-2">
-              <span className="text-xl">{userTierEmoji}</span>
               <div>
                 <p className="text-sm font-medium">Your Status</p>
                 <p className="text-xs text-muted-foreground" style={{ color: userTierColor }}>
