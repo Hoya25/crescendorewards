@@ -117,7 +117,7 @@ export default function AllyPathPage() {
           <p style={{ fontFamily: barlow, fontWeight: 600, fontSize: 13, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--landing-muted)', margin: '0 0 16px' }}>
             For brands · The Ally Path
           </p>
-          <h1 className="w-full text-[44px] md:text-[64px] md:relative md:left-1/2 md:-translate-x-1/2 md:w-[min(960px,calc(100vw-96px))]" style={{ fontFamily: barlow, fontWeight: 900, lineHeight: 1, margin: 0, color: 'var(--landing-ink)' }}>
+          <h1 className="w-full text-[44px] md:text-[60px] md:w-max md:whitespace-nowrap" style={{ fontFamily: barlow, fontWeight: 900, lineHeight: 1, margin: 0, color: 'var(--landing-ink)' }}>
             <span className="block [text-wrap:balance]">Sponsor life.</span>
             <span className="block [text-wrap:balance]">One reward is enough to start.</span>
           </h1>
@@ -231,8 +231,8 @@ export default function AllyPathPage() {
 
         </div>
       </section>
-      <section className="w-full px-6 md:px-12 py-24 md:py-32" style={{ backgroundColor: 'var(--nctr-charcoal)' }} data-testid="ally-closing-band">
-        <p className="text-center" style={{ fontFamily: barlow, fontWeight: 700, fontSize: '20px', lineHeight: 1.15, color: 'var(--nctr-lime)', margin: 0 }}>
+      <section className="w-full px-6 md:px-12 py-[72px] md:py-24" style={{ backgroundColor: 'var(--nctr-charcoal)' }} data-testid="ally-closing-band">
+        <p className="text-center mx-auto [text-wrap:balance]" style={{ ...sectionHeading, color: '#E2FF6D', textAlign: 'center', margin: 0 }}>
           We build it and own it together.
         </p>
       </section>
