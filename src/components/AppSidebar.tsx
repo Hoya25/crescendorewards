@@ -28,6 +28,7 @@ import {
   TooltipProvider,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { useContributeAccess } from '@/hooks/useContributeAccess';
 
 interface AppSidebarProps {
   onNavigate?: () => void;
@@ -53,6 +54,7 @@ const exploreNavItems: NavItem[] = [
 ];
 
 export function AppSidebar({ onNavigate }: AppSidebarProps) {
+  const { canList } = useContributeAccess();
   const { open } = useSidebar();
   const navigate = useNavigate();
   const location = useLocation();
@@ -111,7 +113,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
           {open && <SidebarGroupLabel style={{ fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#8A8A88', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Membership</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>
-              {membershipNavItems.map(renderNavItem)}
+              {membershipNavItems.filter(i => i.url !== '/contribute' || canList).map(renderNavItem)}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -57,7 +57,7 @@ const ReferralAnalyticsDashboard = lazy(() => import('./components/ReferralAnaly
 const InvitePage = lazy(() => import('./pages/InvitePage'));
 const RewardDetailPage = lazy(() => import('./components/RewardDetailPage').then(m => ({ default: m.RewardDetailPage })));
 
-const ContributeWizard = lazy(() => import('./components/contribute/ContributeWizard').then(m => ({ default: m.ContributeWizard })));
+const ContributeEntry = lazy(() => import('./components/contribute/ContributeEntry').then(m => ({ default: m.ContributeEntry })));
 const MySubmissionsPage = lazy(() => import('./components/MySubmissionsPage').then(m => ({ default: m.MySubmissionsPage })));
 const PurchaseHistoryPage = lazy(() => import('./components/PurchaseHistoryPage').then(m => ({ default: m.PurchaseHistoryPage })));
 const FoodBeveragePage = lazy(() => import('./components/FoodBeveragePage').then(m => ({ default: m.FoodBeveragePage })));
@@ -580,7 +580,7 @@ function AppRoutes() {
               path="/contribute" 
               element={
                 <ProtectedRoute>
-                  <AppLayout><ContributeWizard /></AppLayout>
+                  <AppLayout><ContributeEntry /></AppLayout>
                 </ProtectedRoute>
               } 
             />

@@ -103,12 +103,15 @@ const TIER_OPTIONS = [
   { value: 'diamond', label: 'Diamond only' },
 ];
 
-export function ContributeWizard() {
+export function ContributeWizard({ brandMode = false }: { brandMode?: boolean } = {}) {
   const navigate = useNavigate();
   const { user } = useAuthContext();
   const { profile: unifiedProfile } = useUnifiedUser();
-  const [step, setStep] = useState<WizardStep>('gate');
-  const [state, setState] = useState<WizardState>(INITIAL_STATE);
+  // Brand mode (linked sponsor): skip the Individual/Brand question and always submit as a brand.
+  const START_STEP: WizardStep = brandMode ? 1 : 'gate';
+  const START_STATE: WizardState = brandMode ? { ...INITIAL_STATE, is_brand_submission: true } : INITIAL_STATE;
+  const [step, setStep] = useState<WizardStep>(START_STEP);
+  const [state, setState] = useState<WizardState>(START_STATE);
   const [trustStatus, setTrustStatus] = useState<string | null>(null);
   const [trustLoaded, setTrustLoaded] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -143,8 +146,8 @@ export function ContributeWizard() {
       const saved = sessionStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.state) setState({ ...INITIAL_STATE, ...parsed.state });
-        if (parsed.step !== undefined) setStep(parsed.step);
+        if (parsed.state) setState({ ...START_STATE, ...parsed.state, ...(brandMode ? { is_brand_submission: true } : {}) });
+        if (parsed.step !== undefined) setStep(brandMode && parsed.step === 'gate' ? 1 : parsed.step);
       }
     } catch { /* ignore */ }
   }, [STORAGE_KEY]);
@@ -185,8 +188,8 @@ export function ContributeWizard() {
   const update = (patch: Partial<WizardState>) => setState((s) => ({ ...s, ...patch }));
 
   const resetWizard = () => {
-    setState(INITIAL_STATE);
-    setStep('gate');
+    setState(START_STATE);
+    setStep(START_STEP);
     setSubmittedId(null);
     if (STORAGE_KEY) sessionStorage.removeItem(STORAGE_KEY);
     lastNctrPrice.current = null;
@@ -194,7 +197,7 @@ export function ContributeWizard() {
 
   const goBack = () => {
     if (step === 'gate' || step === 'done') return;
-    if (step === 1) setStep('gate');
+    if (step === 1) { if (!brandMode) setStep('gate'); }
     else setStep(((step as number) - 1) as WizardStep);
   };
 
@@ -366,12 +369,19 @@ export function ContributeWizard() {
       // Fire admin notification (non-blocking)
       try {
         const notifyPromise = supabase.functions.invoke('send-submission-notification', {
-          body: { submission_id: inserted.id },
+          body: { submissionId: inserted.id, status: 'pending' },
         });
-        await Promise.race([
+        const notifyRes: any = await Promise.race([
           notifyPromise,
-          new Promise((resolve) => setTimeout(resolve, 10_000)),
+          new Promise((resolve) => setTimeout(() => resolve({ error: new Error('timeout') }), 10_000)),
         ]);
+        if (notifyRes?.error) {
+          let body: unknown = null;
+          try { body = await notifyRes.error?.context?.json?.(); } catch { /* no body */ }
+          console.error('send-submission-notification failed (non-fatal):', {
+            submissionId: inserted.id, error: notifyRes.error, body,
+          });
+        }
       } catch (notifyErr) {
         console.warn('send-submission-notification failed (non-fatal):', notifyErr);
       }

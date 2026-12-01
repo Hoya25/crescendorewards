@@ -46,6 +46,9 @@ interface RewardSubmission {
   version_notes: string | null;
   floor_usd_amount?: number | null;
   lock_option?: string | null;
+  change_request_reason?: string | null;
+  change_requested_at?: string | null;
+  rejection_reason?: string | null;
 }
 
 export function MySubmissionsPage() {
@@ -442,7 +445,12 @@ export function MySubmissionsPage() {
                         <p className="text-muted-foreground">{submission.description}</p>
                       </div>
                       <div className="flex flex-col gap-2 items-end">
-                        {getStatusBadge(submission.status)}
+                        {submission.status === 'pending' && submission.change_requested_at ? (
+                          <Badge variant="outline" className="gap-1 border-amber-500 text-amber-600">
+                            <AlertCircle className="w-3 h-3" />
+                            Changes requested
+                          </Badge>
+                        ) : getStatusBadge(submission.status)}
                         {submission.is_latest_version && submission.version > 1 && (
                           <Badge variant="secondary" className="text-xs">
                             Latest
@@ -513,17 +521,27 @@ export function MySubmissionsPage() {
                       </div>
                     )}
 
-                    {/* Rejection Details - Enhanced for rejected submissions */}
-                    {submission.status === 'rejected' && submission.admin_notes && (
+                    {/* Changes requested */}
+                    {submission.status === 'pending' && submission.change_requested_at && submission.change_request_reason && (
+                      <div className="border border-amber-500/30 bg-amber-500/5 rounded-lg p-4 mb-4">
+                        <div className="text-sm font-semibold text-amber-600 mb-2">What to change</div>
+                        <p className="text-sm text-foreground whitespace-pre-wrap">{submission.change_request_reason}</p>
+                      </div>
+                    )}
+
+                    {/* Rejection reason */}
+                    {submission.status === 'rejected' && (submission.rejection_reason || submission.admin_notes) && (
                       <div className="border border-destructive/30 bg-destructive/5 rounded-lg p-4 mb-4">
                         <div className="flex items-start gap-3">
                           <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
                           <div className="flex-1">
                             <div className="text-sm font-semibold text-destructive mb-2">
-                              Rejection Reason
+                              Why it was declined
                             </div>
-                            {(() => {
-                              const { reason, details } = extractRejectionReason(submission.admin_notes);
+                            {submission.rejection_reason ? (
+                              <p className="text-sm text-foreground whitespace-pre-wrap">{submission.rejection_reason}</p>
+                            ) : (() => {
+                              const { reason, details } = extractRejectionReason(submission.admin_notes as string);
                               return (
                                 <>
                                   <p className="font-medium text-foreground mb-1">{reason}</p>
@@ -533,21 +551,6 @@ export function MySubmissionsPage() {
                                 </>
                               );
                             })()}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Admin Notes - for non-rejected submissions */}
-                    {submission.admin_notes && submission.status !== 'rejected' && (
-                      <div className="bg-muted/50 rounded-lg p-4 mb-4">
-                        <div className="flex items-start gap-2">
-                          <FileText className="w-4 h-4 text-muted-foreground mt-0.5" />
-                          <div>
-                            <div className="text-xs font-medium text-muted-foreground mb-1">
-                              Admin Notes
-                            </div>
-                            <p className="text-sm">{submission.admin_notes}</p>
                           </div>
                         </div>
                       </div>

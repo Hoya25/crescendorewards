@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { Target, ArrowRight, Lock, TrendingUp, Crown, PlusCircle } from "lucide-react";
 
 import { TIERS as CANONICAL_TIERS } from '@/constants/tiers';
+import { useContributeAccess } from '@/hooks/useContributeAccess';
 
 const TIER_COLORS: Record<string, string> = Object.fromEntries(
   CANONICAL_TIERS.map(t => [t.id, t.color]),
@@ -31,6 +32,7 @@ export function YourNextStep() {
   const navigate = useNavigate();
   const { profile, tier, nextTier, total360Locked } = useUnifiedUser();
   const userId = profile?.id;
+  const { canList } = useContributeAccess();
 
   // Use BH-synced nctr_earned_total as source of truth
   const totalEarned = Number((profile as any)?.nctr_earned_total) || 0;
@@ -80,7 +82,7 @@ export function YourNextStep() {
   };
 
   const condition = getCondition();
-  const showContributorCard = userId && hasSubmissions === false;
+  const showContributorCard = userId && hasSubmissions === false && canList;
 
   return (
     <div className="space-y-4">

@@ -11,4 +11,6 @@
 - Landing status links reuse ProtectedRoute and its saved return path; this preserves the existing sign-in flow without a second auth implementation.
 - Ally Path applications go only through the `submit-ally-application` function (validation, honeypot, salted-hash rate limit, service-role insert); `/become-sponsor` shows the new page only when `ally_path_live` is true or to admins, so the old page stays the public default until launch.
 - Sponsor links on rewards are set inside `create_reward_from_submission()` in the same trigger transaction as the reward insert, so a sponsor-carrying submission can never yield an unlinked reward.
+- Contribution entry uses shared live-setting and sponsor-access hooks, with matching database triggers; this keeps navigation helpful while the server enforces the pause and sponsor identity.
+- Submission approval requires a matching written brand-approval hash and updates one reward across version lineage; this blocks unapproved brand publication and preserves reward identity and operational counters.
 - Cross-page landing section links use `/#how-it-works`, with LandingPage scrolling after mount; this lets desktop and mobile Ally Path headers share the landing header's section target.

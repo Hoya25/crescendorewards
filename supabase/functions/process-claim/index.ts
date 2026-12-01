@@ -216,7 +216,7 @@ serve(async (req) => {
     user_id: userId,
     reward_id: reward.id,
     claimed_at: new Date().toISOString(),
-    status: "claimed",
+    status: "pending",
     shipping_info,
     delivery_method: reward.delivery_method,
     contributor_user_id,

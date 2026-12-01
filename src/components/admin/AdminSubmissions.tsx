@@ -52,12 +52,23 @@ interface RewardSubmission {
   nctr_rate_at_submission: number | null;
   claims_required: number | null;
   claim_value_at_submission: number | null;
+  sponsor_id?: string | null;
+  reward_origin?: string | null;
+  change_request_reason?: string | null;
+  change_requested_at?: string | null;
+  rejection_reason?: string | null;
   profiles?: {
     full_name: string | null;
     email: string | null;
   };
   reward_featured?: boolean;
 }
+
+const BRAND_GATE_HINT = 'This listing is linked to a brand. It can be published only after the brand approves this exact version in writing.';
+const isBrandLinked = (s: { sponsor_id?: string | null; reward_origin?: string | null }) =>
+  !!s.sponsor_id || s.reward_origin === 'sponsor';
+const brandGateMessage = (error: any): string | null =>
+  String(error?.message ?? '').includes('brand_approval_required') ? (error?.hint || BRAND_GATE_HINT) : null;
 
 const REJECTION_REASONS = [
   { value: 'duplicate', label: 'Duplicate reward' },
@@ -194,23 +205,34 @@ export function AdminSubmissions() {
     submissionId: string;
     userId: string;
     rewardTitle: string;
-    status: 'approved' | 'rejected';
+    status: 'approved' | 'rejected' | 'needs_changes';
     adminNotes?: string;
+    rejectionReason?: string;
     rewardId?: string;
   }) => {
     // Fire-and-forget; edge function handles email + in-app notification insert
-    supabase.functions
-      .invoke('send-submission-notification', { body: payload })
-      .then(({ error }) => {
-        if (error) console.error('notifyMember failed:', error);
+    Promise.race([
+      supabase.functions.invoke('send-submission-notification', { body: payload }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Submission notification timed out')), 10000)),
+    ])
+      .then(async ({ error }) => {
+        if (!error) return;
+        const details = typeof error.context?.text === 'function' ? await error.context.text() : error.message;
+        console.error('notifyMember failed:', details);
       })
       .catch((e) => console.error('notifyMember threw:', e));
   };
 
-  const updateSubmissionStatus = async (submissionId: string, newStatus: string, notes?: string) => {
+  const updateSubmissionStatus = async (
+    submissionId: string,
+    newStatus: string,
+    notes?: string,
+    extra?: Record<string, unknown>,
+    opts?: { notifyStatus?: 'needs_changes'; successMessage?: string; rejectionReason?: string },
+  ) => {
     try {
       setUpdating(true);
-      const updateData: any = { status: newStatus };
+      const updateData: any = { status: newStatus, ...(extra ?? {}) };
       if (notes !== undefined) {
         updateData.admin_notes = notes;
       }
@@ -222,20 +244,23 @@ export function AdminSubmissions() {
 
       if (error) throw error;
 
-      if (newStatus === 'approved' || newStatus === 'rejected') {
+      const notifyStatus = opts?.notifyStatus
+        ?? (newStatus === 'approved' || newStatus === 'rejected' ? newStatus : null);
+      if (notifyStatus) {
         const sub = submissions.find(s => s.id === submissionId);
         if (sub?.user_id) {
           notifyMember({
             submissionId,
             userId: sub.user_id,
             rewardTitle: sub.title,
-            status: newStatus,
+            status: notifyStatus,
             adminNotes: notes,
+            rejectionReason: opts?.rejectionReason,
           });
         }
       }
 
-      toast.success(`Submission ${newStatus} successfully`);
+      toast.success(opts?.successMessage ?? `Submission ${newStatus} successfully`);
       await fetchSubmissions();
       
       // Select next pending submission
@@ -249,7 +274,7 @@ export function AdminSubmissions() {
       setAdminNotes('');
     } catch (error) {
       console.error('Error updating submission:', error);
-      toast.error('Failed to update submission');
+      toast.error(brandGateMessage(error) ?? 'Failed to update submission');
     } finally {
       setUpdating(false);
     }
@@ -288,19 +313,15 @@ export function AdminSubmissions() {
 
       let rewardId: string | undefined;
 
-      // The trigger will create the reward automatically
-      // Now update the featured status if needed
-      // Wait a moment for the trigger to create the reward
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Try to find the newly created reward
+      // The approval trigger creates or updates the reward in the same transaction,
+      // so it is already linked to this submission when the update returns.
       const { data: newReward } = await supabase
         .from('rewards')
         .select('id')
-        .eq('title', editFormData.title)
+        .eq('submission_id', selectedSubmission.id)
         .order('created_at', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
       
       if (newReward) {
         rewardId = newReward.id;
@@ -332,7 +353,7 @@ export function AdminSubmissions() {
       setSelectedSubmission(pending.length > 0 ? pending[0] : null);
     } catch (error) {
       console.error('Error approving submission:', error);
-      toast.error('Failed to approve submission');
+      toast.error(brandGateMessage(error) ?? 'Failed to approve submission');
     } finally {
       setUpdating(false);
     }
@@ -342,9 +363,11 @@ export function AdminSubmissions() {
     if (!selectedSubmission || !changesRequestMessage.trim()) return;
     
     await updateSubmissionStatus(
-      selectedSubmission.id, 
-      'pending', 
-      `Changes requested: ${changesRequestMessage}`
+      selectedSubmission.id,
+      'pending',
+      undefined,
+      { change_request_reason: changesRequestMessage.trim(), change_requested_at: new Date().toISOString() },
+      { notifyStatus: 'needs_changes', successMessage: 'Changes requested.' },
     );
     setShowRequestChangesModal(false);
     setChangesRequestMessage('');
@@ -362,7 +385,13 @@ export function AdminSubmissions() {
       setUpdating(true);
       
       // Update submission status (also fires email + in-app notification via edge function)
-      await updateSubmissionStatus(selectedSubmission.id, 'rejected', fullMessage);
+      await updateSubmissionStatus(
+        selectedSubmission.id,
+        'rejected',
+        fullMessage,
+        { rejection_reason: fullMessage, decided_at: new Date().toISOString() },
+        { rejectionReason: fullMessage },
+      );
 
       setShowRejectModal(false);
       setRejectionReason('');
@@ -916,10 +945,15 @@ export function AdminSubmissions() {
               {/* Sticky Action Bar */}
               {selectedSubmission.status === 'pending' && (
                 <div className="p-4 border-t bg-card flex flex-wrap gap-2">
+                  {isBrandLinked(selectedSubmission) && (
+                    <p className="w-full text-sm text-amber-600 mb-1" data-testid="brand-gate-notice">
+                      Linked to a brand. This listing can be published only after the brand approves this exact version in writing. Brand approval is not built yet, so it cannot be published.
+                    </p>
+                  )}
                   <PermissionGate permission="submissions_approve">
                     <Button
                       onClick={() => updateSubmissionStatus(selectedSubmission.id, 'approved')}
-                      disabled={updating}
+                      disabled={updating || isBrandLinked(selectedSubmission)}
                       className="bg-green-600 hover:bg-green-700 gap-2"
                     >
                       <CheckCircle className="w-4 h-4" />
@@ -927,7 +961,7 @@ export function AdminSubmissions() {
                     </Button>
                     <Button
                       onClick={openApproveEditModal}
-                      disabled={updating}
+                      disabled={updating || isBrandLinked(selectedSubmission)}
                       variant="default"
                       className="gap-2"
                     >

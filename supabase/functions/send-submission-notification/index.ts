@@ -79,7 +79,7 @@ serve(async (req: Request): Promise<Response> => {
     // the request body — so a caller cannot pick who gets emailed or what it says.
     const { data: submission, error: submissionError } = await supabaseClient
       .from("reward_submissions")
-      .select("id, user_id, title, category, admin_notes")
+      .select("id, user_id, title, category, change_request_reason, rejection_reason")
       .eq("id", submissionId)
       .maybeSingle();
 
@@ -93,7 +93,9 @@ serve(async (req: Request): Promise<Response> => {
     const userId = submission.user_id as string;
     const rewardTitle = (submission.title as string) || "Your submission";
     const category = (submission.category as string) || undefined;
-    const adminNotes = (submission.admin_notes as string) || undefined;
+    // Reasons come from the recorded columns, never admin_notes (internal text such as reward ids).
+    const changeReason = (submission.change_request_reason as string) || undefined;
+    const declineReason = (submission.rejection_reason as string) || rejectionReason || undefined;
 
     // Authorization: internal callers pass through; the contributor may only
     // trigger their own "submission received" email; status decisions are admin-only.
@@ -132,12 +134,11 @@ serve(async (req: Request): Promise<Response> => {
 
     // Build rejection details HTML if applicable
     let rejectionDetailsHtml = "";
-    if (status === "rejected" && rejectionReason) {
+    if (status === "rejected" && declineReason) {
       rejectionDetailsHtml = `
         <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
           <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #dc2626;">📋 Reason for Rejection</h3>
-          <p style="margin: 0; color: #7f1d1d; font-size: 14px;">${safeText(rejectionReason, 2000)}</p>
-          ${adminNotes ? `<p style="margin: 12px 0 0 0; color: #9ca3af; font-size: 13px; font-style: italic;">Admin notes: ${safeText(adminNotes, 2000)}</p>` : ''}
+          <p style="margin: 0; color: #7f1d1d; font-size: 14px;">${safeText(declineReason, 2000)}</p>
         </div>
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
           <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #16a34a;">💡 How to Resubmit</h3>
@@ -166,6 +167,11 @@ serve(async (req: Request): Promise<Response> => {
       `;
     }
 
+    // Submitter emails are off: the sender is Resend's test address, which only delivers to the Resend account owner.
+    const SEND_SUBMITTER_EMAIL = false;
+    if (!SEND_SUBMITTER_EMAIL) {
+      console.log("submitter email skipped: sender not verified", { submissionId });
+    } else {
     const emailResponse = await resend.emails.send({
       from: "Crescendo <onboarding@resend.dev>",
       to: [profile.email],
@@ -233,6 +239,9 @@ serve(async (req: Request): Promise<Response> => {
     });
 
     console.log("Submission notification email sent:", emailResponse);
+    }
+
+    let adminSend: { id?: string; error?: unknown; skipped?: string } = { skipped: "not_pending" };
 
     if (status === "pending") {
       let categoryLabel = category || "—";
@@ -249,6 +258,7 @@ serve(async (req: Request): Promise<Response> => {
         const adminEmail = Deno.env.get("ADMIN_EMAIL");
         if (!adminEmail) {
           console.log("ADMIN_EMAIL not set — skipping admin notification");
+          adminSend = { skipped: "no_admin_email" };
         } else {
           const adminUrl = "https://crescendo.nctr.live/admin/submissions";
           const contributorLine = `${safeText(userName, 80)} (${safeText(profile.email, 200)})`;
@@ -280,10 +290,17 @@ serve(async (req: Request): Promise<Response> => {
               </body></html>
             `,
           });
-          console.log("Admin submission notification sent:", adminResp);
+          if (adminResp.error) {
+            console.error("Admin submission alert rejected by Resend:", { submissionId, error: adminResp.error });
+            adminSend = { error: adminResp.error };
+          } else {
+            console.log("Admin submission notification sent:", { submissionId, id: adminResp.data?.id });
+            adminSend = { id: adminResp.data?.id };
+          }
         }
       } catch (e) {
         console.error("Admin notification failed (non-fatal):", e);
+        adminSend = { error: String(e) };
       }
 
       try {
@@ -324,7 +341,7 @@ serve(async (req: Request): Promise<Response> => {
         pushToGodview("submission_rejected", {
           submission_id: submissionId,
           reward_title: rewardTitle,
-          reason: adminNotes,
+          reason: declineReason,
           contributor_email: profile.email,
           contributor_name: userName,
           user_id: userId,
@@ -338,14 +355,18 @@ serve(async (req: Request): Promise<Response> => {
 
 
     // Write in-app notification row server-side (RLS restricts to service_role)
-    if (status === "approved" || status === "rejected") {
+    if (status === "approved" || status === "rejected" || status === "needs_changes") {
       try {
         const title = status === "approved"
           ? `Submission approved: ${rewardTitle}`
+          : status === "needs_changes"
+          ? `Changes requested: ${rewardTitle}`
           : `Submission needs work: ${rewardTitle}`;
         const message = status === "approved"
           ? `Your reward "${rewardTitle}" is now live in the marketplace.`
-          : `Your reward "${rewardTitle}" was not approved.${adminNotes ? " Reason: " + adminNotes : ""} You can resubmit with changes.`;
+          : status === "needs_changes"
+          ? `Your reward "${rewardTitle}" needs changes.${changeReason ? " What to change: " + changeReason : ""}`
+          : `Your reward "${rewardTitle}" was not approved.${declineReason ? " Reason: " + declineReason : ""} You can resubmit with changes.`;
         const metadata: Record<string, unknown> = { submission_id: submissionId };
         if (rewardId) metadata.reward_id = rewardId;
 
@@ -366,7 +387,7 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, data: emailResponse.data }),
+      JSON.stringify({ success: true, admin: adminSend }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: any) {

@@ -64,10 +64,10 @@ interface Claim {
 type SortField = 'claimed_at' | 'status' | 'reward_cost' | 'user_name' | 'delivery_status';
 type SortOrder = 'asc' | 'desc';
 
-const STATUS_TABS = ['all', 'pending', 'processing', 'shipped', 'completed', 'cancelled'] as const;
+const STATUS_TABS = ['all', 'pending', 'approved', 'shipped', 'completed'] as const;
 type StatusTab = typeof STATUS_TABS[number];
 
-const DELIVERY_STATUS_OPTIONS = ['pending', 'processing', 'shipped', 'delivered', 'failed'] as const;
+const DELIVERY_STATUS_OPTIONS = ['pending', 'processing', 'delivered', 'failed'] as const;
 type DeliveryStatus = typeof DELIVERY_STATUS_OPTIONS[number];
 
 const CATEGORIES = ['All Categories', 'Merchandise', 'Gift Cards', 'Experiences', 'Health & Wellness', 'Subscriptions', 'Alliance Tokens', 'Gaming', 'Digital', 'Partner Rewards'];
@@ -340,9 +340,9 @@ export function AdminClaims() {
         className: 'bg-amber-500/10 text-amber-600 border-amber-500/20', 
         icon: <Clock className="w-3 h-3 mr-1" /> 
       },
-      processing: { 
+      approved: { 
         className: 'bg-blue-500/10 text-blue-600 border-blue-500/20', 
-        icon: <Loader2 className="w-3 h-3 mr-1 animate-spin" /> 
+        icon: <CheckCircle2 className="w-3 h-3 mr-1" /> 
       },
       shipped: { 
         className: 'bg-purple-500/10 text-purple-600 border-purple-500/20', 
@@ -473,11 +473,10 @@ export function AdminClaims() {
 
   const getNextStatusOptions = (currentStatus: string) => {
     const transitions: Record<string, string[]> = {
-      pending: ['processing', 'cancelled'],
-      processing: ['shipped', 'cancelled'],
+      pending: ['approved'],
+      approved: ['shipped', 'completed'],
       shipped: ['completed'],
       completed: [],
-      cancelled: ['pending'],
     };
     return transitions[currentStatus] || [];
   };
@@ -516,7 +515,7 @@ export function AdminClaims() {
                   className={cn(
                     "ml-2 h-5 px-1.5 text-xs",
                     tab === 'pending' && "bg-amber-500/20 text-amber-600",
-                    tab === 'processing' && "bg-blue-500/20 text-blue-600"
+                    tab === 'approved' && "bg-blue-500/20 text-blue-600"
                   )}
                 >
                   {statusCounts[tab]}
@@ -605,10 +604,10 @@ export function AdminClaims() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => handleBulkUpdateStatus('processing')}
+                    onClick={() => handleBulkUpdateStatus('approved')}
                     disabled={bulkUpdating}
                   >
-                    Mark as Processing
+                    Mark as Approved
                   </Button>
                   <Button
                     size="sm"
@@ -791,7 +790,6 @@ export function AdminClaims() {
                                     onClick={() => handleUpdateDeliveryStatus(claim.claim_id, deliveryStatus)}
                                   >
                                     {deliveryStatus === 'delivered' && <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-500" />}
-                                    {deliveryStatus === 'shipped' && <Truck className="mr-2 h-4 w-4 text-purple-500" />}
                                     {deliveryStatus === 'processing' && <Loader2 className="mr-2 h-4 w-4 text-blue-500" />}
                                     {deliveryStatus === 'failed' && <XCircle className="mr-2 h-4 w-4 text-red-500" />}
                                     {deliveryStatus === 'pending' && <Clock className="mr-2 h-4 w-4 text-amber-500" />}
@@ -962,10 +960,9 @@ export function AdminClaims() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="processing">Processing</SelectItem>
+                        <SelectItem value="approved">Approved</SelectItem>
                         <SelectItem value="shipped">Shipped</SelectItem>
                         <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -981,7 +978,6 @@ export function AdminClaims() {
                       <SelectContent>
                         <SelectItem value="pending">Pending</SelectItem>
                         <SelectItem value="processing">Processing</SelectItem>
-                        <SelectItem value="shipped">Shipped</SelectItem>
                         <SelectItem value="delivered">Delivered</SelectItem>
                         <SelectItem value="failed">Failed</SelectItem>
                       </SelectContent>

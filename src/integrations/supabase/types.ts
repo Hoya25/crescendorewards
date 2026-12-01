@@ -2738,6 +2738,52 @@ export type Database = {
           },
         ]
       }
+      reward_brand_approvals: {
+        Row: {
+          approval_text: string
+          approved_at: string
+          approved_by: string
+          content_hash: string
+          id: string
+          sponsor_id: string
+          submission_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approval_text: string
+          approved_at?: string
+          approved_by: string
+          content_hash: string
+          id?: string
+          sponsor_id: string
+          submission_id: string
+        }
+        Update: {
+          approval_text?: string
+          approved_at?: string
+          approved_by?: string
+          content_hash?: string
+          id?: string
+          sponsor_id?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_brand_approvals_sponsor_id_fkey"
+            columns: ["sponsor_id"]
+            isOneToOne: false
+            referencedRelation: "sponsors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_brand_approvals_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "reward_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reward_featured_creators: {
         Row: {
           created_at: string
@@ -3100,10 +3146,13 @@ export type Database = {
           brand: string | null
           browsing_tags: string | null
           category: string
+          change_request_reason: string | null
+          change_requested_at: string | null
           claim_passes_required: number
           claim_value_at_submission: number | null
           claims_required: number | null
           created_at: string
+          decided_at: string | null
           delivery_method: string | null
           description: string
           floor_usd_amount: number | null
@@ -3125,6 +3174,7 @@ export type Database = {
           nctr_rate_at_submission: number | null
           nctr_value: number
           parent_submission_id: string | null
+          rejection_reason: string | null
           required_status_tier: string | null
           reward_origin: string
           reward_type: string
@@ -3138,17 +3188,21 @@ export type Database = {
           user_id: string
           version: number
           version_notes: string | null
+          reward_submission_content_hash: string | null
         }
-        ComputedFields: never
+        ComputedFields: "reward_submission_content_hash"
         Insert: {
           admin_notes?: string | null
           brand?: string | null
           browsing_tags?: string | null
           category: string
+          change_request_reason?: string | null
+          change_requested_at?: string | null
           claim_passes_required?: number
           claim_value_at_submission?: number | null
           claims_required?: number | null
           created_at?: string
+          decided_at?: string | null
           delivery_method?: string | null
           description: string
           floor_usd_amount?: number | null
@@ -3170,6 +3224,7 @@ export type Database = {
           nctr_rate_at_submission?: number | null
           nctr_value: number
           parent_submission_id?: string | null
+          rejection_reason?: string | null
           required_status_tier?: string | null
           reward_origin?: string
           reward_type: string
@@ -3189,10 +3244,13 @@ export type Database = {
           brand?: string | null
           browsing_tags?: string | null
           category?: string
+          change_request_reason?: string | null
+          change_requested_at?: string | null
           claim_passes_required?: number
           claim_value_at_submission?: number | null
           claims_required?: number | null
           created_at?: string
+          decided_at?: string | null
           delivery_method?: string | null
           description?: string
           floor_usd_amount?: number | null
@@ -3214,6 +3272,7 @@ export type Database = {
           nctr_rate_at_submission?: number | null
           nctr_value?: number
           parent_submission_id?: string | null
+          rejection_reason?: string | null
           required_status_tier?: string | null
           reward_origin?: string
           reward_type?: string
@@ -5244,6 +5303,10 @@ export type Database = {
         Returns: boolean
       }
       is_fixture_member: { Args: { _auth_id: string }; Returns: boolean }
+      is_member_contribute_live: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_reserved_slug: { Args: { slug: string }; Returns: boolean }
       is_self_or_admin: { Args: { p_subject: string }; Returns: boolean }
       is_valid_slug: { Args: { slug: string }; Returns: boolean }
@@ -5252,6 +5315,15 @@ export type Database = {
       perform_social_share: { Args: { p_platform: string }; Returns: Json }
       process_referral: { Args: { p_referrer_code: string }; Returns: Json }
       register_wallet_address: { Args: { p_wallet: string }; Returns: Json }
+      reward_submission_content_hash: {
+        Args: {
+          s: Omit<
+            Database["public"]["Tables"]["reward_submissions"]["Row"],
+            Database["public"]["Tables"]["reward_submissions"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       save_referral_slug: { Args: { p_slug: string }; Returns: Json }
       send_gift_from_balance: {
         Args: {

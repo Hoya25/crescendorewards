@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { LucideIcon, Gift, ShoppingBag, Receipt, Heart, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useContributeAccess } from '@/hooks/useContributeAccess';
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -94,13 +95,14 @@ export function NoWishlistItemsEmpty() {
 }
 
 export function NoSubmissionsEmpty() {
+  const { canList } = useContributeAccess();
   return (
     <EmptyState
       icon={FileText}
       title="Your submissions start here"
-      description="Submit reward ideas to contribute to the marketplace and earn NCTR when they're approved."
-      actionLabel="Submit a Reward"
-      actionHref="/submit-reward"
+      description={canList ? "Submit reward ideas to contribute to the marketplace and earn NCTR when they're approved." : "Listing your own reward is coming."}
+      actionLabel={canList ? "Submit a Reward" : undefined}
+      actionHref={canList ? "/submit-reward" : undefined}
     />
   );
 }

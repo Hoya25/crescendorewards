@@ -18,6 +18,9 @@ type OwnerRow = {
   image_url: string | null;
   category: string;
   status: 'pending' | 'approved' | 'rejected';
+  change_request_reason: string | null;
+  change_requested_at: string | null;
+  rejection_reason: string | null;
   admin_notes: string | null;
   created_at: string;
 };
@@ -53,7 +56,7 @@ export default function SubmissionStatusPage() {
           const res: any = await withTimeout(
             (supabase
               .from('reward_submissions')
-              .select('id, user_id, title, description, image_url, category, status, admin_notes, created_at')
+              .select('id, user_id, title, description, image_url, category, status, admin_notes, change_request_reason, change_requested_at, rejection_reason, created_at')
               .eq('id', id)
               .maybeSingle() as unknown) as Promise<any>
           );
@@ -113,9 +116,11 @@ export default function SubmissionStatusPage() {
   );
 }
 
-function StatusBadge({ status }: { status: OwnerRow['status'] }) {
+function StatusBadge({ status, changesRequested = false }: { status: OwnerRow['status']; changesRequested?: boolean }) {
   const map: Record<string, { bg: string; fg: string; label: string }> = {
-    pending: { bg: '#2a2410', fg: '#facc15', label: 'Under review' },
+    pending: changesRequested
+      ? { bg: '#2a2410', fg: '#facc15', label: 'Changes requested' }
+      : { bg: '#2a2410', fg: '#facc15', label: 'Under review' },
     approved: { bg: '#1a2a14', fg: LIME, label: 'Approved · Live' },
     rejected: { bg: '#2a1414', fg: '#f87171', label: 'Declined' },
   };
@@ -132,7 +137,7 @@ function OwnerView({ row, reward, onCopy }: { row: OwnerRow; reward: { reward_id
     <div style={{ marginTop: 32 }}>
       <div style={{ fontSize: 12, color: MUTED, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 }}>Your submission</div>
       <h1 style={{ fontSize: 32, fontWeight: 700, margin: '0 0 16px', lineHeight: 1.15 }}>{row.title}</h1>
-      <StatusBadge status={row.status} />
+      <StatusBadge status={row.status} changesRequested={row.status === 'pending' && !!row.change_requested_at} />
 
       <div style={{ marginTop: 24, padding: 20, background: CARD, border: `1px solid ${BORDER}` }}>
         {row.image_url && (
@@ -142,16 +147,23 @@ function OwnerView({ row, reward, onCopy }: { row: OwnerRow; reward: { reward_id
         <p style={{ color: '#d4d4d4', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>{row.description}</p>
       </div>
 
-      {row.status === 'pending' && (
+      {row.status === 'pending' && row.change_requested_at && row.change_request_reason && (
+        <div style={{ marginTop: 16, padding: 16, background: '#1a160a', border: '1px solid #3a3018' }}>
+          <div style={{ fontSize: 11, color: '#facc15', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 6 }}>What to change</div>
+          <p style={{ color: '#fef3c7', margin: 0, fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{row.change_request_reason}</p>
+        </div>
+      )}
+
+      {row.status === 'pending' && !row.change_requested_at && (
         <p style={{ color: MUTED, marginTop: 16, fontSize: 14 }}>
           Our team is reviewing your submission. You'll be notified once it's approved or if we need changes.
         </p>
       )}
 
-      {row.status === 'rejected' && row.admin_notes && (
+      {row.status === 'rejected' && (row.rejection_reason || row.admin_notes) && (
         <div style={{ marginTop: 16, padding: 16, background: '#1a0e0e', border: '1px solid #3a1818' }}>
-          <div style={{ fontSize: 11, color: '#f87171', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 6 }}>Reviewer notes</div>
-          <p style={{ color: '#fecaca', margin: 0, fontSize: 14, lineHeight: 1.5 }}>{row.admin_notes}</p>
+          <div style={{ fontSize: 11, color: '#f87171', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 6 }}>Why it was declined</div>
+          <p style={{ color: '#fecaca', margin: 0, fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{row.rejection_reason || row.admin_notes}</p>
         </div>
       )}
 
