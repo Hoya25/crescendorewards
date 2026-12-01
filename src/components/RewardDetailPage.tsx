@@ -1216,20 +1216,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
             </Button>
           )}
         </div>
-
-        {/* Bounty Hunter CTA for wellness/Kroma rewards */}
-        {(reward.category === 'wellness' || reward.sponsor_name === 'Kroma Wellness') && (
-          <a
-            href="https://merch.nctr.live"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 p-4 bg-card hover:bg-accent transition-colors"
-          >
-            <div>
-              <p className="text-sm font-semibold text-foreground">Kroma Wellness is a founding brand</p>
-            </div>
-          </a>
-        )}
       </div>
 
       {/* Claim Modal - Category-Aware Form */}
