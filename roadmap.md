@@ -10,3 +10,4 @@
 
 - [x] Apply the approved seven-section landing page and five adjustments; do not publish.
 - [x] Verify three viewport sizes, sign-in destination, and unchanged signed-in dashboard.
+- [x] Adjust Ally Path headline and WHY layout, and link its header to the landing section; verify signed out at 390px and 1280px without publishing.

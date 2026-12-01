@@ -111,14 +111,15 @@ export default function AllyPathPage() {
 
   return (
     <div style={{ backgroundColor: 'var(--landing-paper)', fontFamily: dmSans, color: 'var(--landing-ink)' }} className="min-h-screen w-full overflow-x-hidden text-left">
-      {!user && <LandingHeader onHowItWorks={() => navigate('/how-it-works')} />}
+      {!user && <LandingHeader onHowItWorks={() => navigate('/#how-it-works')} />}
       <section className={sectionClass}>
         <div className="mx-auto w-full" style={{ maxWidth: 640 }}>
           <p style={{ fontFamily: barlow, fontWeight: 600, fontSize: 13, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--landing-muted)', margin: '0 0 16px' }}>
             For brands · The Ally Path
           </p>
-          <h1 style={{ fontFamily: barlow, fontWeight: 900, fontSize: 'clamp(2.75rem, 6vw, 4.5rem)', lineHeight: 1, margin: 0, color: 'var(--landing-ink)' }}>
-            Sponsor life. One reward is enough to start.
+          <h1 className="w-full text-[44px] md:text-[64px] md:relative md:left-1/2 md:-translate-x-1/2 md:w-[min(960px,calc(100vw-96px))]" style={{ fontFamily: barlow, fontWeight: 900, lineHeight: 1, margin: 0, color: 'var(--landing-ink)' }}>
+            <span className="block [text-wrap:balance]">Sponsor life.</span>
+            <span className="block [text-wrap:balance]">One reward is enough to start.</span>
           </h1>
           <p style={{ ...body, fontSize: 18, marginTop: 20 }}>
             The people who buy from you are already building your brand. Here, you put something back in their hands.
@@ -145,9 +146,12 @@ export default function AllyPathPage() {
           <p style={{ ...body, marginTop: 20 }}>Some allies offer one reward. Others build a ladder: something small that every member can reach, something rare at the top. The more generous the ladder, the more reasons members have to choose you.</p>
 
           <h2 style={h2}>Why brands do it.</h2>
-          <ul className="list-none p-0 mt-6 space-y-5">
+          <ul className="list-none p-0 mt-6">
             {WHY.map((w, i) => (
-              <li key={w.lead} style={{ ...body, marginTop: i ? 20 : 0 }}><strong style={{ fontWeight: 700 }}>{w.lead}</strong> {w.text}</li>
+              <li key={w.lead} style={{ ...body, marginTop: i ? 28 : 0 }}>
+                <strong className="block text-lg font-bold mb-2">{w.lead}</strong>
+                <p style={body}>{w.text}</p>
+              </li>
             ))}
           </ul>
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { SEO } from "./SEO";
 import { LandingHeader } from "./landing/LandingHeader";
 import { Section1Hero } from "./landing/Section1Hero";
@@ -52,6 +53,19 @@ function ScrollReveal({ children, className = "" }: { children: React.ReactNode;
 }
 
 export function LandingPage() {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash !== '#how-it-works') return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('how-it-works')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden" style={{ backgroundColor: 'var(--landing-paper)', fontFamily: "'DM Sans', sans-serif" }}>
       <SEO 
