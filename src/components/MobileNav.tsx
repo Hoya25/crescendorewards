@@ -10,9 +10,10 @@ interface MobileNavProps {
   onViewRewards: () => void;
   onSignIn: () => void;
   onJoin: () => void;
+  onHowItWorks?: () => void;
 }
 
-export function MobileNav({ onViewRewards, onSignIn, onJoin }: MobileNavProps) {
+export function MobileNav({ onViewRewards, onSignIn, onJoin, onHowItWorks }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -52,7 +53,7 @@ export function MobileNav({ onViewRewards, onSignIn, onJoin }: MobileNavProps) {
           <Button
             variant="ghost"
             className="w-full justify-start gap-3 h-12 text-base"
-            onClick={() => { setOpen(false); setTimeout(() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }}
+            onClick={() => { setOpen(false); setTimeout(() => onHowItWorks ? onHowItWorks() : document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }}
           >
             <Sparkles className="w-5 h-5" />
             How It Works

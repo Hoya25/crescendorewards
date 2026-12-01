@@ -1,18 +1,25 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
 import { SPONSOR_TYPE_CONFIG, type SponsorType } from '@/types/sponsorship';
+import { LandingHeader } from '@/components/landing/LandingHeader';
+import { LandingFooter } from '@/components/landing/LandingFooter';
 import { barlow, dmSans, sectionClass, sectionHeading, darkButton } from '@/components/landing/landingStyles';
 
 const STEPS = [
-  { n: '01', title: 'Tell us who you are.', body: 'Your brand. Your site. The part of life you serve.' },
-  { n: '02', title: 'Pick one reward.', body: 'Something people already love. You choose it, and you choose the status that opens it.' },
-  { n: '03', title: 'Approve it in writing.', body: 'You see it the way members will. We publish what you approve.' },
-  { n: '04', title: 'Join the board.', body: 'Your reward goes up with your Founding Ally mark.' },
+  { n: '01', title: 'Tell us who you are.', body: 'Five questions. A few minutes.' },
+  { n: '02', title: 'Pick your first reward.', body: 'One is enough to begin. Add more whenever you want.' },
+  { n: '03', title: 'Approve it in writing.', body: 'You see the listing exactly as members will. Nothing goes up until you say yes.' },
+  { n: '04', title: 'Your rewards go up.', body: 'They appear on "What your status opens" with your Founding Ally mark and the date you joined.' },
 ];
-const COMES_BACK = ['People who chose you.', 'Everyone who asked for you.', 'A founding date that stays yours.'];
+const WHY = [
+  { lead: 'It reaches people who earned it.', text: 'Members commit to build their status. Your reward goes to people who chose to be here.' },
+  { lead: 'You learn who wants you.', text: 'Members tell us which brands they want in the alliance. We count every one who names you, and we share that number with you.' },
+  { lead: 'You are in the answer.', text: "When a member's AI assistant asks what their status opens, your reward is in the reply. A sponsored reward reaches an agent. Ads can't." },
+  { lead: 'The alliance sponsors the brands that sponsor its members.', text: "As members shop, everyday commerce funds the alliance's sponsorship budget. That is the direction we are building." },
+];
 const STATUS_LINE: Record<string, string> = {
   applied: 'Your status: Applied.',
   submitted: 'Your status: Reward submitted.',
@@ -29,10 +36,13 @@ const fieldStyle: CSSProperties = {
   fontFamily: dmSans, fontSize: 16, color: 'var(--landing-ink)', backgroundColor: 'var(--landing-card)',
   border: '1px solid var(--landing-line)', borderRadius: 0, padding: '12px 14px', width: '100%', boxSizing: 'border-box',
 };
+const hint: CSSProperties = { fontFamily: dmSans, fontSize: 14, color: 'var(--landing-muted)', lineHeight: 1.5, margin: '0 0 8px' };
+const h2: CSSProperties = { ...sectionHeading, marginTop: 72 };
 const hidden: CSSProperties = { position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' };
 
 export default function AllyPathPage() {
   const { user } = useAuthContext();
+  const navigate = useNavigate();
   const { profile } = useUnifiedUser();
   const [status, setStatus] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -100,14 +110,21 @@ export default function AllyPathPage() {
   };
 
   return (
-    <div style={{ backgroundColor: 'var(--landing-paper)', fontFamily: dmSans, color: 'var(--landing-ink)' }} className="min-h-screen text-left">
+    <div style={{ backgroundColor: 'var(--landing-paper)', fontFamily: dmSans, color: 'var(--landing-ink)' }} className="min-h-screen w-full overflow-x-hidden text-left">
+      {!user && <LandingHeader onHowItWorks={() => navigate('/how-it-works')} />}
       <section className={sectionClass}>
-        <div className="max-w-3xl">
+        <div className="mx-auto w-full" style={{ maxWidth: 640 }}>
+          <p style={{ fontFamily: barlow, fontWeight: 600, fontSize: 13, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--landing-muted)', margin: '0 0 16px' }}>
+            For brands · The Ally Path
+          </p>
           <h1 style={{ fontFamily: barlow, fontWeight: 900, fontSize: 'clamp(2.75rem, 6vw, 4.5rem)', lineHeight: 1, margin: 0, color: 'var(--landing-ink)' }}>
-            Sponsor life. Start with one reward.
+            Sponsor life. One reward is enough to start.
           </h1>
           <p style={{ ...body, fontSize: 18, marginTop: 20 }}>
-            The people who buy from you are already building your brand. Put something in their hands, and we build the rest together.
+            The people who buy from you are already building your brand. Here, you put something back in their hands.
+          </p>
+          <p style={{ ...body, fontSize: 18, marginTop: 16 }}>
+            NCTR Alliance members build status by shopping and taking part. Status opens rewards: real products and experiences from the brands in the alliance. Yours can be one of them.
           </p>
 
           {status && STATUS_LINE[status] && (
@@ -119,19 +136,39 @@ export default function AllyPathPage() {
             </p>
           )}
 
-          <ol className="list-none p-0 mt-14 space-y-10">
+          <h2 style={h2}>What a reward is.</h2>
+          <p style={{ ...body, marginTop: 20 }}>Something you already make. Something you want to promote. Something only you could offer.</p>
+          <p style={{ ...body, marginTop: 16 }}>A first order. A month of your subscription. The new product you want people to try. A seat at your event. An hour with your founder.</p>
+          <p style={{ ...body, marginTop: 16 }}>Start with one. Bring as many as you like, and get creative. You choose each one, and you choose the status that opens it.</p>
+
+          <h2 style={h2}>Build a ladder.</h2>
+          <p style={{ ...body, marginTop: 20 }}>Some allies offer one reward. Others build a ladder: something small that every member can reach, something rare at the top. The more generous the ladder, the more reasons members have to choose you.</p>
+
+          <h2 style={h2}>Why brands do it.</h2>
+          <ul className="list-none p-0 mt-6 space-y-5">
+            {WHY.map((w, i) => (
+              <li key={w.lead} style={{ ...body, marginTop: i ? 20 : 0 }}><strong style={{ fontWeight: 700 }}>{w.lead}</strong> {w.text}</li>
+            ))}
+          </ul>
+
+          <h2 style={h2}>The four steps.</h2>
+          <ol className="list-none p-0 mt-8 space-y-8">
             {STEPS.map((s) => (
-              <li key={s.n} className="flex gap-6 items-start">
-                <span style={{ fontFamily: barlow, fontWeight: 900, fontSize: 64, lineHeight: 0.9, minWidth: '1.6em' }}>{s.n}</span>
-                <div>
-                  <h2 style={{ fontFamily: barlow, fontWeight: 700, fontSize: 24, margin: 0 }}>{s.title}</h2>
+              <li key={s.n} className="flex gap-5 items-start">
+                <span style={{ fontFamily: barlow, fontWeight: 900, fontSize: 48, lineHeight: 0.9, minWidth: '1.5em' }}>{s.n}</span>
+                <div className="min-w-0">
+                  <h3 style={{ fontFamily: barlow, fontWeight: 700, fontSize: 24, margin: 0 }}>{s.title}</h3>
                   <p style={{ ...body, marginTop: 6 }}>{s.body}</p>
                 </div>
               </li>
             ))}
           </ol>
 
-          <div className="mt-16" id="ally-step-01">
+          <h2 style={h2}>What it costs, and when.</h2>
+          <p style={{ ...body, marginTop: 20 }}>The products you contribute. Listing is free.</p>
+          <p style={{ ...body, marginTop: 16 }}>This is early. We plan to introduce the alliance to members in early 2027, and Founding Allies are on the board when they arrive.</p>
+
+          <div style={{ marginTop: 72 }} id="ally-step-01">
             <h2 style={{ fontFamily: barlow, fontWeight: 700, fontSize: 24, margin: 0 }}>01 Tell us who you are.</h2>
             {sentTo ? (
               <p style={{ ...body, marginTop: 16 }} role="status">
@@ -167,12 +204,14 @@ export default function AllyPathPage() {
                   <input id="ally-site" type="url" required maxLength={300} placeholder="https://" value={form.website_url} onChange={set('website_url')} style={fieldStyle} />
                 </div>
                 <div>
-                  <label htmlFor="ally-description" style={labelStyle}>The part of life you serve</label>
-                  <textarea id="ally-description" rows={3} maxLength={2000} value={form.description} onChange={set('description')} style={fieldStyle} />
+                  <label htmlFor="ally-description" style={labelStyle}>What do your customers come to you for?</label>
+                  <p id="ally-description-hint" style={hint}>Wellness, shows, riding, the outdoors, the trades, sport, or your own words.</p>
+                  <textarea id="ally-description" rows={3} maxLength={2000} value={form.description} aria-describedby="ally-description-hint" onChange={set('description')} style={fieldStyle} />
                 </div>
                 <div>
-                  <label htmlFor="ally-contribution" style={labelStyle}>What would you put in members' hands?</label>
-                  <textarea id="ally-contribution" rows={3} maxLength={2000} value={form.intended_contribution} onChange={set('intended_contribution')} style={fieldStyle} />
+                  <label htmlFor="ally-contribution" style={labelStyle}>What could your rewards be?</label>
+                  <p id="ally-contribution-hint" style={hint}>A product, a subscription, a ticket, something new you want to promote, something only you could offer. Rough ideas are enough.</p>
+                  <textarea id="ally-contribution" rows={3} maxLength={2000} value={form.intended_contribution} aria-describedby="ally-contribution-hint" onChange={set('intended_contribution')} style={fieldStyle} />
                 </div>
                 <div style={hidden} aria-hidden="true">
                   <label htmlFor="company_fax">Company fax</label>
@@ -186,18 +225,12 @@ export default function AllyPathPage() {
             )}
           </div>
 
-          <div className="mt-20">
-            <h2 style={sectionHeading}>What comes back.</h2>
-            <ul className="list-none p-0 mt-6 space-y-2">
-              {COMES_BACK.map((l) => <li key={l} style={body}>{l}</li>)}
-            </ul>
-          </div>
-
-          <p style={{ fontFamily: barlow, fontWeight: 700, fontSize: 24, marginTop: 64, marginBottom: 0 }}>
-            Listing a reward is free. We build it and own it together.
+          <p style={{ fontFamily: barlow, fontWeight: 700, fontSize: 32, lineHeight: 1.1, marginTop: 72, marginBottom: 0 }}>
+            We build it and own it together.
           </p>
         </div>
       </section>
+      {!user && <LandingFooter />}
     </div>
   );
 }
