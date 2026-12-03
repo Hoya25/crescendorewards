@@ -463,6 +463,28 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_check_attempts: {
+        Row: {
+          created_at: string
+          id: number
+          key_hash: string
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: number
+          key_hash: string
+          kind: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          key_hash?: string
+          kind?: string
+        }
+        Relationships: []
+      }
       auth_nonces: {
         Row: {
           created_at: string
