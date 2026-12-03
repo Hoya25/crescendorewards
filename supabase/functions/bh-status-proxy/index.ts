@@ -172,7 +172,6 @@ Deno.serve(async (req) => {
           updatePayload.nctr_balance_points = bh.nctr_balance_points;
         if (typeof bh?.nctr_earned_total === 'number')
           updatePayload.nctr_earned_total = bh.nctr_earned_total;
-        if (bh?.bh_user_id) updatePayload.bh_user_id = bh.bh_user_id;
 
         const tierName = (bh?.current_tier ?? bh?.crescendo_tier ?? null) as string | null;
         if (tierName) {

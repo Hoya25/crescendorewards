@@ -1,6 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { tierForCommitted } from "../_shared/tierFromCommitted.ts";
+import { secretsMatch } from "../_shared/secretGuard.ts";
+import { decideCheck, decideLink } from "../_shared/authCheck.ts";
 
 // Tier in the lookup answer: computed from committed NCTR, title-case; left out below Bronze.
 function withCommittedTier(profile: Record<string, unknown>) {
@@ -9,6 +11,34 @@ function withCommittedTier(profile: Record<string, unknown>) {
 }
 
 const BH_ADMIN_API = "https://auibudfactqhisvmiotw.supabase.co/functions/v1/admin-api";
+const SITE_ORIGIN = "https://crescendo.nctr.live";
+const DEFAULT_REDIRECT = `${SITE_ORIGIN}/dashboard`;
+// Account-check limits per rolling hour. To switch the limit off, raise these.
+const EMAIL_LIMIT_PER_HOUR = 3;
+const IP_LIMIT_PER_HOUR = 30;
+
+function safeRedirect(value: unknown): string {
+  if (typeof value !== "string") return DEFAULT_REDIRECT;
+  try {
+    const u = new URL(value);
+    if (u.protocol === "https:" && u.origin === SITE_ORIGIN) return u.toString();
+  } catch (_) { /* fall through */ }
+  return DEFAULT_REDIRECT;
+}
+
+async function hmacHex(key: string, value: string): Promise<string> {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function clientIp(req: Request): string {
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0].trim();
+  return "unknown";
+}
 // NOTE: no shared/static password exists anymore. Sessions are only ever
 // established through one-time magic links / OTP tokens.
 
@@ -35,7 +65,7 @@ Deno.serve(async (req: Request) => {
 
     // --- Helper: call BH admin-api ---
     async function callBH(bhAction: string, payload: Record<string, unknown>) {
-      console.log("[callBH] action:", bhAction, "key length:", bhServiceKey.length);
+      console.log("[callBH] action:", bhAction);
       const res = await fetch(BH_ADMIN_API, {
         method: "POST",
         headers: {
@@ -46,8 +76,7 @@ Deno.serve(async (req: Request) => {
       });
       console.log("[callBH] BH responded:", res.status);
       if (!res.ok) {
-        const errText = await res.text();
-        console.error("[callBH] BH error body:", errText);
+        console.error("[callBH] BH error status:", res.status);
         return null;
       }
       return await res.json();
@@ -55,10 +84,18 @@ Deno.serve(async (req: Request) => {
 
     // --- Helper: ensure auth user exists (never sets or resets a password) ---
     async function ensureAuthUser(emailAddr: string, displayName?: string, bhUserId?: string) {
-      const { data: allAuthSearch } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      const existingAuthUser = allAuthSearch?.users?.find(
-        (u: any) => u.email?.toLowerCase() === emailAddr
-      );
+      const PER_PAGE = 1000;
+      let existingAuthUser: any = null;
+      for (let page = 1; ; page++) {
+        const { data: pageData, error: listErr } = await supabase.auth.admin.listUsers({ page, perPage: PER_PAGE });
+        if (listErr) {
+          console.error("[ensureAuthUser] list_failed");
+          return null;
+        }
+        const users = pageData?.users ?? [];
+        existingAuthUser = users.find((u: any) => u.email?.toLowerCase() === emailAddr) || null;
+        if (existingAuthUser || users.length < PER_PAGE) break;
+      }
 
       if (existingAuthUser) {
         // Existing accounts are left untouched — credentials are never rewritten here.
@@ -77,10 +114,27 @@ Deno.serve(async (req: Request) => {
           console.error("Auto-provision auth user failed:", createAuthErr.message);
           return null;
         }
-        console.log("Auto-provisioned auth user for:", emailAddr);
+        console.log("[ensureAuthUser] provisioned");
         return newUser?.user || null;
       }
 
+    }
+
+    // --- Helper: set bh_user_id only when no other profile already holds it ---
+    async function fillBhId(profileId: string, bhId: string): Promise<boolean> {
+      const { data: holder } = await supabase
+        .from("unified_profiles")
+        .select("id")
+        .eq("bh_user_id", bhId)
+        .neq("id", profileId)
+        .limit(1)
+        .maybeSingle();
+      if (holder) {
+        console.warn("[link] bh_id_held_elsewhere profile:", profileId);
+        return false;
+      }
+      await supabase.from("unified_profiles").update({ bh_user_id: bhId }).eq("id", profileId);
+      return true;
     }
 
     // --- Helper: ensure unified_profiles row ---
@@ -92,12 +146,11 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
       if (existing) {
-        // Update bh_user_id if missing
-        if (!existing.bh_user_id && bhData.bh_user_id) {
-          await supabase
-            .from("unified_profiles")
-            .update({ bh_user_id: bhData.bh_user_id })
-            .eq("id", existing.id);
+        const link = decideLink(existing.bh_user_id, bhData.bh_user_id);
+        if (link === "fill") {
+          await fillBhId(existing.id, bhData.bh_user_id);
+        } else if (link === "keep") {
+          console.warn("[ensureProfile] link_mismatch profile:", existing.id);
         }
         return existing;
       }
@@ -141,7 +194,7 @@ Deno.serve(async (req: Request) => {
       const bhResult = await callBH("verify_crescendo_token", { token, email: normalizedEmail });
 
       if (!bhResult || !bhResult.valid) {
-        console.warn("BH token validation failed for:", normalizedEmail);
+        console.warn("[token_login] token_invalid");
         return new Response(JSON.stringify({ success: false, error: "Invalid or expired token" }), { status: 200, headers });
       }
 
@@ -199,21 +252,57 @@ Deno.serve(async (req: Request) => {
       }
 
       const normalizedEmail = email.toLowerCase().trim();
+      const neutral = () => new Response(JSON.stringify({ success: true, neutral: true }), { status: 200, headers });
 
-      // Ask BH if this user exists
-      const bhResult = await callBH("get_user_status", { email: normalizedEmail });
-
-      if (bhResult && bhResult.status === "not_found") {
-        console.log("BH confirmed not found:", normalizedEmail);
+      // Rate limit before calling Bounty Hunter. Only HMAC hashes are stored.
+      const hashKey = Deno.env.get("SYNC_SECRET") || "";
+      if (!hashKey) {
+        console.error("[check_bh_account] outcome: unavailable (no_hash_key)");
         return new Response(JSON.stringify({
           success: false,
-          not_found: true,
-          error: "No NCTR account found with this email. Join the Alliance on Bounty Hunter first!",
+          unavailable: true,
+          error: "Sign-in is temporarily unavailable. Try again in a minute.",
         }), { status: 200, headers });
       }
+      const emailHash = await hmacHex(hashKey, normalizedEmail);
+      // Unknown connection: skip the connection limit so visitors never share one bucket.
+      const ip = clientIp(req);
+      const ipHash = ip === "unknown" ? null : await hmacHex(hashKey, ip);
+      const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-      if (!bhResult || bhResult.error) {
-        console.log("BH lookup failed for:", normalizedEmail, bhResult?.error);
+      const [{ count: emailCount }, { count: ipCount }] = await Promise.all([
+        supabase.from("auth_check_attempts").select("id", { count: "exact", head: true })
+          .eq("kind", "email").eq("key_hash", emailHash).gte("created_at", hourAgo),
+        ipHash
+          ? supabase.from("auth_check_attempts").select("id", { count: "exact", head: true })
+            .eq("kind", "ip").eq("key_hash", ipHash).gte("created_at", hourAgo)
+          : Promise.resolve({ count: 0 }),
+      ]);
+      const rateLimited = (emailCount ?? 0) >= EMAIL_LIMIT_PER_HOUR || (ipCount ?? 0) >= IP_LIMIT_PER_HOUR;
+
+      if (!rateLimited) {
+        const rows: { kind: string; key_hash: string }[] = [{ kind: "email", key_hash: emailHash }];
+        if (ipHash) rows.push({ kind: "ip", key_hash: ipHash });
+        await supabase.from("auth_check_attempts").insert(rows);
+      }
+      await supabase.from("auth_check_attempts").delete().lt("created_at", dayAgo);
+
+      let bhStatus: "ok" | "not_found" | "error" = "error";
+      let bhResult: any = null;
+      if (!rateLimited) {
+        bhResult = await callBH("get_user_status", { email: normalizedEmail });
+        if (bhResult && bhResult.status === "not_found") bhStatus = "not_found";
+        else if (bhResult && !bhResult.error) bhStatus = "ok";
+      }
+      const emailConfirmed = typeof bhResult?.email_confirmed === "boolean" ? bhResult.email_confirmed : undefined;
+      const outcome = decideCheck({ rateLimited, bhStatus, emailConfirmed });
+      console.log("[check_bh_account] outcome:", outcome);
+      if (outcome === "proceed" && emailConfirmed === undefined) {
+        console.log("[check_bh_account] confirm_unknown");
+      }
+
+      if (outcome === "unavailable") {
         return new Response(JSON.stringify({
           success: false,
           unavailable: true,
@@ -221,9 +310,11 @@ Deno.serve(async (req: Request) => {
         }), { status: 200, headers });
       }
 
-      // BH user found — provision auth + profile. No password is set, and no
-      // session is returned to the caller: the only way to sign in is via a
-      // one-time link delivered to the mailbox owner.
+      // skip_unconfirmed, not_found and rate_limited: no account, profile or email.
+      if (outcome !== "proceed") return neutral();
+
+      // BH user found and confirmed: provision auth + profile. No password is set,
+      // and no session is returned: the only way in is the one-time link.
       await ensureAuthUser(normalizedEmail, bhResult.display_name, bhResult.user_id || bhResult.bh_user_id);
       await ensureProfile(normalizedEmail, {
         bh_user_id: bhResult.user_id || bhResult.bh_user_id,
@@ -233,8 +324,6 @@ Deno.serve(async (req: Request) => {
         avatar_url: bhResult.avatar_url,
       });
 
-      // Send a one-time sign-in link to the address itself (anon client sends the email)
-      let emailSent = false;
       try {
         const anonClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
           auth: { persistSession: false },
@@ -243,23 +332,15 @@ Deno.serve(async (req: Request) => {
           email: normalizedEmail,
           options: {
             shouldCreateUser: false,
-            emailRedirectTo: redirect_to || "https://crescendo.nctr.live/dashboard",
+            emailRedirectTo: safeRedirect(redirect_to),
           },
         });
-        if (otpError) console.error("[check_bh_account] OTP send failed:", otpError.message);
-        else emailSent = true;
-      } catch (e) {
-        console.error("[check_bh_account] OTP send threw:", e);
+        if (otpError) console.error("[check_bh_account] otp_send_failed");
+      } catch (_e) {
+        console.error("[check_bh_account] otp_send_threw");
       }
 
-      return new Response(JSON.stringify({
-        success: true,
-        email: normalizedEmail,
-        display_name: bhResult.display_name,
-        session_issued: false,
-        magic_link_sent: emailSent,
-      }), { status: 200, headers });
-
+      return neutral();
     }
 
     // ============================================================
@@ -268,8 +349,10 @@ Deno.serve(async (req: Request) => {
     if (action === "generate_magic_link") {
       // Verify sync secret for server-to-server calls
       const syncSecret = Deno.env.get("SYNC_SECRET");
-      const providedSecret = req.headers.get("x-sync-secret");
-      if (!syncSecret || providedSecret !== syncSecret) {
+      if (!syncSecret) {
+        return new Response(JSON.stringify({ error: "Service not configured" }), { status: 503, headers });
+      }
+      if (!secretsMatch(req.headers.get("x-sync-secret"), syncSecret)) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
       }
 
@@ -302,8 +385,10 @@ Deno.serve(async (req: Request) => {
     // DEFAULT: Profile provisioning (server-to-server, requires SYNC_SECRET)
     // ============================================================
     const syncSecret = Deno.env.get("SYNC_SECRET");
-    const providedSecret = req.headers.get("x-sync-secret");
-    if (!syncSecret || providedSecret !== syncSecret) {
+    if (!syncSecret) {
+      return new Response(JSON.stringify({ error: "Service not configured" }), { status: 503, headers });
+    }
+    if (!secretsMatch(req.headers.get("x-sync-secret"), syncSecret)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
     }
 
@@ -333,11 +418,11 @@ Deno.serve(async (req: Request) => {
     }
 
     if (existing) {
-      if (!existing.bh_user_id && bh_user_id) {
-        await supabase
-          .from("unified_profiles")
-          .update({ bh_user_id })
-          .eq("id", existing.id);
+      const link = decideLink(existing.bh_user_id, bh_user_id);
+      if (link === "keep") {
+        return new Response(JSON.stringify({ error: "bh_user_id_mismatch" }), { status: 409, headers });
+      }
+      if (link === "fill" && await fillBhId(existing.id, bh_user_id)) {
         existing.bh_user_id = bh_user_id;
       }
       return new Response(JSON.stringify({ exists: true, profile: withCommittedTier(existing) }), { status: 200, headers });
