@@ -25,6 +25,7 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
   const [error, setError] = useState('');
   const [bhFound, setBhFound] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [notice, setNotice] = useState('');
   const [notFound, setNotFound] = useState(false);
   const navigate = useNavigate();
   const goToJoin = (e: React.MouseEvent) => { e.preventDefault(); onClose(); navigate('/join'); };
@@ -37,6 +38,7 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setNotFound(false);
     setStatusMessage('');
 
@@ -84,36 +86,18 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
             console.error('verify-universal-auth error:', verifyError.message);
           }
 
-          const profileExists = verifyData?.success === true;
-
-          if (profileExists) {
-            // BH account found — a one-time sign-in link was emailed to this
-            // address. No shared password exists, so we never auto sign in here.
-            setBhFound(true);
-            track('universal_auth_link_sent');
-
-            if (verifyData?.magic_link_sent) {
-              setStatusMessage('');
-              setError('');
-              toast.success('Check your email — we sent you a secure sign-in link.');
-              setError('Your NCTR account was found. We emailed a one-time sign-in link to ' + email.trim() + '. Open it to finish signing in.');
-            } else {
-              setStatusMessage('');
-              setError('Your NCTR account was found, but we could not email your sign-in link. Sign in from Bounty Hunter to continue.');
-            }
-            return;
-          } else {
-
-            // No account found on BH
-            setError('');
-            setStatusMessage('');
+          setStatusMessage('');
+          if (verifyData?.unavailable) {
             setBhFound(false);
-            setNotFound(!!verifyData?.not_found);
-            setError(
-              verifyData?.not_found
-                ? "We couldn't find an account with that email. Join the alliance to create one."
-                : (verifyData?.error || 'Sign-in is temporarily unavailable. Try again in a minute.')
-            );
+            setNotFound(false);
+            setError(verifyData?.error || 'Sign-in is temporarily unavailable. Try again in a minute.');
+          } else {
+            // Same answer whatever the email, so the window never reveals whether an account exists.
+            setBhFound(false);
+            setNotFound(false);
+            setError('');
+            setNotice("If that email has an account, we've sent a sign-in link.");
+            track('universal_auth_checked');
           }
         } catch (fetchErr) {
           console.error('Universal auth check failed:', fetchErr);
@@ -212,6 +196,22 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
             >
               <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#E2FF6D' }}>
                 ✓ NCTR account linked successfully
+              </p>
+            </div>
+          )}
+
+          {/* Neutral notice (same style as the status message, without the spinner) */}
+          {notice && !error && (
+            <div
+              className="w-full mb-4 p-3"
+              role="status"
+              style={{
+                backgroundColor: 'rgba(226, 255, 109, 0.08)',
+                border: '1px solid rgba(226, 255, 109, 0.2)',
+              }}
+            >
+              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#E2FF6D' }}>
+                {notice}
               </p>
             </div>
           )}
