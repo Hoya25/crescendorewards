@@ -116,9 +116,6 @@ export default function MembershipPitch() {
                 <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, color: 'var(--nctr-charcoal)', marginTop: 4, textTransform: 'uppercase', lineHeight: 1.05 }}>
                   {r.title}
                 </div>
-                {r.dollar_value ? (
-                  <div style={{ fontSize: 12, color: 'var(--nctr-muted)', marginTop: 4 }}>${Math.round(r.dollar_value)} value.</div>
-                ) : null}
               </div>
             ))}
           </div>
