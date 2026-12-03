@@ -14,3 +14,4 @@
 - Contribution entry uses shared live-setting and sponsor-access hooks, with matching database triggers; this keeps navigation helpful while the server enforces the pause and sponsor identity.
 - Submission approval requires a matching written brand-approval hash and updates one reward across version lineage; this blocks unapproved brand publication and preserves reward identity and operational counters.
 - Cross-page landing section links use `/#how-it-works`, with LandingPage scrolling after mount; this lets desktop and mobile Ally Path headers share the landing header's section target.
+- Join entry routes (`/join`, `/join/:slug`, `/ref/:code`, `/invite*`) render `JoinPage`, whose Bounty Hunter sign-up link is built only by `src/lib/joinLink.ts` (sanitised codes, return_to only to the Mall's /post-login); this keeps referral hand-off rules in one tested place.
