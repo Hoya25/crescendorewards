@@ -200,17 +200,16 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
             </div>
           )}
 
-          {/* Neutral notice (same style as the status message, without the spinner) */}
+          {/* Neutral notice (grey text, plain border) */}
           {notice && !error && (
             <div
               className="w-full mb-4 p-3"
               role="status"
               style={{
-                backgroundColor: 'rgba(226, 255, 109, 0.08)',
-                border: '1px solid rgba(226, 255, 109, 0.2)',
+                border: '1px solid #3A3A3A',
               }}
             >
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#E2FF6D' }}>
+              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#8A8A88' }}>
                 {notice}
               </p>
             </div>

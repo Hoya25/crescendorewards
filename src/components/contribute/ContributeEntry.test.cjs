@@ -15,6 +15,10 @@ function mode({ isAdmin = false, sponsor = null, live = false }) {
     exports,
     require(name) {
       if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
+      if (name.includes('react-router-dom')) {
+        const params = new URLSearchParams();
+        return { Link: (props) => ({ type: 'a', props }), useSearchParams: () => [params, () => {}] };
+      }
       if (name.includes('useAdminRole')) return { useAdminRole: () => ({ isAdmin, isLoading: false }) };
       if (name.includes('useSponsor')) return { useSponsor: () => ({ sponsor, loading: false }) };
       if (name.includes('useMemberContributeLive')) return { useMemberContributeLive: () => ({ live, loading: false }) };
