@@ -270,7 +270,7 @@ export function BecomeASponsorPage() {
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4">Sponsorship Levels</h2>
           <p className="text-center text-muted-foreground mb-12">
-            Higher tiers unlock more visibility and features
+            Higher tiers open more visibility and features
           </p>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

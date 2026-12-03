@@ -39,6 +39,7 @@ const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ defau
 const EarnNCTR = lazy(() => import('./components/EarnNCTR').then(m => ({ default: m.EarnNCTR })));
 const RewardsPool = lazy(() => import('./components/RewardsPool').then(m => ({ default: m.RewardsPool })));
 const SponsorsPage = lazy(() => import('./components/SponsorsPage').then(m => ({ default: m.SponsorsPage })));
+const JoinPage = lazy(() => import('./pages/JoinPage'));
 const AllyPathRoute = lazy(() => import('./components/sponsor/AllyPathRoute').then(m => ({ default: m.AllyPathRoute })));
 const SponsorProfilePage = lazy(() => import('./components/SponsorProfilePage').then(m => ({ default: m.SponsorProfilePage })));
 const SponsorDashboard = lazy(() => import('./components/sponsor/SponsorDashboard').then(m => ({ default: m.SponsorDashboard })));
@@ -234,9 +235,9 @@ function AppRoutes() {
             <Route path="/about" element={<AboutPage />} />
             
             {/* Public referral landing pages — hidden, redirect to dashboard */}
-            <Route path="/join/:slug" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/join" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/ref/:code" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/join/:slug" element={<JoinPage />} />
+            <Route path="/join" element={<JoinPage />} />
+            <Route path="/ref/:code" element={<JoinPage />} />
 
             {/* ========================================= */}
             {/* SEMI-PUBLIC ROUTES (viewable by anyone but with layout) */}
@@ -524,8 +525,8 @@ function AppRoutes() {
                 </ProtectedRoute>
               } 
             />
-            <Route path="/invite" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/invite/:code" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/invite" element={<JoinPage />} />
+            <Route path="/invite/:code" element={<JoinPage />} />
             <Route 
               path="/referrals" 
               element={

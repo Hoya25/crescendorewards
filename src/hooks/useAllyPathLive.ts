@@ -13,15 +13,17 @@ async function fetchLiveAnon(): Promise<boolean> {
   return (await res.json()) === true;
 }
 
-/** True only when is_ally_path_live() returns true; false while loading or if every attempt fails. */
+/** live is true only when is_ally_path_live() returns true; failed is true only when both the session and signed-out checks throw. */
 export function useAllyPathLive() {
   const [live, setLive] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       let result = false;
+      let bothFailed = false;
       try {
         const { data, error } = await (supabase.rpc as any)('is_ally_path_live');
         if (error) throw error;
@@ -32,12 +34,13 @@ export function useAllyPathLive() {
           result = await fetchLiveAnon();
         } catch (e2) {
           console.warn('[ally-path] signed-out check failed', e2);
+          bothFailed = true;
         }
       }
-      if (!cancelled) { setLive(result); setLoading(false); }
+      if (!cancelled) { setLive(result); setFailed(bothFailed); setLoading(false); }
     })();
     return () => { cancelled = true; };
   }, []);
 
-  return { live, loading };
+  return { live, loading, failed };
 }

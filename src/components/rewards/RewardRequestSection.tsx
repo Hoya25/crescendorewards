@@ -102,7 +102,7 @@ export function RewardRequestSection() {
                 color: '#5A5A58',
               }}
             >
-              Unlock personalized requests at Gold status
+              Personalized requests open at Gold status
             </span>
           </div>
         ) : (

@@ -5,6 +5,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Dialog, DialogContent } from './ui/dialog';
 import { Loader2, AlertCircle, ExternalLink, Eye, EyeOff } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 
@@ -24,6 +25,9 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
   const [error, setError] = useState('');
   const [bhFound, setBhFound] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [notFound, setNotFound] = useState(false);
+  const navigate = useNavigate();
+  const goToJoin = (e: React.MouseEvent) => { e.preventDefault(); onClose(); navigate('/join'); };
 
   const isFromBH = !!prefilledEmail;
 
@@ -33,6 +37,7 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotFound(false);
     setStatusMessage('');
 
     if (!validateEmail(email)) {
@@ -103,9 +108,10 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
             setError('');
             setStatusMessage('');
             setBhFound(false);
+            setNotFound(!!verifyData?.not_found);
             setError(
               verifyData?.not_found
-                ? 'No NCTR account found with this email. Join the Alliance on Bounty Hunter first!'
+                ? "We couldn't find an account with that email. Join the alliance to create one."
                 : (verifyData?.error || 'Sign-in is temporarily unavailable. Try again in a minute.')
             );
           }
@@ -224,11 +230,10 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
                 <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#EF4444' }}>
                   {error}
                 </p>
-                {error.includes('Bounty Hunter') && (
+                {notFound && (
                   <a
-                    href="https://bountyhunter.nctr.live/auth"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/join"
+                    onClick={goToJoin}
                     className="inline-flex items-center gap-1 mt-2"
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
@@ -238,7 +243,7 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
                       textUnderlineOffset: '2px',
                     }}
                   >
-                    Go to Bounty Hunter <ExternalLink className="w-3 h-3" />
+                    Join the alliance
                   </a>
                 )}
               </div>
@@ -348,11 +353,10 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
             <div className="flex-1 h-px" style={{ backgroundColor: '#3A3A3A' }} />
           </div>
 
-          {/* Join on BH Link */}
+          {/* Join link */}
           <a
-            href="https://bountyhunter.nctr.live/auth"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/join"
+            onClick={goToJoin}
             className="w-full flex items-center justify-center gap-2 py-3 transition-colors"
             style={{
               border: '1px solid #3A3A3A',
@@ -373,8 +377,7 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
               e.currentTarget.style.color = '#CCCCCC';
             }}
           >
-            Don't have an account? Join on Bounty Hunter
-            <ExternalLink className="w-3.5 h-3.5" />
+            Don't have an account? Join the alliance
           </a>
 
           {/* Footer */}

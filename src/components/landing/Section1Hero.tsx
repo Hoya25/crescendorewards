@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { InlineNctrMark } from './InlineNctrMark';
-import { barlow, dmSans, darkButton, BH_SIGNUP_URL } from './landingStyles';
+import { barlow, dmSans, darkButton } from './landingStyles';
 
 export function Section1Hero() {
   return (
@@ -15,9 +15,9 @@ export function Section1Hero() {
         <p className="mt-6 max-w-[560px]" style={{ fontFamily: dmSans, fontSize: '18px', color: 'var(--landing-ink)', lineHeight: 1.6 }}>
           You shop. You show up. You tell your friends. That has always been worth something. Here, it comes back to you.
         </p>
-        <a href={BH_SIGNUP_URL} className="mt-8" style={darkButton}>
+        <Link to="/join" className="mt-8" style={darkButton}>
           Get ready for launch
-        </a>
+        </Link>
         <p className="mt-4" style={{ fontFamily: dmSans, fontSize: '14px', color: 'var(--landing-muted)' }}>
           In beta. <InlineNctrMark surface="light" /> Merch earns today. Alliance stores are coming.
         </p>

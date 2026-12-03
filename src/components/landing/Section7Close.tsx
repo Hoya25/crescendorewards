@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { InlineNctrMark } from './InlineNctrMark';
-import { BH_SIGNUP_URL, darkButton, dmSans, sectionClass, sectionHeading } from './landingStyles';
+import { darkButton, dmSans, sectionClass, sectionHeading } from './landingStyles';
 
 export function Section7Close() {
   return (
@@ -12,9 +13,9 @@ export function Section7Close() {
         <p className="mt-4 max-w-2xl" style={{ fontFamily: dmSans, fontSize: '16px', color: 'var(--landing-muted)', lineHeight: 1.6 }}>
           Five steps to get ready: join, choose your engines, invite someone, shop an earning store, commit your first 1,000.
         </p>
-        <a href={BH_SIGNUP_URL} className="mt-8" style={darkButton}>
+        <Link to="/join" className="mt-8" style={darkButton}>
           Get ready for launch
-        </a>
+        </Link>
         <p className="mt-4" style={{ fontFamily: dmSans, fontSize: '14px', color: 'var(--landing-muted)' }}>
           Free to join. Your <InlineNctrMark surface="light" /> stays yours.
         </p>

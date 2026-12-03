@@ -1,7 +1,6 @@
-import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { toast } from 'sonner';
 import { track } from '@/lib/track';
 import { syncTierToBountyHunter } from '@/lib/sync-tier-to-bounty-hunter';
 
@@ -37,7 +36,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [needsProfileCompletion, setNeedsProfileCompletion] = useState(false);
   const [bhEmail, setBhEmail] = useState<string | null>(null);
-  const pendingSignupRedirect = useRef(false);
 
   // Check if user needs to complete their profile (wallet users without real email/name)
   const checkProfileCompletion = async (authUser: User) => {
@@ -129,14 +127,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else if (newProfile) {
           console.log('Unified profile created successfully');
           track('signup_completed');
-          // Mark for post-signup redirect
-          pendingSignupRedirect.current = true;
-
-          // Show welcome toast and redirect
-          setTimeout(() => {
-            toast.success('Welcome to Crescendo! You earned 625 NCTR just for joining. 🎉');
-            window.location.href = 'https://bountyhunter.nctr.live';
-          }, 500);
         }
       }
     } catch (error) {

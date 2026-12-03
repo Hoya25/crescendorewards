@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { MobileNav } from "../MobileNav";
 import { EcosystemSwitcher } from "../navigation/EcosystemSwitcher";
-import { BH_SIGNUP_URL } from "./landingStyles";
 
 const barlow = "'Barlow Condensed', sans-serif";
 const hoverCurve = 'cubic-bezier(0.4,0,0.2,1)';
@@ -11,7 +10,7 @@ const hoverCurve = 'cubic-bezier(0.4,0,0.2,1)';
 export function LandingHeader({ onHowItWorks }: { onHowItWorks?: () => void }) {
   const navigate = useNavigate();
   const { setShowAuthModal, setAuthMode } = useAuthContext();
-  const handleJoin = () => { window.location.href = BH_SIGNUP_URL; };
+  const handleJoin = () => navigate('/join');
   const handleSignIn = () => { setAuthMode('signin'); setShowAuthModal(true); };
   const howItWorks = onHowItWorks ?? (() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 

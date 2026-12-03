@@ -79,7 +79,7 @@ export default function MembershipPitch() {
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.3em', color: 'var(--nctr-muted)', marginTop: 12 }}>NCTR ALLIANCE · CRESCENDO MEMBERSHIP</div>
 
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 56, lineHeight: 0.95, color: 'var(--nctr-charcoal)', marginTop: 20, textTransform: 'uppercase' }}>
-          Your status unlocks a world.
+          Your status opens a world.
         </div>
         <div style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--nctr-ink-soft)', marginTop: 14, maxWidth: 460 }}>
           Rewards to claim. Access that opens by tier. Earning that grows with your status. The higher you rise, the more opens.
@@ -96,7 +96,7 @@ export default function MembershipPitch() {
                 {hero.title}
               </div>
               <div style={{ fontSize: 13, color: '#A9A89F', marginTop: 7 }}>
-                {hero.dollar_value ? `$${Math.round(hero.dollar_value)} value · ` : ''}the kind of reward your status unlocks.
+                The kind of reward that opens with your status.
               </div>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function MembershipPitch() {
 
         <div style={{ borderTop: '1px solid var(--nctr-line)', marginTop: 40, paddingTop: 28 }}>
           <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 34, color: 'var(--nctr-charcoal)', textTransform: 'uppercase', lineHeight: 0.96 }}>
-            What every tier unlocks.
+            What every tier opens.
           </div>
           <div style={{ fontSize: 14, color: 'var(--nctr-ink-soft)', marginTop: 8, maxWidth: 480 }}>
             Every tier in the Alliance earns, opens rewards, and gives you a say.
@@ -163,13 +163,13 @@ export default function MembershipPitch() {
             Earn your way in.
           </div>
           <div style={{ fontSize: 14.5, lineHeight: 1.55, color: '#A9A89F', marginTop: 12, maxWidth: 480 }}>
-            You earn status on <span style={{ color: 'var(--nctr-paper)' }}>Bounty Hunter</span> — bounties, NCTR Merch, inviting friends. You're not buying access. You're building the thing, and it's owned by everyone who participates.
+            You build status by earning: bounties, NCTR Merch, inviting friends. You're building the alliance, and it's owned by everyone who participates.
           </div>
           <button
-            onClick={() => window.open('https://bountyhunter.nctr.live', '_blank')}
+            onClick={() => navigate('/join')}
             style={{ marginTop: 20, background: 'var(--nctr-lime)', color: 'var(--nctr-charcoal)', fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '15px 28px', border: 'none', cursor: 'pointer', borderRadius: 0 }}
           >
-            Get ready for launch on Bounty Hunter →
+            Get ready for launch
           </button>
           <div style={{ marginTop: 16 }}>
             <button
