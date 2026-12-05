@@ -1053,7 +1053,6 @@ function Step5Individual({
   }, [floor, lock, onPriceFetched]);
 
   const multiplier = lock ? getLockMultiplier(lock) ?? LOCK_OPTIONS[lock].multiplier : null;
-  const payoutUsd = floor && multiplier ? floor * multiplier : null;
   const nctrPreview =
     floor && multiplier && nctrPrice && nctrPrice > 0
       ? computeNctrPreview(floor, multiplier, nctrPrice)
@@ -1133,19 +1132,6 @@ function Step5Individual({
       {floor && floor >= MIN_FLOOR_USD && multiplier && (
         <div className="space-y-4">
           <div className="border border-[#E2FF6D]/30 bg-[#E2FF6D]/5 p-5">
-            <p className="font-['DM_Mono'] text-[11px] uppercase tracking-widest text-[#E2FF6D] mb-2">
-              Your payout
-            </p>
-            <p className="font-['DM_Sans'] text-neutral-100 text-base mb-2">
-              You'll receive{' '}
-              <span className="font-['Barlow_Condensed'] text-2xl text-[#E2FF6D] tracking-wide">
-                ${payoutUsd?.toLocaleString()}
-              </span>{' '}
-              when a member claims this reward.
-            </p>
-            <p className="font-['DM_Sans'] text-sm text-neutral-400">
-              Paid in NCTR, committed for {LOCK_OPTIONS[lock as LockOption].durationDays} days, then withdrawable.
-            </p>
             {(oracleFailed || !nctrPrice) && !priceLoading && (
               <p className="font-['DM_Mono'] text-2xl text-neutral-700 mt-2">Not available right now</p>
             )}
@@ -1206,7 +1192,7 @@ function Step5Brand({
           className="rounded-none bg-[#0D0D0D] border-neutral-800 focus-visible:ring-[#E2FF6D] focus-visible:border-[#E2FF6D] text-neutral-100 font-['DM_Sans'] max-w-[200px]"
         />
         <p className="font-['DM_Mono'] text-[11px] text-neutral-600 uppercase mt-2">
-          How many claims members spend to claim this. Each claim is worth $5 of perceived reward value.
+          How many claims members spend to claim this.
         </p>
       </Field>
 

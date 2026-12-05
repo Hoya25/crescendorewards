@@ -1,4 +1,3 @@
-import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { useTierBenefits } from '@/hooks/useTierBenefits';
 import { TierProgressLabel } from '@/components/status/TierProgressLabel';
 import { useState, useEffect, useRef } from 'react';
@@ -21,7 +20,6 @@ import { NotificationPreferences } from '@/components/profile/NotificationPrefer
 import { Progress } from '@/components/ui/progress';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
-import { BuyClaims } from '@/components/BuyClaims';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useWalletAuth } from '@/hooks/useWalletAuth';
 import { useNCTRBalance } from '@/hooks/useNCTRBalance';
@@ -631,18 +629,6 @@ export function ProfilePage() {
                     <span className="font-semibold">{crescendoData.claim_balance.toLocaleString()}</span>
                   </div>
                 </div>
-                
-                {!MEMBER_CATALOG_PAUSED && (
-                  <BuyClaims 
-                    currentBalance={crescendoData.claim_balance} 
-                    onPurchaseSuccess={refreshUnifiedProfile}
-                    trigger={
-                      <Button className="w-full gap-2" variant="default">
-                        Buy Claim Passes
-                      </Button>
-                    }
-                  />
-                )}
               </CardContent>
             </Card>
 

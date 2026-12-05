@@ -1,4 +1,3 @@
-import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -345,9 +344,6 @@ export function ClaimsPage() {
             </header>
 
             <main className="flex-1 p-4 lg:p-6 space-y-6">
-              {/* Beta Testing Notice */}
-              <BetaTestingNotice variant="claims" />
-              
               {/* Balance Card */}
               <Card className="overflow-hidden">
                 <CardContent className="p-6">
@@ -420,20 +416,6 @@ export function ClaimsPage() {
 
                     {/* Action Buttons */}
                     <div className="flex flex-col gap-2 lg:w-40">
-                      {!MEMBER_CATALOG_PAUSED && (
-                      <Button 
-                        onClick={() => navigate('/buy-claims')}
-                        className={cn(
-                          "gap-2",
-                          isLow 
-                            ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
-                            : "bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
-                        )}
-                      >
-                        <Plus className="w-4 h-4" />
-                        Get Claims
-                      </Button>
-                      )}
                       <Button 
                         variant="outline"
                         onClick={() => navigate('/gift-claims')}
@@ -523,15 +505,6 @@ export function ClaimsPage() {
                           ? 'Try adjusting your filters'
                           : 'Your transaction history will appear here'}
                       </p>
-                      {transactions.length === 0 && !MEMBER_CATALOG_PAUSED && (
-                        <Button 
-                          variant="link" 
-                          onClick={() => navigate('/buy-claims')}
-                          className="mt-4"
-                        >
-                          Get your first claims
-                        </Button>
-                      )}
                     </div>
                   ) : (
                     <>

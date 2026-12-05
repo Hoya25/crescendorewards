@@ -1,4 +1,3 @@
-import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,9 +27,9 @@ export function ClaimsBalanceIndicator({ compact = false }: ClaimsBalanceIndicat
       <Button
         variant="outline"
         size="sm"
-        onClick={MEMBER_CATALOG_PAUSED ? undefined : () => navigate('/buy-claims')}
+        tabIndex={-1}
         className={cn(
-          "gap-1.5 h-8 px-2.5",
+          "gap-1.5 h-8 px-2.5 cursor-default pointer-events-none",
           isLow && "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20",
           isEmpty && "border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 animate-pulse"
         )}
@@ -115,25 +114,11 @@ export function ClaimsBalanceIndicator({ compact = false }: ClaimsBalanceIndicat
                       </a>
                     </>
                   )
-                  : "Running low on claims. Top up to keep claiming rewards."}
+                  : null}
               </span>
             </div>
           )}
 
-          {!MEMBER_CATALOG_PAUSED && (
-          <Button
-            onClick={() => navigate('/buy-claims')}
-            className={cn(
-              "w-full gap-2",
-              isLow 
-                ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600" 
-                : "bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
-            )}
-          >
-            <Plus className="w-4 h-4" />
-            Get More Claims
-          </Button>
-          )}
         </div>
 
         <div className="border-t bg-muted/30 p-3">

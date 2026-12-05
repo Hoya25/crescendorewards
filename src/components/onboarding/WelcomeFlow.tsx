@@ -22,7 +22,7 @@ const earningWays = [
   { icon: Shirt, emoji: "👕", title: "Rep the Brand", desc: "Shop NCTR merch. Unlock content bounties. Earn on every purchase." },
   { icon: Camera, emoji: "📸", title: "Complete Bounties", desc: "Create content, refer friends, hit milestones. Get paid in NCTR." },
   { icon: Users, emoji: "🤝", title: "Invite Friends", desc: "They join, you both earn." },
-  { icon: Gift, emoji: "🎁", title: "Contribute Rewards", desc: "List a reward. Earn when others claim it." },
+  { icon: Gift, emoji: "🎁", title: "Contribute Rewards", desc: "List a reward." },
 ];
 
 const tiers = [

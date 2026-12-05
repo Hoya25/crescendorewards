@@ -421,9 +421,15 @@ export function SponsorDashboard() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant="outline">
-                              {CONTRIBUTION_MODEL_CONFIG[reward.contribution_model]?.label || reward.contribution_model}
-                            </Badge>
+                            {(reward.contribution_model in CONTRIBUTION_MODEL_CONFIG
+                              ? CONTRIBUTION_MODEL_CONFIG[reward.contribution_model as keyof typeof CONTRIBUTION_MODEL_CONFIG].label
+                              : reward.contribution_model) ? (
+                              <Badge variant="outline">
+                                {reward.contribution_model in CONTRIBUTION_MODEL_CONFIG
+                                  ? CONTRIBUTION_MODEL_CONFIG[reward.contribution_model as keyof typeof CONTRIBUTION_MODEL_CONFIG].label
+                                  : reward.contribution_model}
+                              </Badge>
+                            ) : null}
                           </TableCell>
                           <TableCell>
                             {(reward as any).claim_count || 0}

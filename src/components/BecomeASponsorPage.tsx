@@ -179,10 +179,10 @@ export function BecomeASponsorPage() {
           </p>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Object.entries(CONTRIBUTION_MODEL_CONFIG).map(([key, config]) => {
+            {Object.entries(CONTRIBUTION_MODEL_CONFIG).filter(([, config]) => config.label).map(([key, config]) => {
               const Icon = ICON_MAP[config.icon];
               const details: Record<string, string[]> = {
-                contribute: ['List rewards, members spend Claims', 'You receive NCTR when claimed', 'Zero upfront cost'],
+                contribute: ['List rewards, members spend Claims', 'Zero upfront cost'],
                 full_sponsor: ['Fund free access for all members', 'Maximum brand exposure', 'Pay per claim or monthly'],
                 tier_sponsor: ['Free for top tiers, Claims for others', 'Reward loyal members', 'Flexible budget allocation'],
                 hybrid: ['Discounted pricing by tier', 'Balance reach and budget', 'Customizable structure'],
@@ -481,7 +481,6 @@ export function BecomeASponsorPage() {
           <div className="space-y-6">
             {[
               { q: 'How much does it cost?', a: 'It depends on your contribution model. You can list rewards for free with our "Contribute" model, or choose to fully sponsor rewards for members.' },
-              { q: 'How do I get paid?', a: 'For contributed rewards, you receive NCTR when members claim your rewards. These can be used within our ecosystem or converted.' },
               { q: 'Can individuals sponsor?', a: 'Yes! Anyone can become a sponsor. Individual contributors are welcome to support the community with personal contributions.' },
               { q: 'How are members verified?', a: 'Members earn access through active participation in the community. They commit NCTR to demonstrate long-term involvement.' },
               { q: 'What\'s the approval process?', a: 'We read every application ourselves and reply by email. Approved sponsors can start listing rewards.' },

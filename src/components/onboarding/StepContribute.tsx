@@ -51,7 +51,7 @@ export function StepContribute() {
         >
           <p className="text-sm font-semibold text-white mb-1">Contribute</p>
           <p className="text-xs" style={{ color: MID_GREY }}>
-            List your own rewards for other members to claim. Earn NCTR each time someone claims your reward.
+            List your own rewards for other members to claim.
           </p>
         </motion.div>
       </div>

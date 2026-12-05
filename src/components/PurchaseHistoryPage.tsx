@@ -1,4 +1,3 @@
-import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
@@ -143,9 +142,6 @@ export function PurchaseHistoryPage() {
             <Receipt className="w-8 h-8" />
             Purchase History
           </h1>
-          <p className="text-muted-foreground mt-1">
-            View all your claim package purchases
-          </p>
         </div>
 
         {/* Summary Stats */}
@@ -212,15 +208,6 @@ export function PurchaseHistoryPage() {
           <Card>
             <CardContent className="p-8 text-center">
               <NoTransactionsEmpty />
-              {!MEMBER_CATALOG_PAUSED && (
-                <Button 
-                  onClick={() => navigate('/buy-claims')} 
-                  className="mt-4 gap-2"
-                >
-                  <ShoppingCart className="w-4 h-4" />
-                  Get Your First Claims
-                </Button>
-              )}
             </CardContent>
           </Card>
         ) : (
@@ -270,22 +257,6 @@ export function PurchaseHistoryPage() {
                 </Card>
               );
             })}
-            
-            {/* Buy More CTA */}
-            {!MEMBER_CATALOG_PAUSED && (
-            <Card className="border-dashed">
-              <CardContent className="p-6 flex items-center justify-between">
-                <div>
-                  <p className="font-medium">Need more claims?</p>
-                  <p className="text-sm text-muted-foreground">Get bonus NCTR with every purchase</p>
-                </div>
-                <Button onClick={() => navigate('/buy-claims')} className="gap-2">
-                  <ShoppingCart className="w-4 h-4" />
-                  Buy Claims
-                </Button>
-              </CardContent>
-            </Card>
-            )}
           </div>
         )}
       </div>

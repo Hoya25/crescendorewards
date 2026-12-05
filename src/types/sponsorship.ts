@@ -146,11 +146,11 @@ export const SPONSOR_TIER_CONFIG: Record<SponsorTier, { label: string; color: st
 };
 
 export const CONTRIBUTION_MODEL_CONFIG: Record<ContributionModel, { label: string; description: string; icon: string }> = {
-  contribute: { label: 'Contribute', description: 'Members spend Claims, you receive NCTR', icon: 'Gift' },
+  contribute: { label: 'Contribute', description: '', icon: 'Gift' },
   full_sponsor: { label: 'Full Sponsor', description: 'You fund free access for all members', icon: 'Crown' },
   tier_sponsor: { label: 'Tier Sponsor', description: 'Free for top tiers, Claims for others', icon: 'Award' },
   hybrid: { label: 'Hybrid', description: 'Discounted pricing by tier', icon: 'Sliders' },
-  revenue_share: { label: 'Shared upside', description: 'Brand-funded: pay only when a member buys', icon: 'TrendingUp' },
+  revenue_share: { label: '', description: '', icon: 'TrendingUp' },
 };
 
 export const CAMPAIGN_TYPE_CONFIG: Record<CampaignType, { label: string; description: string }> = {
@@ -172,7 +172,7 @@ export function formatSponsorType(type: SponsorType): string {
 }
 
 export function formatContributionModel(model: ContributionModel): string {
-  return CONTRIBUTION_MODEL_CONFIG[model]?.label || model;
+  return model in CONTRIBUTION_MODEL_CONFIG ? CONTRIBUTION_MODEL_CONFIG[model].label : model;
 }
 
 export const DEFAULT_TIER_PRICING: TierPricing = {

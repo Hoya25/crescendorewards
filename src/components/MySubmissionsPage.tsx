@@ -245,7 +245,7 @@ export function MySubmissionsPage() {
       const shareUrl = generateShareUrl(selectedSubmission.id);
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      toast.success('Link copied! Share it to earn bonuses when people claim this reward.');
+      toast.success('Link copied!');
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       toast.error('Try copying the link again');
@@ -589,9 +589,6 @@ export function MySubmissionsPage() {
                               <Award className="w-5 h-5 text-primary" />
                               <h4 className="font-semibold">Promote Your Reward</h4>
                             </div>
-                            <p className="text-sm text-muted-foreground">
-                              Share this reward and earn bonus claim passes when someone claims it through your link
-                            </p>
                           </div>
                           <Button
                             onClick={() => handleShareClick(submission)}
@@ -646,9 +643,6 @@ export function MySubmissionsPage() {
               <Share2 className="w-5 h-5 text-primary" />
               Promote Your Reward
             </DialogTitle>
-            <DialogDescription>
-              Share your approved reward and earn bonus claim passes when others claim it through your link!
-            </DialogDescription>
           </DialogHeader>
 
           {selectedSubmission && (

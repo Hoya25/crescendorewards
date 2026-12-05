@@ -62,7 +62,6 @@ const ContributeEntry = lazy(() => import('./components/contribute/ContributeEnt
 const MySubmissionsPage = lazy(() => import('./components/MySubmissionsPage').then(m => ({ default: m.MySubmissionsPage })));
 const PurchaseHistoryPage = lazy(() => import('./components/PurchaseHistoryPage').then(m => ({ default: m.PurchaseHistoryPage })));
 const FoodBeveragePage = lazy(() => import('./components/FoodBeveragePage').then(m => ({ default: m.FoodBeveragePage })));
-const BuyClaimsPage = lazy(() => import('./pages/BuyClaimsPage').then(m => ({ default: m.BuyClaimsPage })));
 const GiftClaimsPage = lazy(() => import('./components/GiftClaimsPage'));
 const ClaimGiftPage = lazy(() => import('./components/ClaimGiftPage'));
 const ClaimsPage = lazy(() => import('./components/ClaimsPage'));
@@ -499,15 +498,7 @@ function AppRoutes() {
             />
             <Route 
               path="/buy-claims" 
-              element={
-                MEMBER_CATALOG_PAUSED ? (
-                  <Navigate to="/rewards" replace />
-                ) : (
-                  <ProtectedRoute>
-                    <AppLayout><BuyClaimsPage /></AppLayout>
-                  </ProtectedRoute>
-                )
-              } 
+              element={<Navigate to="/rewards" replace />} 
             />
             <Route 
               path="/gift-claims" 

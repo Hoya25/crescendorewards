@@ -14,10 +14,6 @@ import { ArrowLeft } from "lucide-react";
 
 const faqs = [
   {
-    question: "What are Claims?",
-    answer: "Claims are your currency on Crescendo. Use them to unlock rewards from brands, creators, and community members. Each reward has a claim cost that gets deducted from your balance when you claim it."
-  },
-  {
     question: "How do I get Claims?",
     answer: "New members receive Claims when they join, and members can receive Claims as gifts. Check the Earn page for current opportunities."
   },
@@ -39,11 +35,7 @@ const faqs = [
   },
   {
     question: "What is NCTR?",
-    answer: "NCTR is the participation token of NCTR Alliance. On Crescendo you earn bonus NCTR on purchases and commit NCTR through 360LOCK to build status and unlock rewards."
-  },
-  {
-    question: "How do refunds work?",
-    answer: "Claims purchases are generally non-refundable once completed. If you encounter issues with a reward after claiming, please contact support for assistance."
+    answer: "NCTR is the participation token of NCTR Alliance. On Crescendo you commit NCTR through 360LOCK to build status and unlock rewards."
   },
   {
     question: "How do I contact support?",

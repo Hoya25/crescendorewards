@@ -38,7 +38,7 @@ const TREASURY_SOURCES = [
 
 const REWARD_CHANNELS = [
   { title: "Brand-Funded", subtitle: "BRANDS SPONSOR. MEMBERS RISE.", desc: "Brands supply rewards, experiences, and access directly to the marketplace as a way to build loyalty with the community." },
-  { title: "Community-Sourced", subtitle: "MEMBERS HELPING MEMBERS", desc: "Community members list their own rewards and opportunities. When someone claims them, the contributor earns NCTR." },
+  { title: "Community-Sourced", subtitle: "MEMBERS HELPING MEMBERS", desc: "Community members list their own rewards and opportunities." },
   { title: "Treasury-Purchased", subtitle: "FUNDED BY COMMERCE", desc: "The treasury uses its revenue to purchase gift cards, experiences, and exclusive opportunities at scale." },
 ];
 

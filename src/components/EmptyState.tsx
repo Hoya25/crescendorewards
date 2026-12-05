@@ -100,7 +100,7 @@ export function NoSubmissionsEmpty() {
     <EmptyState
       icon={FileText}
       title="Your submissions start here"
-      description={canList ? "Submit reward ideas to contribute to the marketplace and earn NCTR when they're approved." : "Listing your own reward is coming."}
+      description={canList ? undefined : "Listing your own reward is coming."}
       actionLabel={canList ? "Submit a Reward" : undefined}
       actionHref={canList ? "/submit-reward" : undefined}
     />

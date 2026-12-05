@@ -10,6 +10,30 @@ serve(async (req) => {
   
   const corsHeaders = getCorsHeaders(req);
 
+  // Claims sales switch: fail closed unless admin_settings.claims_purchase_enabled is exactly JSON true.
+  let salesEnabled = false;
+  try {
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+    const { data: switchRow, error: switchError } = await adminClient
+      .from('admin_settings')
+      .select('setting_value')
+      .eq('setting_key', 'claims_purchase_enabled')
+      .maybeSingle();
+    salesEnabled = !switchError && switchRow?.setting_value === true;
+  } catch (_e) {
+    salesEnabled = false;
+  }
+  if (!salesEnabled) {
+    console.log("create-checkout-session refused: claims_sales_off");
+    return new Response(JSON.stringify({ error: "claims_sales_off" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 403,
+    });
+  }
+
   try {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",

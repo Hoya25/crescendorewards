@@ -94,9 +94,6 @@ export function YourNextStep() {
               <PlusCircle className="w-5 h-5" style={{ color: "#C8FF00" }} />
               Have something to offer?
             </h3>
-            <p className="text-sm text-white/70 mb-4">
-              List a reward and earn NCTR when members claim it.
-            </p>
             <Button
               onClick={() => navigate("/contribute")}
               className="gap-2 font-semibold"

@@ -1,5 +1,4 @@
 import { isPreviewReward, previewOpensLabel } from '@/lib/previewRewards';
-import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { track } from '@/lib/track';
@@ -26,7 +25,6 @@ import { ClaimDeliveryModal } from '@/components/rewards/ClaimDeliveryModal';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { ImageGalleryCarousel } from '@/components/rewards/ImageGalleryCarousel';
 import { toast } from '@/hooks/use-toast';
-import { BuyClaims } from '@/components/BuyClaims';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
@@ -133,7 +131,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
   const [claiming, setClaiming] = useState(false);
   const [showClaimModal, setShowClaimModal] = useState(false);
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
-  const [showBuyClaimsModal, setShowBuyClaimsModal] = useState(false);
   const [deliveryData, setDeliveryData] = useState<Record<string, string>>({});
   const [showClaimSuccess, setShowClaimSuccess] = useState(false);
   const [claimCode, setClaimCode] = useState<string | null>(null);
@@ -993,31 +990,9 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                 </Button>
               ) : (
                 <div className="space-y-3">
-                  {!MEMBER_CATALOG_PAUSED && (
-                    <Button
-                      size="lg"
-                      className="w-full h-12 text-base font-semibold gap-2"
-                      style={{ backgroundColor: '#C8FF00', color: '#000' }}
-                      onClick={() => navigate('/buy-claims')}
-                    >
-                      <Coins className="w-5 h-5" />
-                      Get Claims
-                    </Button>
-                  )}
                   <p className="text-xs text-muted-foreground text-center">
                     You need {pricing.price - crescendoData.claim_balance} more Claims
                   </p>
-                  
-                  {/* Secondary option: buy claims modal */}
-                  {!MEMBER_CATALOG_PAUSED && (
-                    <Button
-                      variant="ghost"
-                      className="w-full text-muted-foreground"
-                      onClick={() => setShowBuyClaimsModal(true)}
-                    >
-                      Quick purchase without leaving
-                    </Button>
-                  )}
                 </div>
               )}
 
@@ -1205,16 +1180,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
             <Button size="lg" onClick={() => setShowClaimModal(true)}>
               Claim Now
             </Button>
-          ) : MEMBER_CATALOG_PAUSED ? null : (
-            <Button 
-              size="lg" 
-              className="gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
-              onClick={() => navigate('/buy-claims')}
-            >
-              <Coins className="w-4 h-4" />
-              Get {pricing.price - crescendoData.claim_balance} More Claims
-            </Button>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -1472,23 +1438,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
           requiredFields={getRequiredFields()}
         />
       )}
-
-      {/* Buy Claims Modal */}
-      <Dialog open={showBuyClaimsModal} onOpenChange={setShowBuyClaimsModal}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Get More Claims</DialogTitle>
-            <DialogDescription>Purchase claims to redeem rewards</DialogDescription>
-          </DialogHeader>
-          <BuyClaims
-            currentBalance={crescendoData.claim_balance}
-            onPurchaseSuccess={() => {
-              setShowBuyClaimsModal(false);
-              refreshUnifiedProfile();
-            }}
-          />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

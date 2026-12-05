@@ -1,5 +1,4 @@
 import { isPreviewReward, previewOpensLabel } from '@/lib/previewRewards';
-import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { useState, useEffect, useCallback } from 'react';
 import { RewardRequestSection } from '@/components/rewards/RewardRequestSection';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -19,7 +18,6 @@ import { MonthlyDrops } from '@/components/rewards/MonthlyDrops';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { BuyClaims } from '@/components/BuyClaims';
 import { RewardCard } from '@/components/rewards/RewardCard';
 import { VisualRewardCard } from '@/components/rewards/VisualRewardCard';
 import { RewardFilters } from '@/components/rewards/RewardFilters';
@@ -840,25 +838,6 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
 
       {/* Rewards Tab - existing content */}
       {activeTab === 'rewards' && <div style={{ backgroundColor: '#F5F4F0', color: '#131313' }}>
-      {/* Zero Claims Banner */}
-      {isAuthenticated && claimBalance === 0 && !localStorage.getItem('dismiss-zero-claims-banner') && (
-        <div className="container mx-auto px-4 max-w-full">
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 my-1 rounded-md" style={{ backgroundColor: '#141416', borderLeft: '2px solid #C8FF00' }}>
-            <p className="text-sm text-neutral-300">
-              You have <span className="font-semibold text-white">0 Claims</span>. Get some to start claiming rewards{' '}
-              {!MEMBER_CATALOG_PAUSED && (
-                <button onClick={() => navigate('/buy-claims')} className="font-semibold hover:underline" style={{ color: '#C8FF00' }}>→</button>
-              )}
-            </p>
-            <button
-              onClick={(e) => { localStorage.setItem('dismiss-zero-claims-banner', 'true'); (e.target as HTMLElement).closest('[style]')?.remove(); }}
-              className="text-neutral-500 hover:text-neutral-300 text-lg leading-none px-1"
-              aria-label="Dismiss"
-            >×</button>
-          </div>
-        </div>
-      )}
-
       {/* Sticky category + filters bar */}
       <div style={{ position: 'sticky', top: isAuthenticated ? '145px' : '97px', zIndex: 9, backgroundColor: '#F5F4F0', borderBottom: '1px solid #E0DFDB', paddingTop: '4px', paddingBottom: '12px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
 
@@ -1365,15 +1344,6 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
                   </Button>
                 ) : (
                   <div className="flex-1 space-y-1">
-                    {!MEMBER_CATALOG_PAUSED && (
-                      <Button 
-                        onClick={() => navigate('/buy-claims')}
-                        className="w-full font-semibold"
-                        style={{ backgroundColor: '#C8FF00', color: '#000' }}
-                      >
-                        Get Claims
-                      </Button>
-                    )}
                     <p className="text-xs text-muted-foreground text-center">
                       You need {selectedReward.cost - claimBalance} more Claims
                     </p>

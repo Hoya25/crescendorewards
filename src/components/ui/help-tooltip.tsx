@@ -22,7 +22,6 @@ export const HELP_CONTENT = {
   statusTier: "Your status sets how much you earn on every bounty and which rewards open to you.",
   pendingNctr: "NCTR you've earned that hasn't been committed yet. Commit it via 360LOCK to increase your tier.",
   lockedNctr: "NCTR you've committed via 360LOCK. This determines your status tier.",
-  claims: "Use claims to redeem rewards from the marketplace. Earn claims through participation or purchase packages.",
   multiplier: "Higher status earns more on every bounty.",
 } as const;
 
@@ -78,10 +77,6 @@ export function PendingNCTRHelp({ className }: { className?: string }) {
 
 export function LockedNCTRHelp({ className }: { className?: string }) {
   return <HelpTooltip content={HELP_CONTENT.lockedNctr} className={className} />;
-}
-
-export function ClaimsHelp({ className }: { className?: string }) {
-  return <HelpTooltip content={HELP_CONTENT.claims} className={className} />;
 }
 
 export function MultiplierHelp({ className }: { className?: string }) {
