@@ -3,6 +3,7 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { isInternalCaller, safeText, unauthorized } from "../_shared/auth.ts";
+import { MEMBER_FROM, REPLY_TO, MEMBER_FOOTER_HTML } from "../_shared/emailSender.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -51,8 +52,8 @@ serve(async (req: Request): Promise<Response> => {
     const formattedAmount = (amountPaid / 100).toFixed(2);
 
     const emailResponse = await resend.emails.send({
-      from: "NCTR Alliance <hello@nctr.live>",
-      reply_to: "hello@nctr.live",
+      from: MEMBER_FROM,
+      reply_to: REPLY_TO,
       to: [profile.email],
       subject: `🎉 Purchase Complete - ${claimsAmount} Claims Added!`,
       html: `
@@ -127,6 +128,7 @@ serve(async (req: Request): Promise<Response> => {
             <p style="text-align: center; font-size: 12px; color: #9ca3af; margin-top: 24px;">
               © 2026 Crescendo. All rights reserved.
             </p>
+            ${MEMBER_FOOTER_HTML}
           </div>
         </body>
         </html>

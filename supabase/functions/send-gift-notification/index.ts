@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { adminClient, getAuthUserId, isAdminUser, isInternalCaller, escapeHtml, safeText, unauthorized } from "../_shared/auth.ts";
+import { MEMBER_FROM, REPLY_TO, MEMBER_FOOTER_HTML } from "../_shared/emailSender.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -63,6 +64,7 @@ const getEmailContent = (data: GiftNotificationRequest) => {
               <p style="color: #9ca3af; font-size: 12px; text-align: center; margin-top: 24px;">
                 © ${new Date().getFullYear()} Crescendo. All rights reserved.
               </p>
+              ${MEMBER_FOOTER_HTML}
             </div>
           </body>
           </html>
@@ -100,6 +102,7 @@ const getEmailContent = (data: GiftNotificationRequest) => {
               <p style="color: #9ca3af; font-size: 12px; text-align: center; margin-top: 24px;">
                 © ${new Date().getFullYear()} Crescendo. All rights reserved.
               </p>
+              ${MEMBER_FOOTER_HTML}
             </div>
           </body>
           </html>
@@ -145,6 +148,7 @@ const getEmailContent = (data: GiftNotificationRequest) => {
               <p style="color: #9ca3af; font-size: 12px; text-align: center; margin-top: 24px;">
                 © ${new Date().getFullYear()} Crescendo. All rights reserved.
               </p>
+              ${MEMBER_FOOTER_HTML}
             </div>
           </body>
           </html>
@@ -251,8 +255,8 @@ const handler = async (req: Request): Promise<Response> => {
         "Authorization": `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "NCTR Alliance <hello@nctr.live>",
-        reply_to: "hello@nctr.live",
+        from: MEMBER_FROM,
+        reply_to: REPLY_TO,
         to: [data.recipientEmail],
         subject,
         html,

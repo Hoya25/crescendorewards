@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { pushToGodview } from "../_shared/push-to-godview.ts";
 import { getAuthUserId, isAdminUser, isInternalCaller, safeText, unauthorized } from "../_shared/auth.ts";
+import { MEMBER_FROM, ADMIN_FROM, REPLY_TO, MEMBER_FOOTER_HTML } from "../_shared/emailSender.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -174,8 +175,8 @@ serve(async (req: Request): Promise<Response> => {
       console.log("submitter email skipped: sender not verified", { submissionId });
     } else {
     const emailResponse = await resend.emails.send({
-      from: "NCTR Alliance <hello@nctr.live>",
-      reply_to: "hello@nctr.live",
+      from: MEMBER_FROM,
+      reply_to: REPLY_TO,
       to: [profile.email],
       subject: `${statusConfig.emoji}${statusConfig.subject} - ${rewardTitle}`,
       html: `
@@ -234,6 +235,7 @@ serve(async (req: Request): Promise<Response> => {
             <p style="text-align: center; font-size: 12px; color: #9ca3af; margin-top: 24px;">
               © 2026 Crescendo. All rights reserved.
             </p>
+            ${MEMBER_FOOTER_HTML}
           </div>
         </body>
         </html>
@@ -266,8 +268,8 @@ serve(async (req: Request): Promise<Response> => {
           const contributorLine = `${safeText(userName, 80)} (${safeText(profile.email, 200)})`;
 
           const adminResp = await resend.emails.send({
-            from: "NCTR Alliance <hello@nctr.live>",
-            reply_to: "hello@nctr.live",
+            from: ADMIN_FROM,
+            reply_to: REPLY_TO,
             to: [adminEmail],
             subject: `New reward submission awaiting review: ${rewardTitle}`,
             html: `

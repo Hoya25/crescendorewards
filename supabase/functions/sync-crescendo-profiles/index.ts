@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
+import { ADMIN_FROM, REPLY_TO } from "../_shared/emailSender.ts";
 
 interface Profile {
   id: string;
@@ -35,8 +36,8 @@ async function sendFailureNotification(errorMessage: string, details: Record<str
 
   try {
     await resend.emails.send({
-      from: "NCTR Alliance <hello@nctr.live>",
-      reply_to: "hello@nctr.live",
+      from: ADMIN_FROM,
+      reply_to: REPLY_TO,
       to: [adminEmail],
       subject: "🚨 Crescendo Profile Sync Failed",
       html: `

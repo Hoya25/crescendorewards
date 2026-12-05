@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { Resend } from 'https://esm.sh/resend@2.0.0';
 import { brandKeyFrom } from './brandKey.ts';
+import { ADMIN_FROM, REPLY_TO } from "../_shared/emailSender.ts";
 
 const TYPES = ['brand', 'creator', 'employer', 'individual', 'nonprofit', 'organization'] as const;
 
@@ -96,8 +97,8 @@ Deno.serve(async (req) => {
     if (to && key) {
       const resend = new Resend(key);
       await resend.emails.send({
-        from: 'NCTR Alliance <hello@nctr.live>',
-        reply_to: 'hello@nctr.live',
+        from: ADMIN_FROM,
+        reply_to: REPLY_TO,
         to: [to],
         subject: `New Ally Path application: ${f.company_name}`,
         text: [

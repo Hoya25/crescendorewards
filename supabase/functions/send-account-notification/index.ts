@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "npm:resend@2.0.0";
 import { isInternalCaller, unauthorized } from "../_shared/auth.ts";
 import { loadTierBenefits } from "../_shared/tierBenefits.ts";
+import { MEMBER_FROM, REPLY_TO, MEMBER_FOOTER_HTML } from "../_shared/emailSender.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -93,6 +94,7 @@ const getEmailTemplate = (type: string, data: Record<string, unknown>) => {
               <p style="margin: 0;">You're receiving this because you have email notifications enabled for shop purchases.</p>
               <p style="margin: 8px 0 0 0;"><a href="${baseUrl}/profile" style="color: #666;">Manage notification preferences</a></p>
             </div>
+            ${MEMBER_FOOTER_HTML}
           </div>
         `,
       };
@@ -138,6 +140,7 @@ const getEmailTemplate = (type: string, data: Record<string, unknown>) => {
               <p style="margin: 0;">You're receiving this because you have email notifications enabled for tier changes.</p>
               <p style="margin: 8px 0 0 0;"><a href="${baseUrl}/profile" style="color: #666;">Manage notification preferences</a></p>
             </div>
+            ${MEMBER_FOOTER_HTML}
           </div>
         `,
       };
@@ -179,6 +182,7 @@ const getEmailTemplate = (type: string, data: Record<string, unknown>) => {
               <p style="margin: 0;">You're receiving this because you have email notifications enabled for NCTR updates.</p>
               <p style="margin: 8px 0 0 0;"><a href="${baseUrl}/profile" style="color: #666;">Manage notification preferences</a></p>
             </div>
+            ${MEMBER_FOOTER_HTML}
           </div>
         `,
       };
@@ -214,6 +218,7 @@ const getEmailTemplate = (type: string, data: Record<string, unknown>) => {
               <p style="margin: 0;">You're receiving this because you made a purchase at NCTR Merch.</p>
               <p style="margin: 8px 0 0 0;">Questions? Reply to this email.</p>
             </div>
+            ${MEMBER_FOOTER_HTML}
           </div>
         `,
       };
@@ -310,17 +315,25 @@ serve(async (req) => {
     console.log(`Sending ${type} notification to ${recipientEmail}`);
 
     const emailResponse = await resend.emails.send({
-      from: "NCTR Alliance <hello@nctr.live>",
-      reply_to: "hello@nctr.live",
+      from: MEMBER_FROM,
+      reply_to: REPLY_TO,
       to: [recipientEmail],
       subject: template.subject,
       html: template.html,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    if (emailResponse.error) {
+      console.error("Resend error:", emailResponse.error);
+      return new Response(
+        JSON.stringify({ success: false, error: emailResponse.error }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    console.log("Email sent successfully:", emailResponse.data?.id);
 
     return new Response(
-      JSON.stringify({ success: true, email_id: emailResponse.id }),
+      JSON.stringify({ success: true, email_id: emailResponse.data?.id }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 

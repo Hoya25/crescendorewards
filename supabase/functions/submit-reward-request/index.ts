@@ -1,6 +1,7 @@
 import { getCorsHeaders, handleCorsPreflightRequest } from '../_shared/cors.ts';
 import { pushToGodview } from '../_shared/push-to-godview.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { ADMIN_FROM, REPLY_TO } from "../_shared/emailSender.ts";
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const NOTIFY_EMAIL = 'anderson@projectbutterfly.io';
@@ -98,8 +99,8 @@ Deno.serve(async (req) => {
           'Authorization': `Bearer ${RESEND_API_KEY}`,
         },
         body: JSON.stringify({
-          from: 'NCTR Alliance <hello@nctr.live>',
-          reply_to: 'hello@nctr.live',
+          from: ADMIN_FROM,
+          reply_to: REPLY_TO,
           to: [NOTIFY_EMAIL],
           subject: `[Crescendo] Reward Request from ${displayHandle}`,
           html: emailHtml,
