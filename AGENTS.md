@@ -15,3 +15,4 @@
 - Submission approval requires a matching written brand-approval hash and updates one reward across version lineage; this blocks unapproved brand publication and preserves reward identity and operational counters.
 - Cross-page landing section links use `/#how-it-works`, with LandingPage scrolling after mount; this lets desktop and mobile Ally Path headers share the landing header's section target.
 - Join entry routes (`/join`, `/join/:slug`, `/ref/:code`, `/invite*`) render `JoinPage`, whose Bounty Hunter sign-up link is built only by `src/lib/joinLink.ts` (sanitised codes, return_to only to the Mall's /post-login); this keeps referral hand-off rules in one tested place.
+- Claims checkout is gated server-side by `admin_settings.claims_purchase_enabled` (fail closed unless JSON true) in `create-checkout-session`; member buy UI is removed, not flag-hidden, so sales can't reopen from the client.
