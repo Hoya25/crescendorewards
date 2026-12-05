@@ -35,7 +35,8 @@ async function sendFailureNotification(errorMessage: string, details: Record<str
 
   try {
     await resend.emails.send({
-      from: "Crescendo Alerts <onboarding@resend.dev>",
+      from: "NCTR Alliance <hello@nctr.live>",
+      reply_to: "hello@nctr.live",
       to: [adminEmail],
       subject: "🚨 Crescendo Profile Sync Failed",
       html: `

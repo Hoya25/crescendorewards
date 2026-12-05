@@ -174,7 +174,8 @@ serve(async (req: Request): Promise<Response> => {
       console.log("submitter email skipped: sender not verified", { submissionId });
     } else {
     const emailResponse = await resend.emails.send({
-      from: "Crescendo <onboarding@resend.dev>",
+      from: "NCTR Alliance <hello@nctr.live>",
+      reply_to: "hello@nctr.live",
       to: [profile.email],
       subject: `${statusConfig.emoji}${statusConfig.subject} - ${rewardTitle}`,
       html: `
@@ -265,7 +266,8 @@ serve(async (req: Request): Promise<Response> => {
           const contributorLine = `${safeText(userName, 80)} (${safeText(profile.email, 200)})`;
 
           const adminResp = await resend.emails.send({
-            from: "Crescendo <onboarding@resend.dev>",
+            from: "NCTR Alliance <hello@nctr.live>",
+            reply_to: "hello@nctr.live",
             to: [adminEmail],
             subject: `New reward submission awaiting review: ${rewardTitle}`,
             html: `

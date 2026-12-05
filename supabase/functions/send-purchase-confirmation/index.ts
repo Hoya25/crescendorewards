@@ -51,7 +51,8 @@ serve(async (req: Request): Promise<Response> => {
     const formattedAmount = (amountPaid / 100).toFixed(2);
 
     const emailResponse = await resend.emails.send({
-      from: "Crescendo <onboarding@resend.dev>",
+      from: "NCTR Alliance <hello@nctr.live>",
+      reply_to: "hello@nctr.live",
       to: [profile.email],
       subject: `🎉 Purchase Complete - ${claimsAmount} Claims Added!`,
       html: `

@@ -156,7 +156,8 @@ const handler = async (req: Request): Promise<Response> => {
         "Authorization": `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "Crescendo Beta <onboarding@resend.dev>",
+        from: "NCTR Alliance <hello@nctr.live>",
+        reply_to: "hello@nctr.live",
         to: adminEmails,
         subject: `${feedbackType} - Crescendo Beta`,
         html: emailHtml,

@@ -310,7 +310,8 @@ serve(async (req) => {
     console.log(`Sending ${type} notification to ${recipientEmail}`);
 
     const emailResponse = await resend.emails.send({
-      from: "Crescendo <notifications@nctr.live>",
+      from: "NCTR Alliance <hello@nctr.live>",
+      reply_to: "hello@nctr.live",
       to: [recipientEmail],
       subject: template.subject,
       html: template.html,

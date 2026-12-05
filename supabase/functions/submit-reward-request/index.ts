@@ -98,7 +98,8 @@ Deno.serve(async (req) => {
           'Authorization': `Bearer ${RESEND_API_KEY}`,
         },
         body: JSON.stringify({
-          from: 'Crescendo <onboarding@resend.dev>',
+          from: 'NCTR Alliance <hello@nctr.live>',
+          reply_to: 'hello@nctr.live',
           to: [NOTIFY_EMAIL],
           subject: `[Crescendo] Reward Request from ${displayHandle}`,
           html: emailHtml,

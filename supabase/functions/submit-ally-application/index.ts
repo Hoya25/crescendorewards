@@ -96,7 +96,8 @@ Deno.serve(async (req) => {
     if (to && key) {
       const resend = new Resend(key);
       await resend.emails.send({
-        from: 'Crescendo <onboarding@resend.dev>',
+        from: 'NCTR Alliance <hello@nctr.live>',
+        reply_to: 'hello@nctr.live',
         to: [to],
         subject: `New Ally Path application: ${f.company_name}`,
         text: [

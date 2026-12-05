@@ -100,7 +100,8 @@ serve(async (req: Request): Promise<Response> => {
     const methodHint = deliveryMethod ? DELIVERY_METHOD_HINTS[deliveryMethod] : null;
 
     const emailResponse = await resend.emails.send({
-      from: "Crescendo <onboarding@resend.dev>",
+      from: "NCTR Alliance <hello@nctr.live>",
+      reply_to: "hello@nctr.live",
       to: [profile.email],
       subject: `${statusConfig.emoji} ${statusConfig.subject} - ${safeText(rewardTitle, 120)}`,
       html: `
