@@ -26,20 +26,21 @@ export const MagicLinkEmail = ({
     <Head>
       <style>{darkModeCss}</style>
     </Head>
-    <Preview>Your login link for {siteName}</Preview>
+    <Preview>Your Crescendo sign-in link</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Your login link</Heading>
+        <Heading style={h1}>Sign in to Crescendo</Heading>
         <Text style={text}>
-          Click the button below to log in to {siteName}. This link will expire
-          shortly.
+          Here's your sign-in link. It works once and lasts one hour. If you asked more than once, use the newest link.
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Log In
+          Sign in
         </Button>
+        <Text style={text}>Your status and the rewards it opens are waiting.</Text>
         <Text style={footer}>
-          If you didn't request this link, you can safely ignore this email.
+          If you didn't ask to sign in, you can ignore this email. Your account stays as it is.
         </Text>
+        <Text style={memberFooter}>Crescendo is part of the NCTR Alliance.</Text>
       </Container>
     </Body>
   </Html>
@@ -70,7 +71,8 @@ const button = {
   padding: '12px 20px',
   textDecoration: 'none',
 }
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
+const footer = { fontSize: '12px', color: '#8A8A88', margin: '30px 0 0' }
+const memberFooter = { margin: '24px 0 0', fontSize: '12px', lineHeight: '1.5', color: '#8A8A88' }
 // Rendered as a text child, which React may HTML-escape: keep this CSS free of >, &, and quotes.
 const darkModeCss = `
   @media (prefers-color-scheme: dark) {

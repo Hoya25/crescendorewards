@@ -55,6 +55,7 @@ export const SignupEmail = ({
         <Text style={footer}>
           If you didn't create an account, you can safely ignore this email.
         </Text>
+        <Text style={memberFooter}>Crescendo is part of the NCTR Alliance.</Text>
       </Container>
     </Body>
   </Html>
@@ -86,7 +87,8 @@ const button = {
   padding: '12px 20px',
   textDecoration: 'none',
 }
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
+const footer = { fontSize: '12px', color: '#8A8A88', margin: '30px 0 0' }
+const memberFooter = { margin: '24px 0 0', fontSize: '12px', lineHeight: '1.5', color: '#8A8A88' }
 // Rendered as a text child, which React may HTML-escape: keep this CSS free of >, &, and quotes.
 const darkModeCss = `
   @media (prefers-color-scheme: dark) {

@@ -26,9 +26,10 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
         <Text style={text}>Use the code below to confirm your identity:</Text>
         <Text style={codeStyle}>{token}</Text>
         <Text style={footer}>
-          This code will expire shortly. If you didn't request this, you can
+          This code lasts one hour. If you didn't request this, you can
           safely ignore this email.
         </Text>
+        <Text style={memberFooter}>Crescendo is part of the NCTR Alliance.</Text>
       </Container>
     </Body>
   </Html>
@@ -57,4 +58,5 @@ const codeStyle = {
   color: '#000000',
   margin: '0 0 30px',
 }
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
+const footer = { fontSize: '12px', color: '#8A8A88', margin: '30px 0 0' }
+const memberFooter = { margin: '24px 0 0', fontSize: '12px', lineHeight: '1.5', color: '#8A8A88' }
