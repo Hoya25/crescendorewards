@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Home, ArrowLeft } from 'lucide-react';
 
@@ -11,6 +11,7 @@ import { Home, ArrowLeft } from 'lucide-react';
  */
 export function NavigationSafetyNet() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [showSafetyNet, setShowSafetyNet] = useState(false);
 
   useEffect(() => {
@@ -27,15 +28,24 @@ export function NavigationSafetyNet() {
 
     // Check after DOM has rendered
     const timeoutId = setTimeout(checkNavigation, 500);
-    
-    // Re-check on route changes
+
+    // Re-check whenever the DOM changes (debounced ~200ms)
+    let debounceId: ReturnType<typeof setTimeout> | undefined;
+    const observer = new MutationObserver(() => {
+      if (debounceId) clearTimeout(debounceId);
+      debounceId = setTimeout(checkNavigation, 200);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
     window.addEventListener('popstate', checkNavigation);
-    
+
     return () => {
       clearTimeout(timeoutId);
+      if (debounceId) clearTimeout(debounceId);
+      observer.disconnect();
       window.removeEventListener('popstate', checkNavigation);
     };
-  }, []);
+  }, [location.pathname, location.search]);
 
   if (!showSafetyNet) return null;
 

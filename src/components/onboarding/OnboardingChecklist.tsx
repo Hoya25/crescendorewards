@@ -6,11 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { NCTRLogo } from "@/components/NCTRLogo";
+import { useTheme } from "@/components/ThemeProvider";
 import { useUserOnboarding } from "@/hooks/useUserOnboarding";
 import { useNavigate } from "react-router-dom";
 
 export function OnboardingChecklist() {
   const navigate = useNavigate();
+  const { theme } = useTheme();
+  const markVariant = theme === 'light' ? 'wordmark-black' : 'wordmark-lime';
   const {
     checklistItems,
     completedCount,
@@ -138,7 +141,7 @@ export function OnboardingChecklist() {
                       ) : (
                         <>
                           <span className="text-xs font-semibold text-primary">+{item.nctrReward}</span>
-                          <NCTRLogo size="sm" />
+                          <NCTRLogo size="sm" variant={markVariant} />
                         </>
                       )}
                       {item.externalUrl && !item.completed && (
@@ -156,7 +159,7 @@ export function OnboardingChecklist() {
                   Complete all to earn
                 </span>
                 <span className="text-sm font-bold flex items-center gap-1">
-                  +{totalPotentialNCTR} <NCTRLogo />
+                  +{totalPotentialNCTR} <NCTRLogo variant={markVariant} />
                 </span>
               </div>
             </CardContent>

@@ -6,9 +6,25 @@ import { DEFAULT_EARNING_MULTIPLIERS } from "@/utils/calculateReward";
 import { CrescendoProgressRing } from "@/components/brand/CrescendoLogo";
 import { NctrMarketReference } from "@/components/NctrMarketReference";
 import { useMemo } from "react";
+import { useTheme } from "@/components/ThemeProvider";
+
+// Local accent map for readable tier names on the status card (light and dark).
+const TIER_ACCENTS: Record<string, string> = {
+  bronze: "#CD7F32",
+  silver: "#B6B4AD",
+  gold: "#E0A92E",
+  platinum: "#9FA4A8",
+  diamond: "#6FB7C9",
+};
+const tierAccent = (name: string | undefined, fallback: string | undefined) =>
+  (name && TIER_ACCENTS[name.trim().toLowerCase()]) || fallback;
 
 export function StatusHero() {
   const { tier, nextTier, progressToNextTier, total360Locked, profile, portfolio } = useUnifiedUser();
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
+  const earningClass = isLight ? "font-semibold text-[#131313]" : "font-semibold text-accent-lime";
+  const nextAccent = tierAccent(nextTier?.display_name, nextTier?.badge_color);
 
   const tierName = tier?.tier_name?.toLowerCase() || "bronze";
   const isDiamond = !nextTier;
@@ -59,7 +75,7 @@ export function StatusHero() {
                 <span style={{ fontFamily: 'var(--font-mono, "DM Mono", monospace)' }}>
                   {total360Locked.toLocaleString()}
                 </span> NCTR committed
-                <span className="ml-2 font-semibold text-accent-lime">
+                <span className={`ml-2 ${earningClass}`}>
                   {tier?.display_name || "Bronze"} earning
                 </span>
               </p>
@@ -117,8 +133,15 @@ export function StatusHero() {
 
                 {nextMultiplier > currentMultiplier && (
                   <p className="text-xs text-text-body-muted">
-                    Reach <span className="font-semibold" style={{ color: nextTier?.badge_color }}>{nextTier?.display_name}</span> for{' '}
-                    <span className="font-semibold text-accent-lime">{nextTier?.display_name} earning</span> on everything.
+                    Reach {isLight ? (
+                      <span className="font-semibold text-[#131313]">
+                        <span aria-hidden="true" className="inline-block align-middle mr-1" style={{ width: 8, height: 8, backgroundColor: nextAccent }} />
+                        {nextTier?.display_name}
+                      </span>
+                    ) : (
+                      <span className="font-semibold" style={{ color: nextAccent }}>{nextTier?.display_name}</span>
+                    )} for{' '}
+                    <span className={earningClass}>{nextTier?.display_name} earning</span> on everything.
                   </p>
                 )}
 

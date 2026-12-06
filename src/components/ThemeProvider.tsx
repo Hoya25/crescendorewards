@@ -10,7 +10,7 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'crescendo_theme';
+const STORAGE_KEY = 'crescendo_theme_choice';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
@@ -28,17 +28,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    localStorage.setItem(STORAGE_KEY, theme);
     // Remove transition class after animation completes
     const timer = setTimeout(() => root.classList.remove('theme-transitioning'), 350);
     return () => clearTimeout(timer);
   }, [theme]);
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setThemeState((prev) => {
+      const next: Theme = prev === 'light' ? 'dark' : 'light';
+      localStorage.setItem(STORAGE_KEY, next);
+      return next;
+    });
   };
 
   const setTheme = (t: Theme) => {
+    localStorage.setItem(STORAGE_KEY, t);
     setThemeState(t);
   };
 
