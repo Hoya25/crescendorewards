@@ -187,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         clearTimeout(startTimer);
         setSession(session);
         setUser(session?.user ?? null);
+        if (session) setShowAuthModal(false);
 
         // On sign in or sign up, ensure unified profile exists and track login
         if (session?.user && (event === 'SIGNED_IN' || event === 'USER_UPDATED')) {
@@ -209,6 +210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearTimeout(startTimer);
       setSession(session);
       setUser(session?.user ?? null);
+      if (session) setShowAuthModal(false);
 
       if (session?.user) {
         setTimeout(() => {
@@ -229,32 +231,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const recoverToSignIn = async () => {
-    let recoveryTimer: ReturnType<typeof setTimeout> | undefined;
     try {
-      await Promise.race([
-        supabase.auth.signOut({ scope: 'local' }),
-        new Promise<void>((resolve) => {
-          recoveryTimer = setTimeout(resolve, 2000);
-        }),
-      ]);
+      const authKeys = Object.keys(localStorage).filter(
+        (key) => key.startsWith('sb-') && key.endsWith('-auth-token')
+      );
+      authKeys.forEach((key) => localStorage.removeItem(key));
     } catch {
-      // Local recovery must continue even if signOut fails.
-    } finally {
-      clearTimeout(recoveryTimer);
-      try {
-        const authKeys = Object.keys(localStorage).filter(
-          (key) => key.startsWith('sb-') && key.endsWith('-auth-token')
-        );
-        authKeys.forEach((key) => localStorage.removeItem(key));
-      } catch {
-        // Storage can be unavailable; still open the Sign In window.
-      }
-      setUser(null);
-      setSession(null);
-      setLoading(false);
-      setAuthMode('signin');
-      setShowAuthModal(true);
+      // Storage can be unavailable; still open the Sign In window.
     }
+    setUser(null);
+    setSession(null);
+    setLoading(false);
+    setAuthMode('signin');
+    setShowAuthModal(true);
   };
 
   const signOut = async () => {
