@@ -4,12 +4,16 @@ import { supabase } from '@/lib/supabase';
 import { track } from '@/lib/track';
 import { syncTierToBountyHunter } from '@/lib/sync-tier-to-bounty-hunter';
 
+export const AUTH_RECOVERY_PROMPT_MS = 8000;
+export const AUTH_START_TIMEOUT_MS = 20000;
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
   isAuthenticated: boolean;
   signOut: () => Promise<void>;
+  recoverToSignIn: () => Promise<void>;
   showAuthModal: boolean;
   setShowAuthModal: (show: boolean) => void;
   authMode: 'signin' | 'signup';
@@ -171,8 +175,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    const startTimer = setTimeout(() => {
+      setUser(null);
+      setSession(null);
+      setLoading(false);
+      console.warn("[auth] session start timed out after 20s; continuing signed out");
+    }, AUTH_START_TIMEOUT_MS);
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        clearTimeout(startTimer);
         setSession(session);
         setUser(session?.user ?? null);
 
@@ -194,6 +206,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      clearTimeout(startTimer);
       setSession(session);
       setUser(session?.user ?? null);
 
@@ -209,8 +222,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      clearTimeout(startTimer);
+      subscription.unsubscribe();
+    };
   }, []);
+
+  const recoverToSignIn = async () => {
+    let recoveryTimer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        supabase.auth.signOut({ scope: 'local' }),
+        new Promise<void>((resolve) => {
+          recoveryTimer = setTimeout(resolve, 2000);
+        }),
+      ]);
+    } catch {
+      // Local recovery must continue even if signOut fails.
+    } finally {
+      clearTimeout(recoveryTimer);
+      try {
+        const authKeys = Object.keys(localStorage).filter(
+          (key) => key.startsWith('sb-') && key.endsWith('-auth-token')
+        );
+        authKeys.forEach((key) => localStorage.removeItem(key));
+      } catch {
+        // Storage can be unavailable; still open the Sign In window.
+      }
+      setUser(null);
+      setSession(null);
+      setLoading(false);
+      setAuthMode('signin');
+      setShowAuthModal(true);
+    }
+  };
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -228,6 +273,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         isAuthenticated: !!user,
         signOut,
+        recoverToSignIn,
         showAuthModal,
         setShowAuthModal,
         authMode,
