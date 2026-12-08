@@ -863,16 +863,21 @@ export function AdminRewards() {
     if (!reward) throw new Error('Reward not found');
 
     const oldValue = (reward as any)[field];
+    // One cost, not two: the inline cost cell saves cost and claims_required together.
+    const oldClaimsRequired = (reward as any).claims_required ?? null;
+    const changes = field === 'cost'
+      ? { cost: value, claims_required: value }
+      : { [field]: value };
     
     const { error } = await supabase
       .from('rewards')
-      .update({ [field]: value })
+      .update(changes)
       .eq('id', rewardId);
 
     if (error) throw error;
 
     setRewards(prev => prev.map(r => 
-      r.id === rewardId ? { ...r, [field]: value } : r
+      r.id === rewardId ? { ...r, ...changes } : r
     ));
 
     // Store for undo
@@ -887,7 +892,7 @@ export function AdminRewards() {
           variant="outline"
           size="sm"
           className="gap-1"
-          onClick={() => undoInlineEdit(rewardId, field, oldValue)}
+          onClick={() => undoInlineEdit(rewardId, field, oldValue, oldClaimsRequired)}
         >
           <Undo2 className="w-3 h-3" />
           Undo
@@ -896,17 +901,21 @@ export function AdminRewards() {
     });
   };
 
-  const undoInlineEdit = async (rewardId: string, field: string, oldValue: any) => {
+  const undoInlineEdit = async (rewardId: string, field: string, oldValue: any, oldClaimsRequired: any = null) => {
     try {
+      // Undoing a cost edit restores cost and claims_required together.
+      const changes = field === 'cost'
+        ? { cost: oldValue, claims_required: oldClaimsRequired }
+        : { [field]: oldValue };
       const { error } = await supabase
         .from('rewards')
-        .update({ [field]: oldValue })
+        .update(changes)
         .eq('id', rewardId);
 
       if (error) throw error;
 
       setRewards(prev => prev.map(r => 
-        r.id === rewardId ? { ...r, [field]: oldValue } : r
+        r.id === rewardId ? { ...r, ...changes } : r
       ));
 
       setLastInlineEdit(null);

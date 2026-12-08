@@ -43,64 +43,51 @@ interface ClaimConfirmationDialogProps {
   onViewClaims?: () => void;
 }
 
-// Helper to get delivery-specific success content
-function getDeliverySuccessContent(method: DeliveryMethod | null | undefined): {
+// Icon by delivery method. The icon says how the reward is delivered, not that it has been.
+function getDeliveryIcon(method: DeliveryMethod | null | undefined): React.ReactNode {
+  switch (method) {
+    case 'instant_code':
+      return <Code className="w-8 h-8 text-emerald-500" />;
+    case 'email':
+      return <Mail className="w-8 h-8 text-blue-500" />;
+    case 'wallet_transfer':
+      return <Wallet className="w-8 h-8 text-purple-500" />;
+    case 'shipping':
+      return <Truck className="w-8 h-8 text-orange-500" />;
+    case 'platform_delivery':
+      return <ExternalLink className="w-8 h-8 text-cyan-500" />;
+    case 'scheduling':
+      return <Calendar className="w-8 h-8 text-amber-500" />;
+    case 'manual':
+      return <CheckCircle2 className="w-8 h-8 text-teal-500" />;
+    default:
+      return <Gift className="w-8 h-8 text-primary" />;
+  }
+}
+
+// Success wording. A claim is recorded as pending: nothing has been sent or
+// delivered yet, so the only special case is a code that is actually present.
+function getDeliverySuccessContent(
+  method: DeliveryMethod | null | undefined,
+  hasCode: boolean,
+): {
   icon: React.ReactNode;
   title: string;
   description: string;
-  action?: string;
 } {
-  switch (method) {
-    case 'instant_code':
-      return {
-        icon: <Code className="w-8 h-8 text-emerald-500" />,
-        title: "Your Code is Ready!",
-        description: "Your reward code is displayed below. Copy it now or find it in your claims history.",
-        action: "Copy Code"
-      };
-    case 'email':
-      return {
-        icon: <Mail className="w-8 h-8 text-blue-500" />,
-        title: "Check Your Email!",
-        description: "We've sent your reward details to your email address. Check your inbox (and spam folder) shortly.",
-      };
-    case 'wallet_transfer':
-      return {
-        icon: <Wallet className="w-8 h-8 text-purple-500" />,
-        title: "Sent to Your Wallet!",
-        description: "Your reward has been initiated to your wallet address. It may take a few minutes to appear.",
-      };
-    case 'shipping':
-      return {
-        icon: <Truck className="w-8 h-8 text-orange-500" />,
-        title: "Order Confirmed!",
-        description: "Your order is being prepared for shipping. You'll receive tracking information via email soon.",
-      };
-    case 'platform_delivery':
-      return {
-        icon: <ExternalLink className="w-8 h-8 text-cyan-500" />,
-        title: "Delivered to Your Account!",
-        description: "Your reward has been sent to your connected account. Check the platform to access it.",
-      };
-    case 'scheduling':
-      return {
-        icon: <Calendar className="w-8 h-8 text-amber-500" />,
-        title: "Almost There!",
-        description: "You'll receive an email shortly with a link to schedule your experience.",
-      };
-    case 'manual':
-      return {
-        icon: <CheckCircle2 className="w-8 h-8 text-teal-500" />,
-        title: "Claim Received!",
-        description: "Our team has received your claim and will be in touch by email.",
-      };
-    default:
-      return {
-        icon: <Gift className="w-8 h-8 text-primary" />,
-        title: "Claim Successful!",
-        description: "Your reward has been claimed. Check your email for further details.",
-      };
+  const icon = getDeliveryIcon(method);
+  if (method === 'instant_code' && hasCode) {
+    return {
+      icon,
+      title: "Your code",
+      description: "Copy it now and keep it somewhere safe.",
+    };
   }
+  return {
+    icon,
+    title: "Claim received",
+    description: "Your claim is in. You can follow it in My Claims.",
+  };
 }
 
 export function ClaimConfirmationDialog({
@@ -125,7 +112,7 @@ export function ClaimConfirmationDialog({
   const savings = originalPrice - userPrice;
   const newBalance = currentBalance - userPrice;
   
-  const successContent = getDeliverySuccessContent(deliveryMethod);
+  const successContent = getDeliverySuccessContent(deliveryMethod, !!claimCode);
 
   const handleCopyCode = async () => {
     if (claimCode) {

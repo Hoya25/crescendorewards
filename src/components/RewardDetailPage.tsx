@@ -356,6 +356,14 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
             return { title: 'Needs more claims', description: `You need ${payload?.required} claims to claim this. You have ${payload?.available}.` };
           case 'reward_sold_out':
             return { title: 'Sold out', description: 'This reward is sold out.' };
+          case 'reward_not_open_yet':
+            return { title: 'Not open yet', description: "This reward isn't open for claims yet." };
+          case 'reward_closed':
+            return { title: 'Closed', description: 'This reward is closed for claims.' };
+          case 'claim_limit_reached':
+            return { title: 'All claimed', description: 'Every claim for this reward has been taken.' };
+          case 'contributor_payout_off':
+            return { title: 'Unavailable', description: "This reward isn't available right now." };
           case 'reward_not_available':
             return { title: 'Unavailable', description: "This reward isn't available right now." };
           case 'tier_requirement_not_met':
@@ -377,7 +385,17 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
       };
 
       // Edge function errors (non-2xx) may surface via `error` or via data.error
-      const payload: any = data ?? {};
+      let payload: any = data ?? {};
+      // A refused claim (402, 409, ...) arrives as an error with no data: the
+      // server's code, required and available are in the error's response body.
+      if (error && !payload?.error) {
+        try {
+          const body = await (error as any)?.context?.json?.();
+          if (body && typeof body === 'object') payload = body;
+        } catch {
+          // no readable body: the default wording applies
+        }
+      }
       if (payload?.error === 'unauthenticated' || (error && (error as any)?.status === 401)) {
         setAuthMode('signin');
         setShowAuthModal(true);
@@ -405,6 +423,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
       }
 
       // Show success state
+      setClaimCode(payload.code ?? null);
       setShowConfirmClaim(false);
       setShowClaimSuccess(true);
       setShowReviewPrompt(true);
@@ -1423,7 +1442,8 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
         claimCode={claimCode}
         onViewClaims={() => {
           setShowClaimSuccess(false);
-          navigate('/status');
+          setClaimCode(null);
+          navigate('/claims');
         }}
       />
 

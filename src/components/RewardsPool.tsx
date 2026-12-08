@@ -1,4 +1,3 @@
-import { isPreviewReward, previewOpensLabel } from '@/lib/previewRewards';
 import { useState, useEffect, useCallback } from 'react';
 import { RewardRequestSection } from '@/components/rewards/RewardRequestSection';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -6,16 +5,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
-import { Gift, Sparkles, ShoppingBag, CreditCard, Coins, ZoomIn, X, Clock, Package, Heart, Store, Trophy, User, ChevronDown, ChevronRight, LogOut, LayoutDashboard, FileCheck, Receipt, BarChart3, Crown, ArrowLeft, Shield, Settings, Plus, Pencil, Search, ArrowUpDown, LayoutGrid, List, SlidersHorizontal, Star, Megaphone } from 'lucide-react';
+import { Gift, Sparkles, ShoppingBag, CreditCard, Coins, X, Clock, Package, Heart, Store, Trophy, User, ChevronDown, ChevronRight, LogOut, LayoutDashboard, FileCheck, Receipt, BarChart3, Crown, ArrowLeft, Shield, Settings, Plus, Pencil, Search, ArrowUpDown, LayoutGrid, List, SlidersHorizontal, Star, Megaphone } from 'lucide-react';
 import { MonthlyDrops } from '@/components/rewards/MonthlyDrops';
-import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { RewardCard } from '@/components/rewards/RewardCard';
@@ -43,7 +39,6 @@ import { NoRewardsEmpty } from '@/components/EmptyState';
 import { DataErrorState } from '@/components/DataErrorState';
 import { BetaTestingNotice } from '@/components/BetaTestingNotice';
 import { useAdminRole } from '@/hooks/useAdminRole';
-import { useTracking } from '@/contexts/ActivityTrackerContext';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { useFavorites } from '@/hooks/useFavorites';
 import { cn } from '@/lib/utils';
@@ -91,9 +86,8 @@ interface RewardsPoolProps {
   carouselAutoplayDelay?: number;
 }
 
-import { CATEGORY_LABELS, CATEGORY_ICONS, VALID_CATEGORY_VALUES } from '@/constants/rewards';
+import { CATEGORY_LABELS, VALID_CATEGORY_VALUES } from '@/constants/rewards';
 
-const categoryIcons = CATEGORY_ICONS;
 const categoryLabels = CATEGORY_LABELS;
 
 // Valid filter values for URL params
@@ -110,7 +104,6 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
   const benefits = useTierBenefits(total360Locked || 0);
   const { ambitions } = useAmbitions();
   const { isAdmin } = useAdminRole();
-  const { trackAction } = useTracking();
   const { isWatching, toggleWatch, isAnimating: isWatchAnimating, getWatchCount, fetchWatchCounts } = useWatchlist();
   const { favorites, toggleFavorite, animatingIds: favAnimatingIds } = useFavorites();
   const [activeTab, setActiveTab] = useState<'opportunities' | 'rewards' | 'standings'>('rewards');
@@ -162,22 +155,10 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
   const [statusFilter, setStatusFilter] = useState<string>(() =>
     getValidParam(searchParams.get('status'), ['all', 'eligible', 'bronze', 'silver', 'gold', 'platinum', 'diamond'], 'all')
   );
-  const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [showClaimModal, setShowClaimModal] = useState(false);
   const [showImageZoom, setShowImageZoom] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
-  const [claiming, setClaiming] = useState(false);
   const [wishlistItems, setWishlistItems] = useState<Set<string>>(new Set());
   const [animatingHearts, setAnimatingHearts] = useState<Set<string>>(new Set());
-  const [shippingInfo, setShippingInfo] = useState({
-    name: '',
-    address: '',
-    city: '',
-    state: '',
-    zip: '',
-    country: '',
-  });
 
   // Sync filter state to URL params
   const updateUrlParams = useCallback(() => {
@@ -524,8 +505,7 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
     if (onViewRewardDetail) {
       onViewRewardDetail(reward.id);
     } else {
-      setSelectedReward(reward);
-      setShowDetailModal(true);
+      navigate(`/rewards/${reward.id}`);
     }
   };
 
@@ -534,141 +514,6 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
     setZoomedImage(imageUrl);
     setShowImageZoom(true);
   };
-
-  const handleClaimClick = async () => {
-    if (!selectedReward) return;
-    if (isPreviewReward(selectedReward)) return;
-    
-    // Check if user is authenticated
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      toast({
-        title: 'Sign In Required',
-        description: 'Please sign in to claim rewards',
-        variant: 'destructive',
-      });
-      return;
-    }
-    
-    if (claimBalance < selectedReward.cost) {
-      toast({
-        title: 'Needs more claims',
-        description: (
-          <span>
-            Earn more by leveling up your status.{' '}
-            <a href="https://bountyhunter.nctr.live/lock#deposit" target="_blank" rel="noopener noreferrer" style={{ color: '#E2FF6D', textDecoration: 'underline' }}>
-              Deposit NCTR to level up →
-            </a>
-          </span>
-        ),
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    if (selectedReward.stock_quantity !== null && selectedReward.stock_quantity <= 0) {
-      toast({
-        title: 'Out of Stock',
-        description: 'This reward is currently out of stock',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    setShowDetailModal(false);
-    setShowClaimModal(true);
-  };
-
-  const handleClaim = async () => {
-    if (!selectedReward) return;
-    if (isPreviewReward(selectedReward)) return;
-
-    try {
-      setClaiming(true);
-      trackAction('claim_reward', { reward_id: selectedReward.id, reward_name: selectedReward.title });
-
-      // Prepare shipping info only for physical items
-      const needsShipping = selectedReward.category === 'merch' || selectedReward.category === 'experiences';
-      const shippingData = needsShipping ? shippingInfo : null;
-
-      const { data, error } = await supabase.functions.invoke('process-claim', {
-        body: {
-          reward_id: selectedReward.id,
-          shipping_info: shippingData,
-        },
-      });
-
-      const mapError = (code: string | undefined, payload: any): { title: string; description: string } => {
-        switch (code) {
-          case 'insufficient_claims':
-            return { title: 'Needs more claims', description: `You need ${payload?.required} claims to claim this. You have ${payload?.available}.` };
-          case 'reward_sold_out':
-            return { title: 'Sold out', description: 'This reward is sold out.' };
-          case 'reward_not_available':
-            return { title: 'Unavailable', description: "This reward isn't available right now." };
-          case 'tier_requirement_not_met':
-            return { title: 'Status required', description: `This reward requires ${payload?.required_tier} status. You're currently ${payload?.member_tier ?? 'unranked'}.` };
-          case 'oracle_unavailable':
-          case 'contributor_credit_failed':
-            return { title: 'Try again', description: "Couldn't process your claim right now. Please try again in a moment." };
-          case 'contributor_unresolved':
-            return { title: 'Contact support', description: "Couldn't process your claim right now. Please contact support." };
-          case 'claim_settlement_recovery_required':
-            return { title: 'Something went wrong', description: 'Something went wrong with your claim. Our team has been notified. Please contact support.' };
-          case 'claim_recording_failed':
-            return { title: 'Try again', description: "Couldn't record your claim. Please try again." };
-          case 'reward_not_found':
-            return { title: "We couldn't find this reward", description: "This reward couldn't be found." };
-          default:
-            return { title: 'Claim failed', description: "Couldn't complete your claim. Please try again." };
-        }
-      };
-
-      const payload: any = data ?? {};
-
-      if (payload?.error === 'unauthenticated' || (error && (error as any)?.status === 401)) {
-        toast({ title: 'Sign In Required', description: 'Please sign in to claim rewards', variant: 'destructive' });
-        return;
-      }
-
-      if (error || !payload?.success) {
-        const msg = mapError(payload?.error, payload);
-        toast({ title: msg.title, description: msg.description, variant: 'destructive' });
-        return;
-      }
-
-      toast({
-        title: 'Reward claimed!',
-        description: `You've claimed ${selectedReward.title}.`,
-      });
-
-      setShowClaimModal(false);
-      setSelectedReward(null);
-      setShippingInfo({
-        name: '',
-        address: '',
-        city: '',
-        state: '',
-        zip: '',
-        country: '',
-      });
-
-      onClaimSuccess();
-      loadRewards();
-    } catch (error: any) {
-      console.error('Error claiming reward:', error);
-      toast({
-        title: 'Claim failed',
-        description: "Couldn't complete your claim. Please try again.",
-        variant: 'destructive',
-      });
-    } finally {
-      setClaiming(false);
-    }
-  };
-
-  const canAfford = (cost: number) => claimBalance >= cost;
-  const needsShipping = selectedReward?.category === 'merch' || selectedReward?.category === 'experiences';
 
   return (
     <div className="min-h-screen pb-20 w-full max-w-[100vw]" style={{ backgroundColor: '#131313', color: '#FFFFFF' }}>
@@ -1270,182 +1115,6 @@ export function RewardsPool({ claimBalance, onClaimSuccess, onSubmitReward, onBa
               />
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Detail Modal */}
-      <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
-        <DialogContent className="sm:max-w-2xl">
-          {selectedReward && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="text-2xl">{selectedReward.title}</DialogTitle>
-                <DialogDescription className="text-base">{selectedReward.description}</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-6 py-4">
-                <div className="relative group cursor-pointer rounded-lg overflow-hidden" onClick={(e) => selectedReward.image_url && handleImageZoom(selectedReward.image_url, e)}>
-                  {selectedReward.image_url ? (
-                    <>
-                      <ImageWithFallback
-                        src={selectedReward.image_url}
-                        alt={selectedReward.title}
-                        className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-transparent flex items-center justify-center">
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 px-4 py-2 rounded-full flex items-center gap-2 text-white text-sm">
-                          <ZoomIn className="w-4 h-4" />
-                          Click to zoom
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="flex items-center justify-center h-64 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg">
-                      {(() => {
-                        const Icon = categoryIcons[selectedReward.category] || Gift;
-                        return <Icon className="w-32 h-32 text-primary" />;
-                      })()}
-                    </div>
-                  )}
-                </div>
-                
-                <div className="grid gap-3 bg-muted/50 p-4 rounded-lg">
-                  <div className="flex items-center justify-between py-2 border-b border-border/50">
-                    <span className="text-sm font-medium">Cost:</span>
-                    <Badge variant="default" className="text-base font-bold px-3 py-1">
-                      {selectedReward.cost} Claims
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-between py-2 border-b border-border/50">
-                    <span className="text-sm font-medium">Your Balance:</span>
-                    <span className="text-base font-bold text-primary">{claimBalance} Claims</span>
-                  </div>
-                  {selectedReward.stock_quantity !== null && (
-                    <div className="flex items-center justify-between py-2">
-                      <span className="text-sm font-medium">Available:</span>
-                      <span className="text-base font-semibold">{selectedReward.stock_quantity} remaining</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <DialogFooter className="gap-2">
-                <Button variant="outline" onClick={() => setShowDetailModal(false)} className="flex-1">
-                  Cancel
-                </Button>
-                {isPreviewReward(selectedReward) ? (
-                  <Button className="flex-1" variant="outline" disabled>
-                    {previewOpensLabel(selectedReward.min_tier_required)}
-                  </Button>
-                ) : canAfford(selectedReward.cost) ? (
-                  <Button 
-                    onClick={handleClaimClick} 
-                    className="flex-1"
-                  >
-                    Claim Reward
-                  </Button>
-                ) : (
-                  <div className="flex-1 space-y-1">
-                    <p className="text-xs text-muted-foreground text-center">
-                      You need {selectedReward.cost - claimBalance} more Claims
-                    </p>
-                  </div>
-                )}
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Claim Modal with Shipping Info */}
-      <Dialog open={showClaimModal} onOpenChange={setShowClaimModal}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Claim Reward</DialogTitle>
-            <DialogDescription>
-              {needsShipping
-                ? 'Please provide your shipping information'
-                : 'Confirm your reward claim'}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            {needsShipping && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input
-                    id="name"
-                    value={shippingInfo.name}
-                    onChange={(e) => setShippingInfo({ ...shippingInfo, name: e.target.value })}
-                    placeholder="John Doe"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="address">Street Address</Label>
-                  <Textarea
-                    id="address"
-                    value={shippingInfo.address}
-                    onChange={(e) => setShippingInfo({ ...shippingInfo, address: e.target.value })}
-                    placeholder="123 Main St"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="city">City</Label>
-                    <Input
-                      id="city"
-                      value={shippingInfo.city}
-                      onChange={(e) => setShippingInfo({ ...shippingInfo, city: e.target.value })}
-                      placeholder="New York"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="state">State</Label>
-                    <Input
-                      id="state"
-                      value={shippingInfo.state}
-                      onChange={(e) => setShippingInfo({ ...shippingInfo, state: e.target.value })}
-                      placeholder="NY"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="zip">ZIP Code</Label>
-                    <Input
-                      id="zip"
-                      value={shippingInfo.zip}
-                      onChange={(e) => setShippingInfo({ ...shippingInfo, zip: e.target.value })}
-                      placeholder="10001"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="country">Country</Label>
-                    <Input
-                      id="country"
-                      value={shippingInfo.country}
-                      onChange={(e) => setShippingInfo({ ...shippingInfo, country: e.target.value })}
-                      placeholder="USA"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-            {!needsShipping && selectedReward && (
-              <div className="text-center py-4">
-                <p className="text-lg">
-                  Confirm claim of <span className="font-bold">{selectedReward.title}</span> for{' '}
-                  <span className="font-bold text-primary">{selectedReward.cost} tokens</span>?
-                </p>
-              </div>
-            )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowClaimModal(false)} disabled={claiming}>
-              Cancel
-            </Button>
-            <Button onClick={handleClaim} disabled={claiming}>
-              {claiming ? 'Claiming...' : 'Confirm Claim'}
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 

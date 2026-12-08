@@ -447,12 +447,25 @@ export function AdminClaims() {
             deliveryStatus: newDeliveryStatus,
             deliveryMethod: claim.delivery_method,
           },
-        }).then(({ error: emailError }) => {
+        }).then(async ({ error: emailError }) => {
           if (emailError) {
-            console.error('Failed to send delivery notification email:', emailError);
+            // The status is already saved. Only the email did not go out
+            // (502 email_send_failed, or any other error from the function).
+            let code = 'unknown';
+            try {
+              const body = await (emailError as any)?.context?.json?.();
+              if (typeof body?.error === 'string') code = body.error;
+            } catch {
+              // body not readable; keep 'unknown'
+            }
+            console.error('Delivery notification email not sent:', { claim_id: claimId, code });
+            toast({ description: 'Delivery status saved. The email to the member was not sent.' });
           } else {
             console.log('Delivery notification email sent successfully');
           }
+        }).catch(() => {
+          console.error('Delivery notification email not sent:', { claim_id: claimId, code: 'request_failed' });
+          toast({ description: 'Delivery status saved. The email to the member was not sent.' });
         });
       }
 
