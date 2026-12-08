@@ -812,55 +812,40 @@ export type Database = {
       }
       brands: {
         Row: {
-          base_earning_rate: number
-          category: string
+          accent_color: string | null
+          consent: boolean
           created_at: string
-          description: string
-          earn_opportunities: Json | null
-          hero_video_url: string | null
+          hidden: boolean
           id: string
-          image_url: string | null
-          is_active: boolean
-          is_featured: boolean
-          logo_color: string
-          logo_emoji: string
+          link: string | null
           name: string
-          shop_url: string
+          slug: string
+          story: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          base_earning_rate: number
-          category: string
+          accent_color?: string | null
+          consent?: boolean
           created_at?: string
-          description: string
-          earn_opportunities?: Json | null
-          hero_video_url?: string | null
+          hidden?: boolean
           id?: string
-          image_url?: string | null
-          is_active?: boolean
-          is_featured?: boolean
-          logo_color: string
-          logo_emoji: string
+          link?: string | null
           name: string
-          shop_url: string
+          slug: string
+          story?: string | null
           updated_at?: string
         }
         Update: {
-          base_earning_rate?: number
-          category?: string
+          accent_color?: string | null
+          consent?: boolean
           created_at?: string
-          description?: string
-          earn_opportunities?: Json | null
-          hero_video_url?: string | null
+          hidden?: boolean
           id?: string
-          image_url?: string | null
-          is_active?: boolean
-          is_featured?: boolean
-          logo_color?: string
-          logo_emoji?: string
+          link?: string | null
           name?: string
-          shop_url?: string
+          slug?: string
+          story?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -3144,12 +3129,15 @@ export type Database = {
           cost: number
           cost_per_claim: number | null
           created_at: string
+          credit_kind: string | null
+          credit_line: string | null
           delivery_instructions: string | null
           delivery_location: string | null
           delivery_method: string | null
           description: string
           display_order: number | null
           dollar_value: number | null
+          early_access_statuses: string[]
           engine_funding_source: string | null
           floor_usd_amount: number | null
           id: string
@@ -3160,6 +3148,7 @@ export type Database = {
           is_contributed: boolean | null
           is_featured: boolean
           is_preview: boolean
+          is_rehearsal: boolean
           is_sponsored: boolean | null
           linked_sponsor_id: string | null
           lock_option: string | null
@@ -3167,8 +3156,10 @@ export type Database = {
           min_tier_required: string | null
           minimum_token_balance: number | null
           multiplier_at_submission: number | null
+          opens_to_all_at: string | null
           powered_by_name: string | null
           publish_at: string | null
+          rehearsal_user_ids: string[]
           rejection_reason: string | null
           required_engines: string[]
           required_status_tier: string | null
@@ -3192,6 +3183,7 @@ export type Database = {
           sponsor_start_date: string | null
           status_tier_claims_cost: Json | null
           stock_quantity: number | null
+          story: string | null
           submission_id: string | null
           title: string
           token_contract_address: string | null
@@ -3220,12 +3212,15 @@ export type Database = {
           cost: number
           cost_per_claim?: number | null
           created_at?: string
+          credit_kind?: string | null
+          credit_line?: string | null
           delivery_instructions?: string | null
           delivery_location?: string | null
           delivery_method?: string | null
           description: string
           display_order?: number | null
           dollar_value?: number | null
+          early_access_statuses?: string[]
           engine_funding_source?: string | null
           floor_usd_amount?: number | null
           id?: string
@@ -3236,6 +3231,7 @@ export type Database = {
           is_contributed?: boolean | null
           is_featured?: boolean
           is_preview?: boolean
+          is_rehearsal?: boolean
           is_sponsored?: boolean | null
           linked_sponsor_id?: string | null
           lock_option?: string | null
@@ -3243,8 +3239,10 @@ export type Database = {
           min_tier_required?: string | null
           minimum_token_balance?: number | null
           multiplier_at_submission?: number | null
+          opens_to_all_at?: string | null
           powered_by_name?: string | null
           publish_at?: string | null
+          rehearsal_user_ids?: string[]
           rejection_reason?: string | null
           required_engines?: string[]
           required_status_tier?: string | null
@@ -3268,6 +3266,7 @@ export type Database = {
           sponsor_start_date?: string | null
           status_tier_claims_cost?: Json | null
           stock_quantity?: number | null
+          story?: string | null
           submission_id?: string | null
           title: string
           token_contract_address?: string | null
@@ -3295,12 +3294,15 @@ export type Database = {
           cost?: number
           cost_per_claim?: number | null
           created_at?: string
+          credit_kind?: string | null
+          credit_line?: string | null
           delivery_instructions?: string | null
           delivery_location?: string | null
           delivery_method?: string | null
           description?: string
           display_order?: number | null
           dollar_value?: number | null
+          early_access_statuses?: string[]
           engine_funding_source?: string | null
           floor_usd_amount?: number | null
           id?: string
@@ -3311,6 +3313,7 @@ export type Database = {
           is_contributed?: boolean | null
           is_featured?: boolean
           is_preview?: boolean
+          is_rehearsal?: boolean
           is_sponsored?: boolean | null
           linked_sponsor_id?: string | null
           lock_option?: string | null
@@ -3318,8 +3321,10 @@ export type Database = {
           min_tier_required?: string | null
           minimum_token_balance?: number | null
           multiplier_at_submission?: number | null
+          opens_to_all_at?: string | null
           powered_by_name?: string | null
           publish_at?: string | null
+          rehearsal_user_ids?: string[]
           rejection_reason?: string | null
           required_engines?: string[]
           required_status_tier?: string | null
@@ -3343,6 +3348,7 @@ export type Database = {
           sponsor_start_date?: string | null
           status_tier_claims_cost?: Json | null
           stock_quantity?: number | null
+          story?: string | null
           submission_id?: string | null
           title?: string
           token_contract_address?: string | null
@@ -4845,6 +4851,7 @@ export type Database = {
       get_referral_code_by_handle: { Args: { p_handle: string }; Returns: Json }
       get_referral_code_by_slug: { Args: { p_slug: string }; Returns: Json }
       get_referral_leaderboard: { Args: { p_user_id?: string }; Returns: Json }
+      get_reward_page: { Args: { p_reward_id: string }; Returns: Json }
       get_reward_watch_count: { Args: { p_reward_id: string }; Returns: number }
       get_show_studio_share: {
         Args: Record<PropertyKey, never>
