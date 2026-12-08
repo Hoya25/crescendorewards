@@ -148,6 +148,13 @@
       "when": 1796754446302,
       "tag": "0020_reward_page",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796758103592,
+      "tag": "0021_rewards_list",
+      "breakpoints": true
     }
   ]
 }

@@ -15,7 +15,7 @@ import { ArrowLeft } from "lucide-react";
 const faqs = [
   {
     question: "How do I get Claims?",
-    answer: "New members receive Claims when they join, and members can receive Claims as gifts. Check the Earn page for current opportunities."
+    answer: "New members receive Claims when they join."
   },
   {
     question: "What are the status tiers?",
@@ -30,12 +30,8 @@ const faqs = [
     answer: "Your Claims balance is deducted and the reward is delivered based on its type. Physical items require shipping information."
   },
   {
-    question: "Can I transfer Claims to another user?",
-    answer: "Yes! You can send Claims as gifts to other users via email. The recipient will receive a gift code they can redeem to add the Claims to their account."
-  },
-  {
     question: "What is NCTR?",
-    answer: "NCTR is the participation token of NCTR Alliance. On Crescendo you commit NCTR through 360LOCK to build status and unlock rewards."
+    answer: "NCTR is the participation token of NCTR Alliance. On Crescendo you commit NCTR through 360LOCK to build status that opens rewards."
   },
   {
     question: "How do I contact support?",

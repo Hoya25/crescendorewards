@@ -4853,6 +4853,7 @@ export type Database = {
       get_referral_leaderboard: { Args: { p_user_id?: string }; Returns: Json }
       get_reward_page: { Args: { p_reward_id: string }; Returns: Json }
       get_reward_watch_count: { Args: { p_reward_id: string }; Returns: number }
+      get_rewards_list: { Args: Record<PropertyKey, never>; Returns: Json[] }
       get_show_studio_share: {
         Args: Record<PropertyKey, never>
         Returns: boolean

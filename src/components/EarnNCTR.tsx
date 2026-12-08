@@ -106,10 +106,10 @@ export function EarnNCTR() {
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
                   <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-                  Get Free Claims
+                  Earn NCTR
                 </h1>
                 <p className="text-xs sm:text-sm text-muted-foreground">
-                  Multiple ways to earn free claims
+                  The NCTR you earn reflects your participation.
                 </p>
               </div>
             </div>
@@ -321,7 +321,7 @@ export function EarnNCTR() {
                         Explore another category
                       </h3>
                       <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-                        Check back soon or explore other ways to earn free claims
+                        Check back soon.
                       </p>
                       {selectedCategory !== 'all' && (
                         <Button 

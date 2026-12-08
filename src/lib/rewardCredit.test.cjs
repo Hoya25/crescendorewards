@@ -85,3 +85,44 @@ test('eyebrow takes the accent only at 4.5:1 on the page', () => {
   assert.ok(m.contrastRatio('#A3A3A0', '#0D0D0D') >= 4.5);
   assert.ok(m.contrastRatio('#8A8A88', '#131313') >= 4.5);
 });
+
+// List card (slice B)
+const line = (o) => m.tileStateLine({ stock: null, claimLimit: null, totalClaims: 0, opensToAllAt: null, earlyStatuses: [], gate: null, signedIn: true, statusKnown: true, memberStatus: 'gold', now: Date.parse('2026-12-08T00:00:00Z'), ...o });
+test('card: all claimed at zero stock', () => assert.equal(line({ stock: 0, gate: 'diamond' }), 'All claimed.'));
+test('card: all claimed when the claim limit is reached', () => assert.equal(line({ claimLimit: 3, totalClaims: 3 }), 'All claimed.'));
+test('card: stock not tracked and limit not reached show nothing', () => assert.equal(line({ claimLimit: 3, totalClaims: 2 }), null));
+test('card: early window names the statuses', () =>
+  assert.equal(line({ opensToAllAt: '2026-12-22T00:00:00Z', earlyStatuses: ['diamond', 'gold', 'platinum'], gate: 'diamond' }), 'Open to Gold, Platinum and Diamond now.'));
+test('card: signed out sees the status gate', () => assert.equal(line({ gate: 'bronze', signedIn: false, memberStatus: null }), 'Opens at Bronze.'));
+test('card: below the gate sees it, at or above sees nothing', () => {
+  assert.equal(line({ gate: 'silver', memberStatus: 'bronze' }), 'Opens at Silver.');
+  assert.equal(line({ gate: 'silver', memberStatus: null }), 'Opens at Silver.');
+  assert.equal(line({ gate: 'silver', memberStatus: 'silver' }), null);
+  assert.equal(line({ gate: 'silver', memberStatus: 'gold' }), null);
+});
+test('card: no line is guessed while status loads', () => assert.equal(line({ gate: 'silver', statusKnown: false, memberStatus: null }), null));
+test('card: kind label; direct needs its brand', () => {
+  assert.equal(m.tileKindLabel('official', true), 'OFFICIAL');
+  assert.equal(m.tileKindLabel('everyday', false), 'SPOTLIGHT');
+  assert.equal(m.tileKindLabel('direct', false), null);
+  assert.equal(m.tileKindLabel('direct', true), 'SPONSORED');
+  assert.equal(m.tileKindLabel(null, true), null);
+});
+test('card: Claims count', () => {
+  assert.equal(m.claimsCount(5), '5 Claims');
+  assert.equal(m.claimsCount(1), '1 Claim');
+  assert.equal(m.claimsCount(0), '0 Claims');
+});
+
+// Listing window (same rule as get_rewards_list)
+const NOW = Date.parse('2026-12-08T12:00:00Z');
+test('list: no dates is listed', () => assert.equal(m.isListedNow(null, null, NOW), true));
+test('list: not listed before publish_at, listed from it', () => {
+  assert.equal(m.isListedNow('2026-12-09T00:00:00Z', null, NOW), false);
+  assert.equal(m.isListedNow('2026-12-08T12:00:00Z', null, NOW), true);
+});
+test('list: listed until unpublish_at, not at or after it', () => {
+  assert.equal(m.isListedNow(null, '2026-12-09T00:00:00Z', NOW), true);
+  assert.equal(m.isListedNow(null, '2026-12-08T12:00:00Z', NOW), false);
+  assert.equal(m.isListedNow('2026-12-01T00:00:00Z', '2026-12-07T00:00:00Z', NOW), false);
+});

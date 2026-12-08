@@ -11,15 +11,22 @@ interface Props {
   claimable?: boolean;
 }
 
-const base: React.CSSProperties = {
-  padding: '11px 12px',
-  fontFamily: "'DM Sans', sans-serif",
+/** A quiet text action: mono caps in the surrounding text colour, underlined on hover, lime only while active. */
+export const quietAction: React.CSSProperties = {
+  padding: 0,
+  border: 0,
+  background: 'transparent',
+  color: 'inherit',
+  fontFamily: "'DM Mono', monospace",
   fontSize: '12px',
+  letterSpacing: '0.08em',
   textTransform: 'uppercase',
   borderRadius: 0,
   whiteSpace: 'nowrap',
-  background: 'transparent',
+  cursor: 'pointer',
 };
+export const quietActionClass =
+  'hover:underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E2FF6D]';
 
 /** Backing status line: count, "In the running", winner badge. */
 export function BackingMeta({ rewardId }: { rewardId: string }) {
@@ -51,10 +58,12 @@ export function BackRewardButton({ rewardId, rewardName, tierRequired, claimable
   if (!isAuthenticated) {
     return (
       <button
-        style={{ ...base, border: '1px solid #E0DFDB', color: '#6B6B68', cursor: 'pointer' }}
+        type="button"
+        className={quietActionClass}
+        style={quietAction}
         onClick={(e) => { e.stopPropagation(); setAuthMode?.('signin'); setShowAuthModal?.(true); }}
       >
-        Sign in to back
+        Back this
       </button>
     );
   }
@@ -65,7 +74,7 @@ export function BackRewardButton({ rewardId, rewardName, tierRequired, claimable
         <Tooltip>
           <TooltipTrigger asChild>
             <span onClick={(e) => e.stopPropagation()}>
-              <button disabled style={{ ...base, border: '1px solid #E0DFDB', color: '#A8A7A3', cursor: 'not-allowed' }}>
+              <button type="button" disabled style={{ ...quietAction, color: '#8A8A88', cursor: 'not-allowed' }}>
                 Back this
               </button>
             </span>
@@ -92,15 +101,12 @@ export function BackRewardButton({ rewardId, rewardName, tierRequired, claimable
 
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={toggle.isPending}
-      style={{
-        ...base,
-        border: isBacked ? '1px solid #E2FF6D' : '1px solid #E0DFDB',
-        color: isBacked ? '#131313' : '#6B6B68',
-        backgroundColor: isBacked ? '#E2FF6D' : 'transparent',
-        cursor: 'pointer',
-      }}
+      aria-pressed={isBacked}
+      className={quietActionClass}
+      style={{ ...quietAction, color: isBacked ? '#E2FF6D' : 'inherit' }}
     >
       {isBacked ? 'Backed' : 'Back this'}
     </button>

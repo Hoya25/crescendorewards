@@ -182,17 +182,27 @@ const Sidebar = React.forwardRef<
       {/* This is what handles the sidebar gap on desktop */}
       <div
         className={cn(
-          "relative h-svh w-[--sidebar-width] bg-transparent transition-[width] duration-200 ease-linear",
+          // In the page flow, as tall as the page (not one screen), so the backdrop below reaches the page bottom.
+          "relative h-full min-h-svh w-[--sidebar-width] bg-transparent transition-[width] duration-200 ease-linear",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
             ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
             : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]",
         )}
-      />
+      >
+        {/* The sidebar's background, the panel's width, down the whole page: below the first screen the fixed panel no longer covers this column. */}
+        {variant === "sidebar" && (
+          <div
+            aria-hidden="true"
+            className={cn("absolute inset-y-0 left-0 w-[--sidebar-width] border-r bg-sidebar group-data-[collapsible=offcanvas]:hidden group-data-[collapsible=icon]:w-[--sidebar-width-icon]", className)}
+          />
+        )}
+      </div>
       <div
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear md:flex",
+          // Top and bottom pinned to the viewport (no fixed height), so the panel always reaches the bottom edge.
+          "fixed inset-y-0 z-10 hidden w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear md:flex",
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",

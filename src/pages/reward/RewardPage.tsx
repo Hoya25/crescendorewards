@@ -12,7 +12,9 @@ import { useDeliveryProfile } from '@/hooks/useDeliveryProfile';
 import { ClaimConfirmationDialog } from '@/components/ClaimConfirmationDialog';
 import { ClaimDeliveryModal } from '@/components/rewards/ClaimDeliveryModal';
 import { DataErrorState } from '@/components/DataErrorState';
-import { NCTRNIcon, NCTRWordmark } from '@/components/brand/NCTRLogos';
+import { NCTRNIcon } from '@/components/brand/NCTRLogos';
+import { InlineWordmark } from '@/components/rewards/InlineWordmark';
+import { RewardActions } from '@/components/rewards/RewardActions';
 import { CATEGORY_LABELS } from '@/constants/rewards';
 import { isPreviewReward, previewOpensLabel } from '@/lib/previewRewards';
 import { getRewardPriceForUser, getTierDisplayName } from '@/utils/getRewardPrice';
@@ -94,17 +96,6 @@ const costStyle = { fontFamily: MONO, fontSize: 14, color: C.quiet } as const;
 
 /** Toasts opened from this page use the page's system in both themes. */
 const pageToast = (opts: Parameters<typeof toast>[0]) => toast({ ...opts, className: 'reward-dark' });
-
-/** The official wordmark, sized to the surrounding text. NCTR marks are not set in type. */
-function InlineWordmark({ fill }: { fill: string }) {
-  return (
-    <NCTRWordmark
-      fill={fill}
-      aria-label="NCTR"
-      style={{ display: 'inline-block', height: '0.72em', width: 'auto', verticalAlign: 'baseline' }}
-    />
-  );
-}
 
 /** A brand name in large condensed caps; the NCTR part is the official wordmark. */
 function BrandName({ brand, className }: { brand: RewardBrand; className: string }) {
@@ -548,6 +539,16 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
               </>
             )}
           </section>
+
+          {/* Back this, Save: not on a rehearsal or a preview reward */}
+          {!reward.is_rehearsal && !preview && (
+            <RewardActions
+              rewardId={reward.id}
+              rewardName={reward.title}
+              tierRequired={gate ? getTierDisplayName(gate) : 'Bronze'}
+              claimable={area === 'claim'}
+            />
+          )}
         </div>
       </div>
 

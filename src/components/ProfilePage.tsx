@@ -828,7 +828,7 @@ export function ProfilePage() {
                   <Button
                     variant="outline"
                     className="w-full mt-4 gap-2"
-                    onClick={() => navigate('/wishlist')}
+                    onClick={() => navigate('/favorites')}
                   >
                     <Heart className="w-4 h-4" />
                     View Full Wishlist

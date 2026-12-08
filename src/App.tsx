@@ -35,7 +35,7 @@ import { WalletProfileCompletionModal } from "./components/WalletProfileCompleti
 // Lazy loaded components for code splitting
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 const EarnNCTR = lazy(() => import('./components/EarnNCTR').then(m => ({ default: m.EarnNCTR })));
-const RewardsPool = lazy(() => import('./components/RewardsPool').then(m => ({ default: m.RewardsPool })));
+const RewardsPage = lazy(() => import('./pages/rewards/RewardsPage').then(m => ({ default: m.RewardsPage })));
 const SponsorsPage = lazy(() => import('./components/SponsorsPage').then(m => ({ default: m.SponsorsPage })));
 const JoinPage = lazy(() => import('./pages/JoinPage'));
 const AllyPathRoute = lazy(() => import('./components/sponsor/AllyPathRoute').then(m => ({ default: m.AllyPathRoute })));
@@ -43,7 +43,6 @@ const SponsorProfilePage = lazy(() => import('./components/SponsorProfilePage').
 const SponsorDashboard = lazy(() => import('./components/sponsor/SponsorDashboard').then(m => ({ default: m.SponsorDashboard })));
 const SponsorProfileEditor = lazy(() => import('./components/sponsor/SponsorProfileEditor'));
 
-const WishlistPage = lazy(() => import('./components/WishlistPage').then(m => ({ default: m.WishlistPage })));
 const FavoritesPage = lazy(() => import('./components/FavoritesPage').then(m => ({ default: m.FavoritesPage })));
 const ProfilePage = lazy(() => import('./components/ProfilePage').then(m => ({ default: m.ProfilePage })));
 const DeliveryProfilePage = lazy(() => import('./pages/DeliveryProfilePage'));
@@ -245,12 +244,12 @@ function AppRoutes() {
                 isAuthenticated ? (
                   <AppLayout>
                     <ErrorBoundary>
-                      <RewardsPool claimBalance={claimBalance} onClaimSuccess={handleClaimSuccess} />
+                      <RewardsPage />
                     </ErrorBoundary>
                   </AppLayout>
                 ) : (
                   <ErrorBoundary>
-                    <RewardsPool claimBalance={0} onClaimSuccess={() => {}} />
+                    <RewardsPage />
                   </ErrorBoundary>
                 )
               } 
@@ -272,10 +271,10 @@ function AppRoutes() {
               element={
                 isAuthenticated ? (
                   <AppLayout>
-                    <FoodBeveragePage claimBalance={claimBalance} />
+                    <FoodBeveragePage />
                   </AppLayout>
                 ) : (
-                  <FoodBeveragePage claimBalance={0} />
+                  <FoodBeveragePage />
                 )
               } 
             />
@@ -468,17 +467,13 @@ function AppRoutes() {
             <Route path="/invite/:code" element={<JoinPage />} />
             <Route 
               path="/wishlist" 
-              element={
-                <ProtectedRoute>
-                  <AppLayout><WishlistPage claimBalance={claimBalance} /></AppLayout>
-                </ProtectedRoute>
-              } 
+              element={<Navigate to="/favorites" replace />} 
             />
             <Route 
               path="/favorites" 
               element={
                 <ProtectedRoute>
-                  <AppLayout><FavoritesPage claimBalance={claimBalance} /></AppLayout>
+                  <AppLayout><FavoritesPage /></AppLayout>
                 </ProtectedRoute>
               } 
             />

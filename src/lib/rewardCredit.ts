@@ -186,3 +186,81 @@ export function claimAreaState(i: {
   if (i.signedIn && i.balanceKnown && i.balance < i.price) return 'needs_claims';
   return 'claim';
 }
+
+/** "5 Claims", "1 Claim": a count of Claims, for the balance line. */
+export function claimsCount(n: number): string {
+  return n === 1 ? '1 Claim' : `${n} Claims`;
+}
+
+/** One reward as get_rewards_list returns it. Pages with their own read fill what they have. */
+export interface RewardListItem {
+  id: string;
+  title: string;
+  category: string | null;
+  image_url: string | null;
+  cost: number;
+  claims_required?: number | null;
+  status_tier_claims_cost?: Record<string, number> | null;
+  stock_quantity?: number | null;
+  claim_limit?: number | null;
+  total_claims?: number | null;
+  min_tier_required?: string | null;
+  early_access_statuses?: string[] | null;
+  opens_to_all_at?: string | null;
+  publish_at?: string | null;
+  unpublish_at?: string | null;
+  is_preview?: boolean | null;
+  sponsor_name?: string | null;
+  credit_kind?: string | null;
+  /** Set by the server only when the brand is visible and may be credited. */
+  brand?: { name: string; slug: string; accent_color: string | null } | null;
+}
+
+/** Kind label for a list card. A direct credit shows only when the server sent its brand. */
+export function tileKindLabel(kind: unknown, hasBrand: boolean): string | null {
+  if (!isCreditKind(kind)) return null;
+  if (kind === 'direct' && !hasBrand) return null;
+  return CREDIT_KIND_LABELS[kind];
+}
+
+/**
+ * The one state line on a list card: the first that applies, else null.
+ * memberStatus is null when signed out; statusKnown is false while a
+ * signed-in member's status is still loading (no line is guessed).
+ */
+export function tileStateLine(i: {
+  stock: number | null | undefined;
+  claimLimit: number | null | undefined;
+  totalClaims: number | null | undefined;
+  opensToAllAt: string | null | undefined;
+  earlyStatuses: string[] | null | undefined;
+  gate: string | null | undefined;
+  signedIn: boolean;
+  statusKnown: boolean;
+  memberStatus: string | null | undefined;
+  now?: number;
+}): string | null {
+  if (i.stock === 0) return 'All claimed.';
+  if (i.claimLimit !== null && i.claimLimit !== undefined && (i.totalClaims ?? 0) >= i.claimLimit) return 'All claimed.';
+  if (earlyWindowOpen(i.opensToAllAt, i.earlyStatuses, i.now)) return `Open to ${joinStatuses(i.earlyStatuses)} now.`;
+  const gate = (i.gate || '').trim().toLowerCase();
+  if (STATUS_ORDER.includes(gate)) {
+    if (!i.signedIn) return `Opens at ${statusName(gate)}.`;
+    if (i.statusKnown && belowStatusGate(i.memberStatus, gate)) return `Opens at ${statusName(gate)}.`;
+  }
+  return null;
+}
+
+/**
+ * The listing window, the same rule get_rewards_list applies: listed from
+ * publish_at (when set) until unpublish_at (when set).
+ */
+export function isListedNow(
+  publishAt: string | null | undefined,
+  unpublishAt: string | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (publishAt && !(Date.parse(publishAt) <= now)) return false;
+  if (unpublishAt && !(Date.parse(unpublishAt) > now)) return false;
+  return true;
+}

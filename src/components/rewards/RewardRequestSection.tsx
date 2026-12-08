@@ -46,7 +46,7 @@ export function RewardRequestSection() {
   const inputStyle: React.CSSProperties = {
     width: '100%',
     background: '#0D0D0D',
-    border: '1px solid #323232',
+    border: '1px solid #2A2A2A',
     color: '#FFFFFF',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
@@ -57,11 +57,11 @@ export function RewardRequestSection() {
   };
 
   return (
-    <div style={{ padding: '0 16px', maxWidth: '100%' }}>
+    <div style={{ maxWidth: '100%' }}>
       <div
         style={{
           background: '#131313',
-          border: '1px solid #323232',
+          border: '1px solid #2A2A2A',
           borderRadius: '0px',
           padding: '32px',
           marginBottom: '8px',
@@ -94,12 +94,12 @@ export function RewardRequestSection() {
 
         {!isGoldOrAbove ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Lock style={{ width: 20, height: 20, color: '#5A5A58', flexShrink: 0 }} />
+            <Lock size={20} strokeWidth={1.5} style={{ color: '#8A8A88', flexShrink: 0 }} />
             <span
               style={{
                 fontFamily: "'DM Sans', sans-serif",
                 fontSize: '14px',
-                color: '#5A5A58',
+                color: '#8A8A88',
               }}
             >
               Personalized requests open at Gold status
@@ -115,7 +115,7 @@ export function RewardRequestSection() {
               maxLength={500}
               style={inputStyle}
               onFocus={(e) => (e.currentTarget.style.borderColor = '#E2FF6D')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#323232')}
+              onBlur={(e) => (e.currentTarget.style.borderColor = '#2A2A2A')}
             />
             <textarea
               placeholder="Any details — dates, location, preferences..."
@@ -124,7 +124,7 @@ export function RewardRequestSection() {
               maxLength={2000}
               style={{ ...inputStyle, height: '80px', resize: 'none' }}
               onFocus={(e) => (e.currentTarget.style.borderColor = '#E2FF6D')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#323232')}
+              onBlur={(e) => (e.currentTarget.style.borderColor = '#2A2A2A')}
             />
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <button
@@ -136,8 +136,8 @@ export function RewardRequestSection() {
                   textTransform: 'uppercase' as const,
                   letterSpacing: '0.06em',
                   background: 'transparent',
-                  border: '1px solid #E2FF6D',
-                  color: '#E2FF6D',
+                  border: '1px solid #8A8A88',
+                  color: '#FFFFFF',
                   padding: '12px 24px',
                   borderRadius: '0px',
                   cursor: !title.trim() || submitting ? 'not-allowed' : 'pointer',
@@ -146,13 +146,11 @@ export function RewardRequestSection() {
                 }}
                 onMouseEnter={(e) => {
                   if (title.trim() && !submitting) {
-                    e.currentTarget.style.background = '#E2FF6D';
-                    e.currentTarget.style.color = '#131313';
+                    e.currentTarget.style.borderColor = '#FFFFFF';
                   }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = '#E2FF6D';
+                  e.currentTarget.style.borderColor = '#8A8A88';
                 }}
               >
                 {submitting ? 'Submitting...' : 'Request This'}
@@ -162,7 +160,7 @@ export function RewardRequestSection() {
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
                     fontSize: '14px',
-                    color: '#E2FF6D',
+                    color: '#D9D9D9',
                     animation: 'fadeIn 300ms ease-in',
                   }}
                 >
@@ -177,7 +175,7 @@ export function RewardRequestSection() {
         style={{
           fontFamily: "'DM Sans', sans-serif",
           fontSize: '12px',
-          color: '#5A5A58',
+          color: '#8A8A88',
           fontStyle: 'italic',
           marginBottom: '24px',
         }}
