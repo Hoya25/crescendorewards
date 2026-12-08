@@ -178,19 +178,46 @@ serve(async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Delivery notification email sent:", emailResponse);
+    // Never log an email address: provider and database messages can contain one.
+    const redactEmails = (v: unknown) =>
+      typeof v === "string" ? v.replace(/[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+/g, "[email]") : v;
+
+    const sendFailed = !!emailResponse.error || !emailResponse.data?.id;
+    if (sendFailed) {
+      console.error("[send-delivery-notification] send failed", {
+        claim_id: claimId,
+        name: emailResponse.error?.name,
+        message: redactEmails(emailResponse.error?.message),
+      });
+    } else {
+      console.log("Delivery notification email sent:", emailResponse);
+    }
 
     // Also create an in-app notification
-    await supabaseClient.from("notifications").insert({
+    const { error: notificationError } = await supabaseClient.from("notifications").insert({
       user_id: userId,
       type: "delivery_update",
       title: `${statusConfig.emoji} ${statusConfig.headline}`,
       message: `${rewardTitle}: ${statusConfig.message}`,
       metadata: { claim_id: claimId, reward_title: rewardTitle, delivery_status: deliveryStatus },
     });
+    const notification_created = !notificationError;
+    if (notificationError) {
+      console.error("[send-delivery-notification] in-app notification failed", {
+        claim_id: claimId,
+        message: redactEmails(notificationError.message),
+      });
+    }
+
+    if (sendFailed) {
+      return new Response(
+        JSON.stringify({ success: false, error: "email_send_failed", notification_created }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     return new Response(
-      JSON.stringify({ success: true, data: emailResponse.data }),
+      JSON.stringify({ success: true, data: emailResponse.data, notification_created }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: any) {

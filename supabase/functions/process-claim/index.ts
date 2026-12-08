@@ -64,17 +64,24 @@ serve(async (req) => {
     return json(409, { error: "reward_sold_out" });
   }
 
-  const claims_required: number = reward.claims_required ?? reward.cost ?? 0;
-  console.log("[process-claim] reward read", { reward_origin: reward.reward_origin, claims_required });
-
-  // ── STEP 4: Affordability ──
-  const { data: profile, error: pErr } = await admin
-    .from("profiles").select("claim_balance").eq("id", userId).maybeSingle();
-  if (pErr) return json(500, { error: "profile_read_failed", detail: pErr.message });
-  const claim_balance = profile?.claim_balance ?? 0;
-  if (claim_balance < claims_required) {
-    return json(402, { error: "insufficient_claims", required: claims_required, available: claim_balance });
+  // Publish window: not claimable before publish_at or from unpublish_at on.
+  const nowMs = Date.now();
+  if (reward.publish_at && nowMs < new Date(reward.publish_at).getTime()) {
+    return json(409, { error: "reward_not_open_yet" });
   }
+  if (reward.unpublish_at && nowMs >= new Date(reward.unpublish_at).getTime()) {
+    return json(409, { error: "reward_closed" });
+  }
+
+  // Member's tier name: read once, used by the tier gate and the charge rule.
+  const { data: up } = await admin
+    .from("unified_profiles")
+    .select("current_tier_id, status_tiers!unified_profiles_current_tier_id_fkey(tier_name)")
+    .eq("auth_user_id", userId)
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  const memberTierRaw: string | null = (up as any)?.status_tiers?.tier_name ?? null;
 
   // ── STEP 5: Tier gate (canonical column: min_tier_required) ──
   const minTierRequired = reward.min_tier_required ?? reward.min_status_tier ?? reward.required_status_tier;
@@ -83,16 +90,8 @@ serve(async (req) => {
 
     const requiredRank = TIER_ORDER[requiredTierName] ?? 0;
 
-    const { data: up } = await admin
-      .from("unified_profiles")
-      .select("current_tier_id, status_tiers!unified_profiles_current_tier_id_fkey(tier_name)")
-      .eq("auth_user_id", userId)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
     const memberTierName: string | null =
-      (up as any)?.status_tiers?.tier_name?.toLowerCase() ?? null;
+      memberTierRaw?.toLowerCase() ?? null;
     const memberRank = memberTierName ? (TIER_ORDER[memberTierName] ?? 0) : 0;
 
     if (!memberTierName || memberRank < requiredRank) {
@@ -104,9 +103,56 @@ serve(async (req) => {
     }
   }
 
+  // ── Charge: the same rule the reward page shows (getRewardPriceForUser) ──
+  // The member's entry in status_tier_claims_cost (exact key, then
+  // case-insensitive), otherwise cost. claims_required no longer sets it.
+  let tierOverride: number | null = null;
+  const tierCostMap = reward.status_tier_claims_cost;
+  if (memberTierRaw && tierCostMap && typeof tierCostMap === "object") {
+    const map = tierCostMap as Record<string, unknown>;
+    if (memberTierRaw in map && typeof map[memberTierRaw] === "number") {
+      tierOverride = map[memberTierRaw] as number;
+    } else {
+      const key = Object.keys(map).find((k) => k.toLowerCase() === memberTierRaw.toLowerCase());
+      if (key && typeof map[key] === "number") tierOverride = map[key] as number;
+    }
+  }
+  const claims_required: number = tierOverride ?? reward.cost ?? 0;
+  console.log("[process-claim] reward read", { reward_origin: reward.reward_origin, claims_required });
+
+  // ── Read-only pre-check, so no contributor is paid for a claim the member
+  // cannot afford. The real check is the atomic debit in record_reward_claim. ──
+  const { data: profile, error: pErr } = await admin
+    .from("profiles").select("claim_balance").eq("id", userId).maybeSingle();
+  if (pErr) return json(500, { error: "profile_read_failed", detail: pErr.message });
+  const claim_balance = profile?.claim_balance ?? 0;
+  if (claim_balance < claims_required) {
+    return json(402, { error: "insufficient_claims", required: claims_required, available: claim_balance });
+  }
+
   // ── STEP 6: Branch ──
   const claim_id = crypto.randomUUID();
   const origin = reward.reward_origin;
+
+  // Contributor payout switch: on only when admin_settings.contributor_payout_enabled
+  // is exactly JSON true. A read error, a missing row or anything else counts as off.
+  if (origin === "contributor") {
+    let payoutEnabled = false;
+    try {
+      const { data: switchRow, error: switchError } = await admin
+        .from("admin_settings")
+        .select("setting_value")
+        .eq("setting_key", "contributor_payout_enabled")
+        .maybeSingle();
+      payoutEnabled = !switchError && switchRow?.setting_value === true;
+    } catch (_e) {
+      payoutEnabled = false;
+    }
+    if (!payoutEnabled) {
+      console.log("[process-claim] refused: contributor_payout_off", { reward_id });
+      return json(409, { error: "contributor_payout_off" });
+    }
+  }
   let nctr_owed: number | null = null;
   let nctr_rate_at_claim: number | null = null;
   let contributor_user_id: string | null = null;
@@ -210,38 +256,44 @@ serve(async (req) => {
     }
   };
 
-  // (a) insert claim
-  const { error: insErr } = await admin.from("rewards_claims").insert({
-    id: claim_id,
-    user_id: userId,
-    reward_id: reward.id,
-    claimed_at: new Date().toISOString(),
-    status: "pending",
-    shipping_info,
-    delivery_method: reward.delivery_method,
-    contributor_user_id,
-    nctr_credited_to_contributor: nctr_owed,
-    nctr_rate_at_claim,
-    contributor_settlement_at: origin === "contributor" ? new Date().toISOString() : null,
-    bh_credit_response,
+  // One call, one transaction: limit and stock checks, atomic debit,
+  // stock decrement and the claim row. A refusal writes nothing.
+  const { data: rec, error: recErr } = await admin.rpc("record_reward_claim", {
+    p_claim_id: claim_id,
+    p_user_id: userId,
+    p_reward_id: reward.id,
+    p_amount: claims_required,
+    p_shipping_info: shipping_info,
+    p_delivery_method: reward.delivery_method,
+    p_contributor_user_id: contributor_user_id,
+    p_nctr_credited: nctr_owed,
+    p_nctr_rate: nctr_rate_at_claim,
+    p_contributor_settled: origin === "contributor",
+    p_bh_credit_response: bh_credit_response,
   });
-  if (insErr) { logCritical("insert_claim", insErr); return json(503, { error: errCode, detail: insErr.message }); }
-
-  // (b) debit balance
-  const { error: debErr } = await admin
-    .from("profiles")
-    .update({ claim_balance: claim_balance - claims_required })
-    .eq("id", userId);
-  if (debErr) { logCritical("debit_balance", debErr); return json(503, { error: errCode, detail: debErr.message }); }
-
-  // (c) decrement stock
-  if (reward.stock_quantity !== null) {
-    const { error: stockErr } = await admin
-      .from("rewards")
-      .update({ stock_quantity: reward.stock_quantity - 1 })
-      .eq("id", reward.id)
-      .gt("stock_quantity", 0);
-    if (stockErr) { logCritical("decrement_stock", stockErr); return json(503, { error: errCode, detail: stockErr.message }); }
+  if (recErr) {
+    logCritical("record_reward_claim", recErr);
+    return json(503, { error: errCode, detail: recErr.message });
+  }
+  if ((rec as any)?.success !== true) {
+    const recError: string = String((rec as any)?.error ?? "unknown");
+    // The Bounty Hunter credit already went through: this needs recovery.
+    if (origin === "contributor") {
+      logCritical("record_reward_claim", recError);
+      return json(503, { error: errCode, detail: recError });
+    }
+    if (recError === "insufficient_claims") {
+      return json(402, {
+        error: "insufficient_claims",
+        required: (rec as any)?.required ?? claims_required,
+        available: (rec as any)?.available ?? 0,
+      });
+    }
+    if (recError === "claim_limit_reached" || recError === "reward_sold_out") return json(409, { error: recError });
+    if (recError === "reward_not_found") return json(404, { error: recError });
+    if (recError === "invalid_amount") return json(400, { error: recError });
+    logCritical("record_reward_claim", recError);
+    return json(503, { error: errCode, detail: recError });
   }
 
   console.log("[process-claim] local writes complete", { claim_id });

@@ -127,6 +127,13 @@
       "when": 1796661210372,
       "tag": "0017_security_s3_s4",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796739024583,
+      "tag": "0018_claim_path_server",
+      "breakpoints": true
     }
   ]
 }

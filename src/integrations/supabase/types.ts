@@ -5336,6 +5336,22 @@ export type Database = {
       perform_daily_checkin: { Args: Record<PropertyKey, never>; Returns: Json }
       perform_social_share: { Args: { p_platform: string }; Returns: Json }
       process_referral: { Args: { p_referrer_code: string }; Returns: Json }
+      record_reward_claim: {
+        Args: {
+          p_amount: number
+          p_bh_credit_response: Json
+          p_claim_id: string
+          p_contributor_settled: boolean
+          p_contributor_user_id: string
+          p_delivery_method: string
+          p_nctr_credited: number
+          p_nctr_rate: number
+          p_reward_id: string
+          p_shipping_info: Json
+          p_user_id: string
+        }
+        Returns: Json
+      }
       register_wallet_address: { Args: { p_wallet: string }; Returns: Json }
       resubmit_reward_submission: {
         Args: { p_fields: Json; p_parent_id: string }
