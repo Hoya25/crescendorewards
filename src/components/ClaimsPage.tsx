@@ -71,8 +71,6 @@ export function ClaimsPage() {
 
   // Claims balance: the stored value the claim debit uses
   const { claimBalance: claimsBalance, refetch: refetchClaimBalance } = useClaimBalance();
-  const isLow = claimsBalance < 10;
-  const isEmpty = claimsBalance === 0;
 
   const fetchTransactionHistory = async (showRefreshing = false) => {
     if (!profile?.auth_user_id) return;
@@ -355,11 +353,6 @@ export function ClaimsPage() {
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">Claims</p>
                       
-                      {isLow && !isEmpty && (
-                        <Badge variant="secondary" className="mt-3">
-                          Low balance
-                        </Badge>
-                      )}
                     </div>
 
                     {/* Stats Grid */}

@@ -865,28 +865,6 @@ export type Database = {
         }
         Relationships: []
       }
-      check_ins: {
-        Row: {
-          checked_in_at: string
-          created_at: string
-          id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          checked_in_at?: string
-          created_at?: string
-          id?: string
-          user_id: string
-        }
-        Update: {
-          checked_in_at?: string
-          created_at?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       claim_gifts: {
         Row: {
           admin_notes: string | null
@@ -1100,112 +1078,6 @@ export type Database = {
             columns: ["reward_id"]
             isOneToOne: false
             referencedRelation: "rewards"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      contributed_reward_earnings: {
-        Row: {
-          base_nctr_earned: number
-          claimer_id: string | null
-          contributor_id: string
-          created_at: string | null
-          final_nctr_earned: number
-          id: string
-          reward_id: string
-          status_multiplier_applied: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          base_nctr_earned: number
-          claimer_id?: string | null
-          contributor_id: string
-          created_at?: string | null
-          final_nctr_earned: number
-          id?: string
-          reward_id: string
-          status_multiplier_applied?: number | null
-        }
-        Update: {
-          base_nctr_earned?: number
-          claimer_id?: string | null
-          contributor_id?: string
-          created_at?: string | null
-          final_nctr_earned?: number
-          id?: string
-          reward_id?: string
-          status_multiplier_applied?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "contributed_reward_earnings_claimer_id_fkey"
-            columns: ["claimer_id"]
-            isOneToOne: false
-            referencedRelation: "unified_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "contributed_reward_earnings_contributor_id_fkey"
-            columns: ["contributor_id"]
-            isOneToOne: false
-            referencedRelation: "unified_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "contributed_reward_earnings_reward_id_fkey"
-            columns: ["reward_id"]
-            isOneToOne: false
-            referencedRelation: "backing_public"
-            referencedColumns: ["reward_id"]
-          },
-          {
-            foreignKeyName: "contributed_reward_earnings_reward_id_fkey"
-            columns: ["reward_id"]
-            isOneToOne: false
-            referencedRelation: "rewards"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      creator_referral_earnings: {
-        Row: {
-          created_at: string | null
-          creator_profile_id: string
-          event_type: string
-          id: string
-          nctr_amount: number
-          referred_profile_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          creator_profile_id: string
-          event_type: string
-          id?: string
-          nctr_amount?: number
-          referred_profile_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          creator_profile_id?: string
-          event_type?: string
-          id?: string
-          nctr_amount?: number
-          referred_profile_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "creator_referral_earnings_creator_profile_id_fkey"
-            columns: ["creator_profile_id"]
-            isOneToOne: false
-            referencedRelation: "unified_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "creator_referral_earnings_referred_profile_id_fkey"
-            columns: ["referred_profile_id"]
-            isOneToOne: false
-            referencedRelation: "unified_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1452,119 +1324,6 @@ export type Database = {
           whats_working?: string | null
         }
         Relationships: []
-      }
-      gear_vault_config: {
-        Row: {
-          contributor_groundball: number | null
-          contributor_nctr: number | null
-          created_at: string | null
-          id: string
-          is_active: boolean | null
-          item_type: string
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          contributor_groundball?: number | null
-          contributor_nctr?: number | null
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          item_type: string
-          updated_at?: string | null
-        }
-        Update: {
-          contributor_groundball?: number | null
-          contributor_nctr?: number | null
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          item_type?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      gear_vault_items: {
-        Row: {
-          brand: string
-          claimed_at: string | null
-          claimer_id: string | null
-          completed_at: string | null
-          condition: string | null
-          contributor_id: string | null
-          contributor_reward_groundball: number | null
-          contributor_reward_nctr: number | null
-          created_at: string | null
-          description: string | null
-          id: string
-          image_url: string | null
-          item_type: string
-          location_city: string | null
-          location_state: string | null
-          model: string | null
-          shipped_at: string | null
-          status: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          brand: string
-          claimed_at?: string | null
-          claimer_id?: string | null
-          completed_at?: string | null
-          condition?: string | null
-          contributor_id?: string | null
-          contributor_reward_groundball?: number | null
-          contributor_reward_nctr?: number | null
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          item_type: string
-          location_city?: string | null
-          location_state?: string | null
-          model?: string | null
-          shipped_at?: string | null
-          status?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          brand?: string
-          claimed_at?: string | null
-          claimer_id?: string | null
-          completed_at?: string | null
-          condition?: string | null
-          contributor_id?: string | null
-          contributor_reward_groundball?: number | null
-          contributor_reward_nctr?: number | null
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          item_type?: string
-          location_city?: string | null
-          location_state?: string | null
-          model?: string | null
-          shipped_at?: string | null
-          status?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gear_vault_items_claimer_id_fkey"
-            columns: ["claimer_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gear_vault_items_contributor_id_fkey"
-            columns: ["contributor_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       glossary_terms: {
         Row: {
@@ -3001,58 +2760,6 @@ export type Database = {
           },
         ]
       }
-      reward_shares: {
-        Row: {
-          bonus_earned: number
-          clicks: number
-          conversions: number
-          id: string
-          referral_code: string
-          reward_id: string
-          share_platform: string | null
-          shared_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          bonus_earned?: number
-          clicks?: number
-          conversions?: number
-          id?: string
-          referral_code: string
-          reward_id: string
-          share_platform?: string | null
-          shared_at?: string
-          user_id: string
-        }
-        Update: {
-          bonus_earned?: number
-          clicks?: number
-          conversions?: number
-          id?: string
-          referral_code?: string
-          reward_id?: string
-          share_platform?: string | null
-          shared_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "reward_shares_reward_id_fkey"
-            columns: ["reward_id"]
-            isOneToOne: false
-            referencedRelation: "backing_public"
-            referencedColumns: ["reward_id"]
-          },
-          {
-            foreignKeyName: "reward_shares_reward_id_fkey"
-            columns: ["reward_id"]
-            isOneToOne: false
-            referencedRelation: "rewards"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       reward_social_posts: {
         Row: {
           auto_post: boolean | null
@@ -3902,34 +3609,6 @@ export type Database = {
         }
         Relationships: []
       }
-      social_shares: {
-        Row: {
-          created_at: string
-          id: string
-          month_year: string
-          platform: string
-          shared_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          month_year?: string
-          platform: string
-          shared_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          month_year?: string
-          platform?: string
-          shared_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       sponsor_applications: {
         Row: {
           admin_notes: string | null
@@ -4346,22 +4025,6 @@ export type Database = {
           unlimited_claims?: boolean | null
           updated_at?: string | null
           vip_events?: boolean | null
-        }
-        Relationships: []
-      }
-      stripe_processed_events: {
-        Row: {
-          event_id: string
-          processed_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          event_id: string
-          processed_at?: string
-        }
-        Update: {
-          event_id?: string
-          processed_at?: string
         }
         Relationships: []
       }
@@ -5096,12 +4759,7 @@ export type Database = {
         Args: { p_slug: string; p_user_id?: string }
         Returns: Json
       }
-      claim_gift: { Args: { p_gift_code: string }; Returns: Json }
       claim_handle: { Args: { p_handle: string }; Returns: Json }
-      claim_reward: {
-        Args: { p_reward_id: string; p_shipping_info?: Json }
-        Returns: Json
-      }
       claim_signup_bonus: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_sponsor_by_email: {
         Args: Record<PropertyKey, never>
@@ -5120,7 +4778,6 @@ export type Database = {
         Args: { p_benefit_id: string }
         Returns: Json
       }
-      gear_vault_claim_item: { Args: { p_item_id: string }; Returns: Json }
       generate_gift_code: { Args: Record<PropertyKey, never>; Returns: string }
       generate_referral_code: {
         Args: Record<PropertyKey, never>
@@ -5161,7 +4818,6 @@ export type Database = {
           title: string
         }[]
       }
-      get_checkin_streak: { Args: { p_user_id: string }; Returns: Json }
       get_gift_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_member_recent_earn: { Args: { p_user_id: string }; Returns: boolean }
       get_member_reward_price: {
@@ -5190,7 +4846,6 @@ export type Database = {
       get_referral_code_by_slug: { Args: { p_slug: string }; Returns: Json }
       get_referral_leaderboard: { Args: { p_user_id?: string }; Returns: Json }
       get_reward_watch_count: { Args: { p_reward_id: string }; Returns: number }
-      get_share_status: { Args: { p_user_id: string }; Returns: Json }
       get_show_studio_share: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -5222,20 +4877,6 @@ export type Database = {
         }[]
       }
       get_user_journey_stats: { Args: { p_user_id: string }; Returns: Json }
-      get_user_share_analytics: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          conversion_rate: number
-          last_shared_at: string
-          reward_id: string
-          reward_image: string
-          reward_title: string
-          total_bonus_earned: number
-          total_clicks: number
-          total_conversions: number
-          total_shares: number
-        }[]
-      }
       get_user_wishlist: {
         Args: { p_user_id?: string }
         Returns: {
@@ -5267,43 +4908,7 @@ export type Database = {
           wishlist_count: number
         }[]
       }
-      groundball_ensure_status: {
-        Args: { p_member_id: string }
-        Returns: {
-          bonus_selections: number | null
-          created_at: string | null
-          current_period_end: string | null
-          current_period_start: string | null
-          free_swaps_remaining: number | null
-          groundball_locked: number | null
-          id: string
-          member_id: string
-          selections_max: number | null
-          selections_used: number | null
-          status_tier: string | null
-          updated_at: string | null
-        }
-        SetofOptions: {
-          from: "*"
-          to: "member_groundball_status"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      groundball_purchase_bonus_slot: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      groundball_redeem_selection: {
-        Args: { p_notes?: string; p_selection_id: string }
-        Returns: Json
-      }
-      groundball_select_reward: { Args: { p_reward_id: string }; Returns: Json }
       groundball_slots_for_tier: { Args: { p_tier: string }; Returns: number }
-      groundball_swap_reward: {
-        Args: { p_selection_id: string; p_use_free_swap?: boolean }
-        Returns: Json
-      }
       groundball_tier_for_member: {
         Args: { p_member_id: string }
         Returns: string
@@ -5333,8 +4938,6 @@ export type Database = {
       is_self_or_admin: { Args: { p_subject: string }; Returns: boolean }
       is_valid_slug: { Args: { slug: string }; Returns: boolean }
       my_ally_path_status: { Args: Record<PropertyKey, never>; Returns: string }
-      perform_daily_checkin: { Args: Record<PropertyKey, never>; Returns: Json }
-      perform_social_share: { Args: { p_platform: string }; Returns: Json }
       process_referral: { Args: { p_referrer_code: string }; Returns: Json }
       record_reward_claim: {
         Args: {
@@ -5367,14 +4970,6 @@ export type Database = {
         Returns: string
       }
       save_referral_slug: { Args: { p_slug: string }; Returns: Json }
-      send_gift_from_balance: {
-        Args: {
-          p_claims_amount: number
-          p_message?: string
-          p_recipient_email: string
-        }
-        Returns: Json
-      }
       set_pick_cycle_winner: {
         Args: { p_cycle_id: string; p_reward_id: string }
         Returns: Json
@@ -5398,10 +4993,6 @@ export type Database = {
       }
       tally_pick_cycle: { Args: { p_cycle_id: string }; Returns: Json }
       toggle_leaderboard_opt_in: { Args: { p_opt_in: boolean }; Returns: Json }
-      track_reward_conversion: {
-        Args: { p_referral_code: string; p_reward_id: string }
-        Returns: Json
-      }
       update_claim_delivery_status: {
         Args: { p_claim_id: string; p_delivery_status: string }
         Returns: Json
