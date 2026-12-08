@@ -13,8 +13,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Separator } from '@/components/ui/separator';
 import { 
   ArrowLeft, ShoppingBag, Star, Package, CheckCircle2, AlertTriangle, Coins, 
-  CreditCard, Sparkles, Gift, Lock, Share2, Twitter, Facebook, Linkedin, 
-  Link2, Check, Heart, Trophy, ExternalLink, AlertCircle, Pencil, Bell, 
+  CreditCard, Sparkles, Gift, Lock, Share2, 
+  Check, Heart, Trophy, ExternalLink, AlertCircle, Pencil, Bell, 
   Eye, PartyPopper, Clock, Users, ChevronRight, ArrowUpCircle, Mail, Wallet, 
   User, MapPin, Loader2
 } from 'lucide-react';
@@ -28,6 +28,7 @@ import { toast } from '@/hooks/use-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
+import { useClaimBalance } from '@/hooks/useClaimBalance';
 import { DataErrorState } from '@/components/DataErrorState';
 import { BetaTestingNotice } from '@/components/BetaTestingNotice';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -100,7 +101,6 @@ const categoryLabels = CATEGORY_LABELS;
 const getCrescendoData = (profile: any) => {
   const crescendoData = profile?.crescendo_data || {};
   return {
-    claim_balance: crescendoData.claims_balance || crescendoData.claim_balance || 0,
     referral_code: crescendoData.referral_code || null,
   };
 };
@@ -156,6 +156,8 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
   
   // Extract crescendo data
   const crescendoData = getCrescendoData(profile);
+  // Claims balance: the stored value the claim debit uses
+  const { claimBalance, refetch: refetchClaimBalance } = useClaimBalance();
 
   useEffect(() => {
     if (rewardId) {
@@ -430,6 +432,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
       setShowClaimModal(false);
       setDeliveryData({});
       onClaimSuccess?.();
+      refetchClaimBalance();
       refreshUnifiedProfile();
       fetchReward();
     } catch (err: any) {
@@ -449,23 +452,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
     } catch {
       toast({ title: 'Try copying again', variant: 'destructive' });
     }
-  };
-
-  const handleShare = (platform: string) => {
-    const text = `Check out this reward: ${reward?.title}`;
-    let url = '';
-    switch (platform) {
-      case 'twitter':
-        url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
-        break;
-      case 'facebook':
-        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-        break;
-      case 'linkedin':
-        url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
-        break;
-    }
-    window.open(url, '_blank', 'width=600,height=400');
   };
 
   // Loading state
@@ -543,7 +529,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
   };
   
   const pricing = getRewardPriceForUser(rewardForPricing, userTier);
-  const eligibility = canUserClaimReward(rewardForPricing, userTier, crescendoData.claim_balance);
+  const eligibility = canUserClaimReward(rewardForPricing, userTier, claimBalance);
   const allTierPrices = getAllTierPrices(rewardForPricing);
   // CANON: claims are never discounted by tier. Only a per-reward
   // status_tier_claims_cost override can make prices differ by status.
@@ -711,38 +697,6 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                 </div>
               </div>
             )}
-
-            {/* Share Section - Desktop */}
-            {profile && (
-              <Card className="hidden lg:block">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Share2 className="w-4 h-4" />
-                    Share & Earn
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Share this reward and earn 5 claims for each person who claims it!
-                  </p>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => handleShare('twitter')}>
-                      <Twitter className="w-4 h-4" />
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handleShare('facebook')}>
-                      <Facebook className="w-4 h-4" />
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handleShare('linkedin')}>
-                      <Linkedin className="w-4 h-4" />
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={handleCopyLink} className="flex-1">
-                      {copied ? <Check className="w-4 h-4 mr-2" /> : <Link2 className="w-4 h-4 mr-2" />}
-                      {copied ? 'Copied!' : 'Copy Link'}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
           </div>
 
           {/* RIGHT COLUMN - Details */}
@@ -883,7 +837,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                         "font-bold text-lg",
                         canAfford ? "text-emerald-600" : "text-destructive"
                       )}>
-                        {crescendoData.claim_balance} Claims
+                        {claimBalance} Claims
                       </span>
                     </div>
                     
@@ -891,7 +845,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
                       <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800 flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
                         <span className="text-sm text-amber-700 dark:text-amber-400">
-                          You need {pricing.price - crescendoData.claim_balance} more claims
+                          You need {pricing.price - claimBalance} more claims
                         </span>
                       </div>
                     )}
@@ -1010,7 +964,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
               ) : (
                 <div className="space-y-3">
                   <p className="text-xs text-muted-foreground text-center">
-                    You need {pricing.price - crescendoData.claim_balance} more Claims
+                    You need {pricing.price - claimBalance} more Claims
                   </p>
                 </div>
               )}
@@ -1436,7 +1390,7 @@ export function RewardDetailPage({ onClaimSuccess }: RewardDetailPageProps) {
         originalPrice={pricing.originalPrice}
         isFree={pricing.isFree}
         discount={pricing.discount}
-        currentBalance={crescendoData.claim_balance}
+        currentBalance={claimBalance}
         deliveryMethod={reward?.delivery_method}
         showSuccess={showClaimSuccess}
         claimCode={claimCode}

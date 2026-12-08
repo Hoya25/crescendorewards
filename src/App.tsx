@@ -1,4 +1,3 @@
-import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -10,7 +9,6 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider, useAuthContext } from "./contexts/AuthContext";
 import { UnifiedUserProvider, useUnifiedUser } from "./contexts/UnifiedUserContext";
 import { ActivityTrackerProvider } from "./contexts/ActivityTrackerContext";
-import { DemoModeProvider } from "./contexts/DemoModeContext";
 import { LockDecisionProvider } from "./contexts/LockDecisionContext";
 import { AmbitionsProvider } from "./contexts/AmbitionsContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -18,7 +16,6 @@ import { SmartProfileRoute } from "./components/SmartProfileRoute";
 import { AdminRoute } from "./components/AdminRoute";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { RouteLoading, PageLoading } from "./components/RouteLoading";
-import { DevToolsPanel } from "./components/DevToolsPanel";
 import { MobileBottomNav } from "./components/navigation/MobileBottomNav";
 
 
@@ -26,6 +23,7 @@ import { MobileBottomNav } from "./components/navigation/MobileBottomNav";
 import { useClaimDeliveryNotifications } from "./hooks/useClaimDeliveryNotifications";
 import { useBHTokenAutoLogin } from "./hooks/useBHTokenAutoLogin";
 import { useReferralSuccessNotification } from "./hooks/useReferralSuccessNotification";
+import { useClaimBalance } from "./hooks/useClaimBalance";
 import { AppLayout } from "./components/layout/AppLayout";
 import { NavigationSafetyNet } from "./components/layout/NavigationSafetyNet";
 
@@ -54,16 +52,12 @@ import MembershipArrival from '@/components/MembershipArrival';
 import MembershipPitch from '@/components/MembershipPitch';
 const MembershipHistoryPage = lazy(() => import('./components/MembershipHistoryPage').then(m => ({ default: m.MembershipHistoryPage })));
 const MembershipStatisticsPage = lazy(() => import('./components/MembershipStatisticsPage').then(m => ({ default: m.MembershipStatisticsPage })));
-const ReferralAnalyticsDashboard = lazy(() => import('./components/ReferralAnalyticsDashboard').then(m => ({ default: m.ReferralAnalyticsDashboard })));
 const InvitePage = lazy(() => import('./pages/InvitePage'));
 const RewardDetailPage = lazy(() => import('./components/RewardDetailPage').then(m => ({ default: m.RewardDetailPage })));
 
 const ContributeEntry = lazy(() => import('./components/contribute/ContributeEntry').then(m => ({ default: m.ContributeEntry })));
 const MySubmissionsPage = lazy(() => import('./components/MySubmissionsPage').then(m => ({ default: m.MySubmissionsPage })));
-const PurchaseHistoryPage = lazy(() => import('./components/PurchaseHistoryPage').then(m => ({ default: m.PurchaseHistoryPage })));
 const FoodBeveragePage = lazy(() => import('./components/FoodBeveragePage').then(m => ({ default: m.FoodBeveragePage })));
-const GiftClaimsPage = lazy(() => import('./components/GiftClaimsPage'));
-const ClaimGiftPage = lazy(() => import('./components/ClaimGiftPage'));
 const ClaimsPage = lazy(() => import('./components/ClaimsPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
@@ -72,7 +66,6 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const InviteLandingPage = lazy(() => import('./pages/InviteLandingPage'));
 const JoinRedirectPage = lazy(() => import('./pages/JoinRedirectPage'));
 const RefCodeRedirectPage = lazy(() => import('./pages/RefCodeRedirectPage'));
-const BenefitsPage = lazy(() => import('./components/benefits/BenefitsPage').then(m => ({ default: m.BenefitsPage })));
 const SubmitContentPage = lazy(() => import('./pages/SubmitContentPage'));
 const MyContentPage = lazy(() => import('./pages/MyContentPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
@@ -93,7 +86,6 @@ function MallRedirect() {
   return null;
 }
 
-const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const DepositPage = lazy(() => import('./pages/DepositPage'));
 const MerchPage = lazy(() => import('./pages/MerchPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -108,13 +100,17 @@ const AdminPanel = lazy(() => import('./components/admin/AdminPanel').then(m => 
  * This ensures all authenticated pages have consistent navigation.
  */
 function AuthenticatedLayout() {
-  const { profile, refreshUnifiedProfile } = useUnifiedUser();
-  const claimBalance = profile?.crescendo_data?.claims_balance || 0;
+  const { refreshUnifiedProfile } = useUnifiedUser();
+  const { claimBalance, refetch: refetchClaimBalance } = useClaimBalance();
+  const onClaimSuccess = () => {
+    refetchClaimBalance();
+    return refreshUnifiedProfile();
+  };
 
   return (
     <AppLayout>
       <Suspense fallback={<RouteLoading />}>
-        <Outlet context={{ claimBalance, onClaimSuccess: refreshUnifiedProfile }} />
+        <Outlet context={{ claimBalance, onClaimSuccess }} />
       </Suspense>
     </AppLayout>
   );
@@ -135,7 +131,12 @@ function AppRoutes() {
     bhEmail,
     setBhEmail,
   } = useAuthContext();
-  const { profile, refreshUnifiedProfile } = useUnifiedUser();
+  const { refreshUnifiedProfile } = useUnifiedUser();
+  const { claimBalance, refetch: refetchClaimBalance } = useClaimBalance();
+  const handleClaimSuccess = () => {
+    refetchClaimBalance();
+    return refreshUnifiedProfile();
+  };
   const location = useLocation();
   const navigate = useNavigate();
   const pendingAuthRedirectRef = useRef<string | null>(null);
@@ -198,8 +199,6 @@ function AppRoutes() {
     return <PageLoading />;
   }
 
-  const claimBalance = profile?.crescendo_data?.claims_balance || 0;
-
   return (
     <div className="w-full max-w-[100vw] overflow-x-hidden">
       
@@ -226,7 +225,6 @@ function AppRoutes() {
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/faq" element={<HelpPage />} />
-            <Route path="/claim" element={<ClaimGiftPage />} />
             <Route path="/submission/:id" element={<SubmissionStatusPage />} />
             <Route path="/arrival-preview" element={<ProtectedRoute><MembershipArrival /></ProtectedRoute>} />
             <Route path="/how-it-works" element={<MembershipPitch />} />
@@ -247,7 +245,7 @@ function AppRoutes() {
                 isAuthenticated ? (
                   <AppLayout>
                     <ErrorBoundary>
-                      <RewardsPool claimBalance={claimBalance} onClaimSuccess={refreshUnifiedProfile} />
+                      <RewardsPool claimBalance={claimBalance} onClaimSuccess={handleClaimSuccess} />
                     </ErrorBoundary>
                   </AppLayout>
                 ) : (
@@ -262,7 +260,7 @@ function AppRoutes() {
               element={
                 isAuthenticated ? (
                   <AppLayout>
-                    <RewardDetailPage onClaimSuccess={refreshUnifiedProfile} />
+                    <RewardDetailPage onClaimSuccess={handleClaimSuccess} />
                   </AppLayout>
                 ) : (
                   <RewardDetailPage onClaimSuccess={() => {}} />
@@ -315,18 +313,11 @@ function AppRoutes() {
             {/* DISCOVER → The Mall */}
             <Route path="/discover" element={<MallRedirect />} />
 
-            {/* GROUNDBALL routes → redirect to /rewards */}
-            <Route path="/groundball" element={<Navigate to="/rewards" replace />} />
-            <Route path="/groundball/*" element={<Navigate to="/rewards" replace />} />
-
             {/* BOUNTY BOARD - semi-public */}
             <Route 
               path="/bounties" 
               element={<BountyHunterRedirect />} 
             />
-
-            {/* CRESCENDO */}
-            <Route path="/crescendo" element={<Navigate to="/" replace />} />
 
             {/* DEPOSIT */}
             <Route 
@@ -349,9 +340,6 @@ function AppRoutes() {
                 )
               } 
             />
-
-            {/* REFERRAL LEADERBOARD — hidden, redirect to dashboard */}
-            <Route path="/leaderboard" element={<Navigate to="/dashboard" replace />} />
 
             {/* ========================================= */}
             {/* AUTHENTICATED ROUTES (require login + have layout) */}
@@ -436,18 +424,6 @@ function AppRoutes() {
               } 
             />
             <Route 
-              path="/benefits" 
-              element={
-                MEMBER_CATALOG_PAUSED ? (
-                  <Navigate to="/rewards" replace />
-                ) : (
-                  <ProtectedRoute>
-                    <AppLayout><BenefitsPage /></AppLayout>
-                  </ProtectedRoute>
-                )
-              } 
-            />
-            <Route 
               path="/membership/history" 
               element={
                 <ProtectedRoute>
@@ -468,14 +444,6 @@ function AppRoutes() {
               element={<Navigate to="/membership" replace />} 
             />
             <Route 
-              path="/brands" 
-              element={<Navigate to="/rewards" replace />} 
-            />
-            <Route 
-              path="/brands/:id" 
-              element={<Navigate to="/rewards" replace />} 
-            />
-            <Route 
               path="/submit-reward" 
               element={<Navigate to="/contribute" replace />} 
             />
@@ -489,26 +457,6 @@ function AppRoutes() {
               } 
             />
             <Route 
-              path="/purchase-history" 
-              element={
-                <ProtectedRoute>
-                  <AppLayout><PurchaseHistoryPage /></AppLayout>
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/buy-claims" 
-              element={<Navigate to="/rewards" replace />} 
-            />
-            <Route 
-              path="/gift-claims" 
-              element={
-                <ProtectedRoute>
-                  <AppLayout><GiftClaimsPage /></AppLayout>
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
               path="/claims" 
               element={
                 <ProtectedRoute>
@@ -518,14 +466,6 @@ function AppRoutes() {
             />
             <Route path="/invite" element={<JoinPage />} />
             <Route path="/invite/:code" element={<JoinPage />} />
-            <Route 
-              path="/referrals" 
-              element={
-                <ProtectedRoute>
-                  <AppLayout><ReferralAnalyticsDashboard /></AppLayout>
-                </ProtectedRoute>
-              } 
-            />
             <Route 
               path="/wishlist" 
               element={
@@ -627,8 +567,6 @@ function AppRoutes() {
 
       {/* Mobile Bottom Navigation - only for authenticated users */}
       {isAuthenticated && <MobileBottomNav />}
-      {/* Developer tools panel - only in development */}
-      {import.meta.env.DEV && <DevToolsPanel />}
     </div>
   );
 }
@@ -645,10 +583,7 @@ const App = () => (
               <LockDecisionProvider>
               <ActivityTrackerProvider>
                 <AmbitionsProvider>
-                <DemoModeProvider>
-                  
                   <AppRoutes />
-                </DemoModeProvider>
                 </AmbitionsProvider>
               </ActivityTrackerProvider>
               </LockDecisionProvider>

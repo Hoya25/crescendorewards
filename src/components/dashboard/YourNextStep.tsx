@@ -232,7 +232,7 @@ function Condition3({ navigate, locked, target }: { navigate: (path: string) => 
         and open Tier 2 bounties and better rewards.
       </p>
       <Button
-        onClick={() => navigate("/brands")}
+        onClick={() => navigate("/rewards")}
         className="gap-2 font-semibold"
         style={{ backgroundColor: "#C8FF00", color: "#1A1A2E" }}
       >

@@ -7,8 +7,6 @@ project_id = "yhwcaodofmbusjurawhp"
     verify_jwt = false
   [functions.crescendo-rewards-preview]
     verify_jwt = false
-  [functions.fetch-engine-aware-catalog]
-    verify_jwt = false
   [functions.get-nctr-price]
     verify_jwt = false
   [functions.get-public-submission]
@@ -22,8 +20,6 @@ project_id = "yhwcaodofmbusjurawhp"
   [functions.receive-lock-request]
     verify_jwt = false
   [functions.shopify-webhook]
-    verify_jwt = false
-  [functions.stripe-webhook]
     verify_jwt = false
   [functions.submit-ally-application]
     verify_jwt = false

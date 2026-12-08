@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -6,8 +5,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Ticket, Plus, TrendingUp, AlertCircle } from 'lucide-react';
-import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
+import { Ticket, AlertCircle } from 'lucide-react';
+import { useClaimBalance } from '@/hooks/useClaimBalance';
 import { cn } from '@/lib/utils';
 
 interface ClaimsBalanceIndicatorProps {
@@ -15,10 +14,8 @@ interface ClaimsBalanceIndicatorProps {
 }
 
 export function ClaimsBalanceIndicator({ compact = false }: ClaimsBalanceIndicatorProps) {
-  const navigate = useNavigate();
-  const { profile } = useUnifiedUser();
-  
-  const claimsBalance = profile?.crescendo_data?.claims_balance || 0;
+  // Claims balance: the stored value the claim debit uses
+  const { claimBalance: claimsBalance } = useClaimBalance();
   const isLow = claimsBalance < 10;
   const isEmpty = claimsBalance === 0;
 
@@ -119,16 +116,6 @@ export function ClaimsBalanceIndicator({ compact = false }: ClaimsBalanceIndicat
             </div>
           )}
 
-        </div>
-
-        <div className="border-t bg-muted/30 p-3">
-          <button
-            onClick={() => navigate('/purchase-history')}
-            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-full"
-          >
-            <TrendingUp className="w-3.5 h-3.5" />
-            View purchase history
-          </button>
         </div>
       </PopoverContent>
     </Popover>

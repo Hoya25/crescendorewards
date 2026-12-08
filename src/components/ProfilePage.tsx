@@ -28,6 +28,7 @@ import { validateImageFile } from '@/lib/image-validation';
 import { compressImageWithStats, formatBytes } from '@/lib/image-compression';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
+import { useClaimBalance } from '@/hooks/useClaimBalance';
 import { NoWishlistItemsEmpty } from '@/components/EmptyState';
 import { ProfilePageSkeleton } from '@/components/skeletons/ProfileSkeleton';
 import { ProfileCompletion } from '@/components/ProfileCompletion';
@@ -45,14 +46,13 @@ const getCrescendoData = (profile: any) => {
   return {
     locked_nctr: lockedNctr,
     available_nctr: availableNctr,
-    claim_balance: crescendoData.claims_balance || crescendoData.claim_balance || 0,
     referral_code: crescendoData.referral_code || null,
     has_claimed_signup_bonus: crescendoData.has_claimed_signup_bonus || false,
   };
 };
 
 // Adapter to convert UnifiedProfile to Profile format for components
-const toProfileFormat = (unifiedProfile: any): Profile | null => {
+const toProfileFormat = (unifiedProfile: any, claimBalance: number): Profile | null => {
   if (!unifiedProfile) return null;
   const crescendoData = getCrescendoData(unifiedProfile);
   return {
@@ -65,7 +65,7 @@ const toProfileFormat = (unifiedProfile: any): Profile | null => {
     level: crescendoData.locked_nctr > 0 ? 1 : 0,
     locked_nctr: crescendoData.locked_nctr,
     available_nctr: crescendoData.available_nctr,
-    claim_balance: crescendoData.claim_balance,
+    claim_balance: claimBalance,
     referral_code: crescendoData.referral_code,
     referred_by: null,
     has_claimed_signup_bonus: crescendoData.has_claimed_signup_bonus,
@@ -84,7 +84,9 @@ export function ProfilePage() {
   const { isAdmin } = useAdminRole();
   
   // Convert to Profile format for compatibility
-  const profile = toProfileFormat(unifiedProfile);
+  // Claims balance: the stored value the claim debit uses
+  const { claimBalance } = useClaimBalance();
+  const profile = toProfileFormat(unifiedProfile, claimBalance);
   const crescendoData = getCrescendoData(unifiedProfile);
   const bhFullName = [bhFirstName, bhLastName].filter(Boolean).join(' ');
   
@@ -626,7 +628,7 @@ export function ProfilePage() {
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Claim Passes</span>
-                    <span className="font-semibold">{crescendoData.claim_balance.toLocaleString()}</span>
+                    <span className="font-semibold">{claimBalance.toLocaleString()}</span>
                   </div>
                 </div>
               </CardContent>

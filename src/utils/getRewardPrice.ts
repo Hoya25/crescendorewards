@@ -45,7 +45,7 @@ type TierName = typeof TIER_ORDER[number];
  * The ONLY sanctioned price override is the per-reward
  * `status_tier_claims_cost` map, set per reward by an admin.
  *
- * This mirrors the server-side `claim_reward` RPC exactly:
+ * This mirrors the server-side rule in `process-claim` exactly:
  *   if (status_tier_claims_cost ? user_tier) -> that value
  *   else -> rewards.cost
  */
@@ -121,7 +121,7 @@ export function canUserClaimReward(
   }
 
   // Check minimum tier requirement
-  // CANONICAL tier gate column: rewards.min_tier_required (enforced by claim_reward + process-claim).
+  // CANONICAL tier gate column: rewards.min_tier_required (enforced by process-claim and record_reward_claim).
   const effectiveMinTier = reward.min_tier_required;
 
   if (effectiveMinTier) {

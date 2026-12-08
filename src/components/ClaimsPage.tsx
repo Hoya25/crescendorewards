@@ -23,7 +23,6 @@ import {
 import { 
   Ticket, 
   Plus, 
-  TrendingUp, 
   TrendingDown, 
   Gift, 
   ShoppingBag, 
@@ -37,11 +36,10 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
+import { useClaimBalance } from '@/hooks/useClaimBalance';
 import { supabase } from '@/lib/supabase';
 import { format, formatDistanceToNow, subDays, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { AppSidebar } from '@/components/AppSidebar';
 import { SEO } from '@/components/SEO';
 import { BetaTestingNotice } from '@/components/BetaTestingNotice';
 
@@ -68,13 +66,11 @@ export function ClaimsPage() {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [dateFilter, setDateFilter] = useState<DateRangeFilter>('all');
   const [stats, setStats] = useState({
-    totalPurchased: 0,
     totalSpent: 0,
-    totalGifted: 0,
-    totalReceived: 0,
   });
 
-  const claimsBalance = profile?.crescendo_data?.claims_balance || 0;
+  // Claims balance: the stored value the claim debit uses
+  const { claimBalance: claimsBalance, refetch: refetchClaimBalance } = useClaimBalance();
   const isLow = claimsBalance < 10;
   const isEmpty = claimsBalance === 0;
 
@@ -178,15 +174,12 @@ export function ClaimsPage() {
       setTransactions(txns);
 
       // Calculate stats
-      const totalPurchased = purchases?.reduce((sum, p) => sum + p.claims_amount, 0) || 0;
       const totalSpent = claims?.reduce((sum: number, c: any) => {
         const cost = c.shipping_info?.tier_price || c.rewards?.cost || 0;
         return sum + cost;
       }, 0) || 0;
-      const totalGifted = giftsSent?.reduce((sum, g) => sum + g.claims_amount, 0) || 0;
-      const totalReceived = giftsReceived?.reduce((sum, g) => sum + g.claims_amount, 0) || 0;
 
-      setStats({ totalPurchased, totalSpent, totalGifted, totalReceived });
+      setStats({ totalSpent });
     } catch (error) {
       console.error('Error fetching transaction history:', error);
     } finally {
@@ -201,6 +194,7 @@ export function ClaimsPage() {
 
   const handleRefresh = () => {
     fetchTransactionHistory(true);
+    refetchClaimBalance();
     refreshUnifiedProfile();
   };
 
@@ -312,14 +306,10 @@ export function ClaimsPage() {
         title="Claims Account" 
         description="View your claims balance and transaction history"
       />
-      <SidebarProvider>
-        <AppSidebar />
-        <SidebarInset>
           <div className="flex flex-col min-h-screen">
             {/* Header */}
             <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
               <div className="flex h-14 items-center gap-4 px-4 lg:px-6">
-                <SidebarTrigger className="-ml-1" />
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -351,46 +341,29 @@ export function ClaimsPage() {
                     {/* Balance Display */}
                     <div className={cn(
                       "flex-1 p-6 rounded-xl text-center relative overflow-hidden",
-                      isEmpty 
-                        ? "bg-gradient-to-br from-red-500/10 to-red-600/20 border border-red-200 dark:border-red-800"
-                        : isLow 
-                          ? "bg-gradient-to-br from-amber-500/10 to-orange-500/20 border border-amber-200 dark:border-amber-800"
-                          : "bg-gradient-to-br from-violet-500/10 to-purple-500/20 border border-violet-200 dark:border-violet-800"
+                      "bg-muted/50 border border-border"
                     )}>
                       <p className="text-sm text-muted-foreground mb-1">Available Balance</p>
                       <div className="flex items-center justify-center gap-3">
-                        <Ticket className={cn(
-                          "w-8 h-8",
-                          isEmpty ? "text-red-500" : isLow ? "text-amber-500" : "text-violet-500"
-                        )} />
+                        <Ticket className="w-8 h-8 text-muted-foreground" />
                         <span className={cn(
                           "text-5xl font-bold tabular-nums",
-                          isEmpty ? "text-red-600" : isLow ? "text-amber-600" : "text-foreground"
+                          "text-foreground"
                         )}>
                           {claimsBalance.toLocaleString()}
                         </span>
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">Claims</p>
                       
-                      {isLow && (
-                        <Badge 
-                          variant={isEmpty ? "destructive" : "secondary"}
-                          className="mt-3"
-                        >
-                          {isEmpty ? "No claims available" : "Low balance"}
+                      {isLow && !isEmpty && (
+                        <Badge variant="secondary" className="mt-3">
+                          Low balance
                         </Badge>
                       )}
                     </div>
 
                     {/* Stats Grid */}
-                    <div className="grid grid-cols-2 gap-3 lg:w-80">
-                      <div className="p-4 rounded-lg bg-muted/50">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-                          <TrendingUp className="w-3.5 h-3.5 text-green-500" />
-                          Purchased
-                        </div>
-                        <p className="text-xl font-semibold text-green-600">+{stats.totalPurchased.toLocaleString()}</p>
-                      </div>
+                    <div className="grid grid-cols-1 gap-3 lg:w-80">
                       <div className="p-4 rounded-lg bg-muted/50">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                           <TrendingDown className="w-3.5 h-3.5 text-violet-500" />
@@ -398,32 +371,6 @@ export function ClaimsPage() {
                         </div>
                         <p className="text-xl font-semibold text-violet-600">-{stats.totalSpent.toLocaleString()}</p>
                       </div>
-                      <div className="p-4 rounded-lg bg-muted/50">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-                          <Send className="w-3.5 h-3.5 text-blue-500" />
-                          Gifted
-                        </div>
-                        <p className="text-xl font-semibold text-blue-600">-{stats.totalGifted.toLocaleString()}</p>
-                      </div>
-                      <div className="p-4 rounded-lg bg-muted/50">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-                          <Gift className="w-3.5 h-3.5 text-pink-500" />
-                          Received
-                        </div>
-                        <p className="text-xl font-semibold text-pink-600">+{stats.totalReceived.toLocaleString()}</p>
-                      </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex flex-col gap-2 lg:w-40">
-                      <Button 
-                        variant="outline"
-                        onClick={() => navigate('/gift-claims')}
-                        className="gap-2"
-                      >
-                        <Gift className="w-4 h-4" />
-                        Send Gift
-                      </Button>
                     </div>
                   </div>
                 </CardContent>
@@ -607,8 +554,6 @@ export function ClaimsPage() {
               </Card>
             </main>
           </div>
-        </SidebarInset>
-      </SidebarProvider>
     </>
   );
 }

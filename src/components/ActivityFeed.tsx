@@ -230,7 +230,7 @@ export function ActivityFeed({ className = '', maxItems = 10 }: ActivityFeedProp
             iconColor: 'text-emerald-500',
             message: `You purchased ${purchase.claims_amount} Claims (${purchase.package_name})`,
             timestamp: new Date(purchase.created_at),
-            link: '/purchase-history',
+            link: '/claims',
           });
         });
       }

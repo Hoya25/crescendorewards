@@ -806,7 +806,7 @@ Tier: ${user?.current_tier}
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  window.open(`/benefits`, '_blank');
+                  window.open(`/rewards`, '_blank');
                 }}
               >
                 <Gift className="w-4 h-4 mr-1" />

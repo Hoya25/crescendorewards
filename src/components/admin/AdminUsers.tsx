@@ -230,7 +230,6 @@ export function AdminUsers() {
         crescendo_locked_nctr: number | null;
         crescendo_available_nctr: number | null;
         crescendo_level: number | null;
-        crescendo_claim_balance: number | null;
       }> = {};
       let walletPortfolioMap: Record<string, number> = {};
       
@@ -271,8 +270,6 @@ export function AdminUsers() {
                 crescendo_locked_nctr: up.nctr_locked_points != null ? Number(up.nctr_locked_points) : null,
                 crescendo_available_nctr: up.nctr_balance_points != null ? Number(up.nctr_balance_points) : null,
                 crescendo_level: crescendoData?.level != null ? Number(crescendoData.level) : null,
-                crescendo_claim_balance: crescendoData?.claim_balance ?? crescendoData?.claims_balance != null 
-                  ? Number(crescendoData?.claim_balance ?? crescendoData?.claims_balance) : null,
               };
             }
           });
@@ -336,7 +333,8 @@ export function AdminUsers() {
         
         // Calculate level from NCTR if not available from sources
         const bestLevel = unifiedInfo?.crescendo_level ?? calculateLevelFromNCTR(bestLockedNctr);
-        const bestClaimBalance = unifiedInfo?.crescendo_claim_balance ?? user.claim_balance ?? 0;
+        // Claims balance comes only from profiles.claim_balance, the value a claim debits.
+        const bestClaimBalance = user.claim_balance ?? 0;
         
         // Get tier name
         const tierName = unifiedInfo?.current_tier || getTierNameFromLevel(bestLevel);
@@ -442,24 +440,6 @@ export function AdminUsers() {
         .eq('id', selectedUser.id);
       
       if (error) throw error;
-
-      // Also update unified_profiles crescendo_data
-      const { data: unifiedProfile } = await supabase
-        .from('unified_profiles')
-        .select('id, crescendo_data')
-        .eq('auth_user_id', selectedUser.id)
-        .single();
-
-      if (unifiedProfile) {
-        const crescendoData = (unifiedProfile.crescendo_data || {}) as Record<string, unknown>;
-        await supabase
-          .from('unified_profiles')
-          .update({
-            crescendo_data: { ...crescendoData, claim_balance: newBalance },
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', unifiedProfile.id);
-      }
 
       // Log admin activity
       await logActivity(

@@ -6,6 +6,7 @@ import { OnboardingChecklist } from "./onboarding/OnboardingChecklist";
 import { OnboardingProgress } from "./OnboardingProgress";
 import { useNavigate } from "react-router-dom";
 import { useUnifiedUser } from "@/contexts/UnifiedUserContext";
+import { useClaimBalance } from "@/hooks/useClaimBalance";
 import { supabase } from "@/lib/supabase";
 import { DashboardSkeleton } from "./skeletons/DashboardSkeleton";
 import { ActivityFeed } from "./ActivityFeed";
@@ -27,8 +28,8 @@ export function Dashboard() {
   const [showReferredModal, setShowReferredModal] = useState(false);
   const [referrerName, setReferrerName] = useState<string | undefined>();
 
-  const crescendoData = profile?.crescendo_data || {};
-  const claimBalance = (crescendoData as any).claims_balance || 0;
+  // Claims balance: the stored value the claim debit uses
+  const { claimBalance } = useClaimBalance();
   const userName = profile?.display_name || profile?.email?.split("@")[0] || "User";
 
   // Check if user was referred and show welcome modal

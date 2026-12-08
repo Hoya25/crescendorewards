@@ -142,7 +142,7 @@ export function RewardCard({
 
   const handleCardClick = () => {
     if (isTierLocked) {
-      navigate(`/crescendo?unlock=${encodeURIComponent(requiredTierDisplay)}`);
+      navigate('/membership');
       return;
     }
     onClick();
@@ -367,7 +367,7 @@ export function RewardCard({
               }}
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/crescendo?unlock=${encodeURIComponent(requiredTierDisplay)}`);
+                navigate('/membership');
               }}
             >
               <Lock style={{ width: '14px', height: '14px' }} />

@@ -185,7 +185,6 @@ serve(async (req) => {
           level: profile.level,
           locked_nctr: profile.locked_nctr,
           available_nctr: profile.available_nctr,
-          claim_balance: profile.claim_balance,
           bio: profile.bio,
           referral_code: profile.referral_code,
           referred_by: profile.referred_by,

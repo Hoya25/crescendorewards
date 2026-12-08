@@ -160,7 +160,7 @@ export function VisualRewardCard({
       return;
     }
     if (isTierLocked) {
-      navigate(`/crescendo?unlock=${encodeURIComponent(requiredTier || '')}`);
+      navigate('/membership');
       return;
     }
     onClick();
@@ -168,7 +168,7 @@ export function VisualRewardCard({
 
   const handleCardClick = () => {
     if (isTierLocked) {
-      navigate(`/crescendo?unlock=${encodeURIComponent(requiredTier || '')}`);
+      navigate('/membership');
       return;
     }
     onClick();

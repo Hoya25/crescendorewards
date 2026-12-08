@@ -424,7 +424,6 @@ export function AdminSyncVerification() {
       { field: 'Wallet', profile: profile.wallet_address?.slice(0, 10), unified: unified.wallet_address?.slice(0, 10), match: profile.wallet_address === unified.wallet_address },
       { field: 'Level', profile: profile.level, unified: crescendoData.level, match: profile.level === crescendoData.level },
       { field: 'Locked NCTR', profile: profile.locked_nctr, unified: crescendoData.locked_nctr, match: profile.locked_nctr === crescendoData.locked_nctr },
-      { field: 'Claim Balance', profile: profile.claim_balance, unified: crescendoData.claim_balance, match: profile.claim_balance === crescendoData.claim_balance },
     ];
   };
 
