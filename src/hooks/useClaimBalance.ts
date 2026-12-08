@@ -24,5 +24,5 @@ export function useClaimBalance() {
     },
   });
 
-  return { claimBalance: userId ? data ?? 0 : 0, refetch };
+  return { claimBalance: userId ? data ?? 0 : 0, balanceKnown: !!userId && data !== undefined, refetch };
 }

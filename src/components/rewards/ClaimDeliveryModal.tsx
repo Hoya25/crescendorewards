@@ -49,20 +49,21 @@ function getDeliverySubtitle(method: DeliveryMethod): string {
 }
 
 function FieldIcon({ field }: { field: string }) {
-  const iconClass = "w-4 h-4 text-muted-foreground";
+  const iconClass = "w-4 h-4 text-[#8A8A88]";
+  const strokeWidth = 1.5;
   switch (field) {
-    case 'email': return <Mail className={iconClass} />;
-    case 'phone': return <Phone className={iconClass} />;
-    case 'shipping_address': return <MapPin className={iconClass} />;
-    case 'wallet_address': return <Wallet className={iconClass} />;
-    case 'twitter_handle': return <Twitter className={iconClass} />;
-    case 'instagram_handle': return <Instagram className={iconClass} />;
-    case 'tiktok_handle': return <Video className={iconClass} />;
-    case 'kick_username': return <Zap className={iconClass} />;
-    case 'discord_username': return <MessageCircle className={iconClass} />;
-    case 'telegram_handle': return <Send className={iconClass} />;
-    case 'youtube_channel': return <Youtube className={iconClass} />;
-    default: return <Package className={iconClass} />;
+    case 'email': return <Mail className={iconClass} strokeWidth={strokeWidth} />;
+    case 'phone': return <Phone className={iconClass} strokeWidth={strokeWidth} />;
+    case 'shipping_address': return <MapPin className={iconClass} strokeWidth={strokeWidth} />;
+    case 'wallet_address': return <Wallet className={iconClass} strokeWidth={strokeWidth} />;
+    case 'twitter_handle': return <Twitter className={iconClass} strokeWidth={strokeWidth} />;
+    case 'instagram_handle': return <Instagram className={iconClass} strokeWidth={strokeWidth} />;
+    case 'tiktok_handle': return <Video className={iconClass} strokeWidth={strokeWidth} />;
+    case 'kick_username': return <Zap className={iconClass} strokeWidth={strokeWidth} />;
+    case 'discord_username': return <MessageCircle className={iconClass} strokeWidth={strokeWidth} />;
+    case 'telegram_handle': return <Send className={iconClass} strokeWidth={strokeWidth} />;
+    case 'youtube_channel': return <Youtube className={iconClass} strokeWidth={strokeWidth} />;
+    default: return <Package className={iconClass} strokeWidth={strokeWidth} />;
   }
 }
 
@@ -176,9 +177,9 @@ export function ClaimDeliveryModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
+      <DialogContent className="reward-dark max-w-md max-h-[85vh] overflow-y-auto border border-[#2A2A2A] bg-[#131313] text-white">
         <DialogHeader>
-          <DialogTitle>Where should we send this?</DialogTitle>
+          <DialogTitle style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, textTransform: 'uppercase', fontSize: 28, lineHeight: 1 }}>Where should we send this?</DialogTitle>
           <DialogDescription>{getDeliverySubtitle(deliveryMethod)}</DialogDescription>
         </DialogHeader>
 
@@ -218,7 +219,7 @@ export function ClaimDeliveryModal({
                       <SelectTrigger>
                         <SelectValue placeholder="State" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="reward-dark border border-[#2A2A2A] bg-[#131313] text-white">
                         {US_STATES.map(state => (
                           <SelectItem key={state} value={state}>{state}</SelectItem>
                         ))}
@@ -248,13 +249,13 @@ export function ClaimDeliveryModal({
                 <div key={field} className="space-y-2">
                   <Label className="flex items-center gap-2">
                     <FieldIcon field={field} />
-                    {config.label} <span className="text-destructive">*</span>
+                    {config.label} <span className="text-[#8A8A88]">*</span>
                   </Label>
                   
                   {needsWallet && !formData[field] ? (
-                    <Alert className="border-amber-500/50 bg-amber-500/10">
-                      <AlertCircle className="h-4 w-4 text-amber-600" />
-                      <AlertDescription className="text-sm">
+                    <Alert className="border-[#2A2A2A] bg-[#0D0D0D] text-white">
+                      <AlertCircle className="h-4 w-4" strokeWidth={1.5} color="#8A8A88" />
+                      <AlertDescription className="text-base">
                         A wallet address is required for blockchain-based rewards.
                       </AlertDescription>
                     </Alert>
@@ -281,14 +282,14 @@ export function ClaimDeliveryModal({
                             onClick={openConnectModal}
                             disabled={!mounted}
                           >
-                            <Wallet className="w-4 h-4 mr-1" />
+                            <Wallet className="w-4 h-4 mr-1" strokeWidth={1.5} />
                             Connect
                           </Button>
                         )}
                       </ConnectButton.Custom>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-base text-muted-foreground">
                     Link your wallet or enter your Base wallet address manually
                   </p>
                 </div>
@@ -319,7 +320,7 @@ export function ClaimDeliveryModal({
               checked={saveToProfile} 
               onCheckedChange={(checked) => setSaveToProfile(!!checked)} 
             />
-            <label htmlFor="save-profile" className="text-sm text-muted-foreground cursor-pointer">
+            <label htmlFor="save-profile" className="text-base text-muted-foreground cursor-pointer">
               Save to my profile for future claims
             </label>
           </div>
@@ -327,10 +328,10 @@ export function ClaimDeliveryModal({
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSubmit} disabled={!isFormValid() || submitting}>
+          <Button onClick={handleSubmit} disabled={!isFormValid() || submitting} className="bg-[#E2FF6D] text-[#131313] hover:bg-[#E2FF6D]/90 font-semibold">
             {submitting ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" strokeWidth={1.5} />
                 Processing...
               </>
             ) : (

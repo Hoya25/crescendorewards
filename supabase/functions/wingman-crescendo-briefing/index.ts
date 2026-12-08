@@ -151,7 +151,7 @@ serve(async (req) => {
           .select("reward_name, reward_tier_required, is_claimable")
           .eq("user_id", user_id)
           .is("removed_at", null),
-        sb.from("rewards").select("id", { count: "exact", head: true }).eq("is_active", true),
+        sb.from("rewards").select("id", { count: "exact", head: true }).eq("is_active", true).eq("is_rehearsal", false),
       ]);
 
       if (profileRes.data) {

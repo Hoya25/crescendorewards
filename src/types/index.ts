@@ -58,17 +58,13 @@ export interface Reward {
  */
 export interface Brand {
   id: string;
+  slug: string;
   name: string;
-  description: string;
-  category: string;
-  logo_emoji: string;
-  logo_color: string;
-  shop_url: string;
-  image_url: string | null;
-  base_earning_rate: number;
-  is_featured: boolean;
-  is_active: boolean;
-  earn_opportunities: EarnOpportunity[] | null;
+  accent_color: string | null;
+  link: string | null;
+  story: string | null;
+  consent: boolean;
+  hidden: boolean;
   created_at?: string;
   updated_at?: string;
 }

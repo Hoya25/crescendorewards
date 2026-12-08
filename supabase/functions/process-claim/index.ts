@@ -56,6 +56,10 @@ serve(async (req) => {
   const { data: reward, error: rErr } = await admin.from("rewards").select("*").eq("id", reward_id).maybeSingle();
   if (rErr) return json(500, { error: "reward_read_failed", detail: rErr.message });
   if (!reward) return json(404, { error: "reward_not_found" });
+  // Rehearsal rewards exist only for the accounts listed on them.
+  if (reward.is_rehearsal === true && !(Array.isArray(reward.rehearsal_user_ids) && reward.rehearsal_user_ids.includes(userId))) {
+    return json(404, { error: "reward_not_found" });
+  }
   if (reward.is_active !== true) return json(409, { error: "reward_not_available" });
   // Preview rewards are visible but not claimable. Checked before any credit
   // or write; the database trigger on rewards_claims enforces it for every path.
@@ -67,7 +71,7 @@ serve(async (req) => {
   // Publish window: not claimable before publish_at or from unpublish_at on.
   const nowMs = Date.now();
   if (reward.publish_at && nowMs < new Date(reward.publish_at).getTime()) {
-    return json(409, { error: "reward_not_open_yet" });
+    return json(409, { error: "reward_not_open_yet", opens_at: reward.publish_at });
   }
   if (reward.unpublish_at && nowMs >= new Date(reward.unpublish_at).getTime()) {
     return json(409, { error: "reward_closed" });
@@ -82,6 +86,15 @@ serve(async (req) => {
     .limit(1)
     .maybeSingle();
   const memberTierRaw: string | null = (up as any)?.status_tiers?.tier_name ?? null;
+
+  // Early window: a head start for the listed statuses. From opens_to_all_at
+  // onwards it no longer applies. Separate from the status gate below.
+  if (reward.opens_to_all_at && nowMs < new Date(reward.opens_to_all_at).getTime()) {
+    const earlyStatuses: string[] = Array.isArray(reward.early_access_statuses) ? reward.early_access_statuses : [];
+    if (!memberTierRaw || !earlyStatuses.includes(memberTierRaw.toLowerCase())) {
+      return json(409, { error: "reward_not_open_yet", opens_at: reward.opens_to_all_at });
+    }
+  }
 
   // ── STEP 5: Tier gate (canonical column: min_tier_required) ──
   const minTierRequired = reward.min_tier_required ?? reward.min_status_tier ?? reward.required_status_tier;

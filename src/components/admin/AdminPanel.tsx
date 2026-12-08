@@ -6,7 +6,6 @@ import { AdminDashboard } from './AdminDashboard';
 import { AdminSubmissions } from './AdminSubmissions';
 import { AdminRewards } from './AdminRewards';
 import { AdminClaims } from './AdminClaims';
-import { AdminBrands } from './AdminBrands';
 import { AdminPurchases } from './AdminPurchases';
 import { AdminPackages } from './AdminPackages';
 import { AdminWishlists } from './AdminWishlists';
@@ -66,8 +65,6 @@ export function AdminPanel() {
         return <AdminContentLibrary />;
       case 'contributors':
         return <AdminContributors />;
-      case 'brands':
-        return <AdminBrands />;
       case 'sponsors':
         return <AdminSponsors />;
       case 'sponsor-applications':

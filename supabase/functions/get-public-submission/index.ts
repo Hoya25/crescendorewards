@@ -27,6 +27,7 @@ Deno.serve(async (req) => {
       .select('id, title, description, image_url, category, is_active, contributor_user_id')
       .eq('submission_id', submission_id)
       .eq('is_active', true)
+      .eq('is_rehearsal', false)
       .maybeSingle()
 
     if (rErr || !reward) {

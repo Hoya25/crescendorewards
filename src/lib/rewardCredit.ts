@@ -1,0 +1,188 @@
+// Reward page credit, window and cost wording. One place, so the page, its
+// dialogs and the tests agree. No imports: the test file loads this directly.
+
+export type CreditKind = 'everyday' | 'official' | 'direct';
+
+export interface RewardBrand {
+  name: string;
+  slug: string;
+  accent_color: string | null;
+  link: string | null;
+  story: string | null;
+  consent: boolean;
+}
+
+/** The only kind labels. "MEMBER PICK" is not used. */
+export const CREDIT_KIND_LABELS: Record<CreditKind, string> = {
+  everyday: 'SPOTLIGHT',
+  official: 'OFFICIAL',
+  direct: 'SPONSORED',
+};
+
+export const DEFAULT_ACCENT = '#5A5A58';
+export const NCTR_ALLIANCE_SLUG = 'nctr-alliance';
+
+const STATUS_ORDER = ['bronze', 'silver', 'gold', 'platinum', 'diamond'];
+
+export function isCreditKind(v: unknown): v is CreditKind {
+  return v === 'everyday' || v === 'official' || v === 'direct';
+}
+
+/**
+ * A direct credit names a brand, so it needs that brand's consent. Without
+ * consent the brand is not credited, and not shown, on the page.
+ */
+export function brandIsShown(kind: unknown, brand: RewardBrand | null | undefined): boolean {
+  if (!brand) return false;
+  if (kind === 'direct' && brand.consent !== true) return false;
+  return true;
+}
+
+/** Kind label for the eyebrow, or null when no credit applies. */
+export function creditKindLabel(kind: unknown, brand: RewardBrand | null | undefined): string | null {
+  if (!isCreditKind(kind)) return null;
+  if (kind === 'direct' && !brandIsShown(kind, brand)) return null;
+  return CREDIT_KIND_LABELS[kind];
+}
+
+/** The "SPONSORED BY" line, or null when no credit block is shown. */
+export function creditName(kind: unknown, brand: RewardBrand | null | undefined): string | null {
+  if (kind === 'everyday') return "Members' everyday shopping";
+  if (kind === 'official') return 'NCTR Alliance';
+  if (kind === 'direct') return brandIsShown(kind, brand) ? brand!.name : null;
+  return null;
+}
+
+export function statusName(status: string): string {
+  const s = (status || '').trim().toLowerCase();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
+
+/** ['gold','diamond','platinum'] -> "Gold, Platinum and Diamond" (status order). */
+export function joinStatuses(statuses: string[] | null | undefined): string {
+  const names = (statuses || [])
+    .map((s) => (s || '').trim().toLowerCase())
+    .filter((s) => STATUS_ORDER.includes(s))
+    .sort((a, b) => STATUS_ORDER.indexOf(a) - STATUS_ORDER.indexOf(b))
+    .filter((s, i, all) => all.indexOf(s) === i)
+    .map(statusName);
+  if (names.length <= 1) return names[0] || '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** True while the early window is running: a future date and at least one status. */
+export function earlyWindowOpen(
+  opensToAllAt: string | null | undefined,
+  statuses: string[] | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (!opensToAllAt || !statuses || statuses.length === 0) return false;
+  const t = new Date(opensToAllAt).getTime();
+  return Number.isFinite(t) && now < t;
+}
+
+/** "December 22, 2026", or '' when the value is not a date. */
+export function longDate(value: string | null | undefined): string {
+  if (!value) return '';
+  const d = new Date(value);
+  if (!Number.isFinite(d.getTime())) return '';
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+/** 0 -> "costs no Claims", 1 -> "1 Claim", n -> "n Claims". */
+export function costLabel(cost: number): string {
+  if (!(cost > 0)) return 'costs no Claims';
+  return cost === 1 ? '1 Claim' : `${cost} Claims`;
+}
+
+/** "<stock> available · <cost>"; the cost alone when stock is not tracked. */
+export function availabilityLine(stock: number | null | undefined, cost: number): string {
+  const c = costLabel(cost);
+  return stock === null || stock === undefined ? c : `${stock} available · ${c}`;
+}
+
+/** "Not open yet" description: with the date when the server sends opens_at. */
+export function notOpenYetText(opensAt: string | null | undefined): string {
+  const d = longDate(opensAt);
+  return d
+    ? `This reward isn't open for claims yet. It opens on ${d}.`
+    : "This reward isn't open for claims yet.";
+}
+
+/** True when a member's status is below the reward's status gate. No status counts as below. */
+export function belowStatusGate(memberStatus: string | null | undefined, gate: string | null | undefined): boolean {
+  const g = STATUS_ORDER.indexOf((gate || '').trim().toLowerCase());
+  if (g < 0) return false;
+  return STATUS_ORDER.indexOf((memberStatus || '').trim().toLowerCase()) < g;
+}
+
+/** Default colour for the eyebrow and the small mono labels. */
+export const LABEL_COLOR = '#A3A3A0';
+export const PAGE_BACKGROUND = '#0D0D0D';
+
+function luminance(hex: string): number {
+  const m = /^#([0-9a-f]{6})$/i.exec((hex || '').trim());
+  if (!m) return NaN;
+  const n = parseInt(m[1], 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+
+/** WCAG contrast ratio of two #RRGGBB colours; 0 when either is not a colour. */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  if (!Number.isFinite(la) || !Number.isFinite(lb)) return 0;
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** The brand accent colours the eyebrow only when it reads at 4.5:1 on the page; else the label colour. */
+export function eyebrowColor(accent: string | null | undefined): string {
+  return accent && contrastRatio(accent, PAGE_BACKGROUND) >= 4.5 ? accent : LABEL_COLOR;
+}
+
+/** Official headline: the title without its leading "NCTR " (the wordmark stands in for it). */
+export function officialHeadline(title: string | null | undefined): string {
+  return (title || '').replace(/^\s*NCTR\s+/i, '').trim();
+}
+
+/** The line above the claim area for a reward with a status gate. */
+export function statusGateLine(gateName: string, memberStatusName: string | null | undefined, meetsGate: boolean): string {
+  return meetsGate && memberStatusName ? `Your ${memberStatusName} status opens this.` : `Opens at ${gateName}.`;
+}
+
+/** "Needs 20 Claims. You have 5." */
+export function needsClaimsLine(price: number, balance: number): string {
+  return `Needs ${price === 1 ? '1 Claim' : `${price} Claims`}. You have ${balance}.`;
+}
+
+export type ClaimArea = 'preview' | 'sold_out' | 'opens_on' | 'gated' | 'needs_claims' | 'claim';
+
+/**
+ * What the claim area shows: one state at a time, first match wins.
+ * 'opens_on' mirrors the server: a future opens_to_all_at with no early
+ * statuses refuses every member until the date.
+ */
+export function claimAreaState(i: {
+  preview: boolean;
+  stock: number | null | undefined;
+  opensToAllAt: string | null | undefined;
+  earlyStatuses: string[] | null | undefined;
+  belowGate: boolean;
+  signedIn: boolean;
+  balanceKnown: boolean;
+  balance: number;
+  price: number;
+  now?: number;
+}): ClaimArea {
+  if (i.preview) return 'preview';
+  if (i.stock !== null && i.stock !== undefined && i.stock <= 0) return 'sold_out';
+  const t = i.opensToAllAt ? new Date(i.opensToAllAt).getTime() : NaN;
+  if (Number.isFinite(t) && (i.now ?? Date.now()) < t && (!i.earlyStatuses || i.earlyStatuses.length === 0)) return 'opens_on';
+  if (i.signedIn && i.belowGate) return 'gated';
+  if (i.signedIn && i.balanceKnown && i.balance < i.price) return 'needs_claims';
+  return 'claim';
+}

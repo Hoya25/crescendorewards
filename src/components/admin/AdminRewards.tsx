@@ -87,6 +87,41 @@ interface Brand {
   name: string;
 }
 
+interface RewardPageFields {
+  credit_kind: 'everyday' | 'official' | 'direct' | null;
+  credit_line: string | null;
+  story: string | null;
+  early_access_statuses: string[];
+  opens_to_all_at: string | null;
+  is_rehearsal: boolean;
+  /** Typed list of account ids; checked and split when saving. */
+  rehearsal_ids_text: string;
+}
+
+const EMPTY_PAGE_FIELDS: RewardPageFields = {
+  credit_kind: null,
+  credit_line: null,
+  story: null,
+  early_access_statuses: [],
+  opens_to_all_at: null,
+  is_rehearsal: false,
+  rehearsal_ids_text: '',
+};
+
+const EARLY_ACCESS_STATUSES = ['bronze', 'silver', 'gold', 'platinum', 'diamond'];
+const ACCOUNT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const pageFieldsFrom = (r: any): RewardPageFields => ({
+  credit_kind: r?.credit_kind ?? null,
+  credit_line: r?.credit_line ?? null,
+  story: r?.story ?? null,
+  early_access_statuses: Array.isArray(r?.early_access_statuses) ? r.early_access_statuses : [],
+  opens_to_all_at: r?.opens_to_all_at ?? null,
+  is_rehearsal: r?.is_rehearsal === true,
+  rehearsal_ids_text: Array.isArray(r?.rehearsal_user_ids) ? r.rehearsal_user_ids.join('\n') : '',
+});
+
 type SortField = 'display_order' | 'title' | 'cost' | 'stock_quantity' | 'claim_count' | 'wishlist_count' | 'created_at';
 type SortDirection = 'asc' | 'desc';
 
@@ -259,6 +294,9 @@ export function AdminRewards() {
 
   const [brands, setBrands] = useState<Brand[]>([]);
 
+  // Reward page fields (credit, story, early window, rehearsal)
+  const [pageFields, setPageFields] = useState<RewardPageFields>(EMPTY_PAGE_FIELDS);
+
   useEffect(() => {
     loadRewards();
     loadBrands();
@@ -303,6 +341,7 @@ export function AdminRewards() {
            show_powered_by: (rewardToEdit as any).show_powered_by || false,
            powered_by_name: (rewardToEdit as any).powered_by_name || null,
         });
+        setPageFields(pageFieldsFrom(rewardToEdit));
         // Load gallery images async
         loadGalleryImages(rewardToEdit.id, rewardToEdit.image_url).then(setGalleryImages);
         setShowModal(true);
@@ -317,7 +356,6 @@ export function AdminRewards() {
     const { data } = await supabase
       .from('brands')
       .select('id, name')
-      .eq('is_active', true)
       .order('name');
     setBrands(data || []);
   };
@@ -642,6 +680,7 @@ export function AdminRewards() {
         show_powered_by: (reward as any).show_powered_by || false,
         powered_by_name: (reward as any).powered_by_name || null,
       });
+      setPageFields(pageFieldsFrom(reward));
       // Set tier pricing state from existing reward
       const hasPricing = reward.status_tier_claims_cost && 
         Object.keys(reward.status_tier_claims_cost).length > 0;
@@ -691,6 +730,7 @@ export function AdminRewards() {
         show_powered_by: false,
         powered_by_name: null,
       });
+      setPageFields(EMPTY_PAGE_FIELDS);
       setTierPricingEnabled(false);
       setTierPricing(null);
       setGalleryImages([]);
@@ -731,6 +771,8 @@ export function AdminRewards() {
       show_powered_by: false,
       powered_by_name: null,
     });
+    // A copy is never a rehearsal reward until an admin says so.
+    setPageFields({ ...pageFieldsFrom(reward), is_rehearsal: false, rehearsal_ids_text: '' });
     loadGalleryImages(reward.id, reward.image_url).then(setGalleryImages);
     setShowModal(true);
   };
@@ -1201,8 +1243,21 @@ export function AdminRewards() {
       // TIER COLUMN CONSOLIDATION: write all 3 columns for now
       // (min_tier_required is the v2 canonical, others are legacy
       // / mirrors). Drop legacy columns in a follow-up migration.
+      const rehearsalIds = pageFields.rehearsal_ids_text.split(/[\s,]+/).map((v) => v.trim()).filter(Boolean);
+      const badId = rehearsalIds.find((v) => !ACCOUNT_ID_RE.test(v));
+      if (badId) {
+        toast({ title: 'Rehearsal accounts', description: `"${badId}" is not an account id.`, variant: 'destructive' });
+        setUploading(false);
+        return;
+      }
+      const { rehearsal_ids_text: _ids, ...pageColumns } = pageFields;
+
       const dataToSave: any = {
         ...formData,
+        ...pageColumns,
+        credit_line: pageColumns.credit_line?.trim() || null,
+        story: pageColumns.story?.trim() || null,
+        rehearsal_user_ids: rehearsalIds,
         image_url: primaryImageUrl,
         status_tier_claims_cost: tierPricingEnabled && tierPricing ? tierPricing : null,
         min_tier_required: formData.min_status_tier,
@@ -1214,6 +1269,16 @@ export function AdminRewards() {
         const { error } = await supabase.from('rewards').update(dataToSave).eq('id', editingReward.id);
         if (error) throw error;
         savedRewardId = editingReward.id;
+      } else if (dataToSave.is_rehearsal === true) {
+        // A rehearsal reward is written in one step with its flag and its
+        // accounts already set, so it is never readable by anyone else.
+        const { data: created, error: createErr } = await supabase
+          .from('rewards')
+          .insert({ ...dataToSave, is_rehearsal: true, rehearsal_user_ids: rehearsalIds, reward_origin: 'admin_manual' })
+          .select('id')
+          .single();
+        if (createErr) throw createErr;
+        savedRewardId = created.id;
       } else {
         // Route admin-created rewards through reward_submissions so the
         // publish trigger creates the rewards row with reward_origin set.
@@ -1914,6 +1979,67 @@ export function AdminRewards() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            {/* Reward page: credit, story, early window, rehearsal */}
+            <div className="space-y-4 pt-4 border-t">
+              <Label className="text-base font-semibold">Reward page</Label>
+              <div className="space-y-2">
+                <Label>Credit kind</Label>
+                <Select value={pageFields.credit_kind || 'none'} onValueChange={(v) => setPageFields({ ...pageFields, credit_kind: v === 'none' ? null : (v as RewardPageFields['credit_kind']) })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
+                    <SelectItem value="everyday">Everyday</SelectItem>
+                    <SelectItem value="official">Official</SelectItem>
+                    <SelectItem value="direct">Direct</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Credit line</Label>
+                <Input value={pageFields.credit_line || ''} placeholder="One sentence shown under the credit" onChange={(e) => setPageFields({ ...pageFields, credit_line: e.target.value || null })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Story</Label>
+                <Textarea value={pageFields.story || ''} rows={3} placeholder="Why it's here" onChange={(e) => setPageFields({ ...pageFields, story: e.target.value || null })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Early access statuses</Label>
+                <div className="flex flex-wrap gap-4">
+                  {EARLY_ACCESS_STATUSES.map((status) => (
+                    <label key={status} className="flex items-center gap-2 text-sm capitalize cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={pageFields.early_access_statuses.includes(status)}
+                        onChange={(e) => setPageFields({
+                          ...pageFields,
+                          early_access_statuses: e.target.checked
+                            ? EARLY_ACCESS_STATUSES.filter((x) => x === status || pageFields.early_access_statuses.includes(x))
+                            : pageFields.early_access_statuses.filter((x) => x !== status),
+                        })}
+                      />
+                      {status}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Opens to everyone on</Label>
+                <Input
+                  type="date"
+                  value={pageFields.opens_to_all_at ? new Date(pageFields.opens_to_all_at).toLocaleDateString('en-CA') : ''}
+                  onChange={(e) => setPageFields({ ...pageFields, opens_to_all_at: e.target.value ? new Date(`${e.target.value}T00:00:00`).toISOString() : null })}
+                />
+              </div>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" checked={pageFields.is_rehearsal} onChange={(e) => setPageFields({ ...pageFields, is_rehearsal: e.target.checked })} />
+                Rehearsal (hidden from every list; only the accounts below can open it)
+              </label>
+              <div className="space-y-2">
+                <Label>Rehearsal accounts</Label>
+                <Textarea value={pageFields.rehearsal_ids_text} rows={2} placeholder="Account ids, one per line" className="font-mono text-xs" onChange={(e) => setPageFields({ ...pageFields, rehearsal_ids_text: e.target.value })} />
+              </div>
             </div>
 
             {/* Status Tier Eligibility */}

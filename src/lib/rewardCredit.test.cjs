@@ -1,0 +1,87 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const vm = require('node:vm');
+const ts = require('typescript');
+
+const compiled = ts.transpileModule(readFileSync(`${__dirname}/rewardCredit.ts`, 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+}).outputText;
+const mod = { exports: {} };
+vm.runInNewContext(compiled, { exports: mod.exports, module: mod, Date, Number, Math, parseInt });
+const m = mod.exports;
+const brand = (consent) => ({ name: 'Rehearsal Brand', slug: 'rehearsal-brand', accent_color: null, link: null, story: null, consent });
+
+test('kind labels are the three allowed ones', () =>
+  assert.deepEqual({ ...m.CREDIT_KIND_LABELS }, { everyday: 'SPOTLIGHT', official: 'OFFICIAL', direct: 'SPONSORED' }));
+test('everyday credit', () => assert.equal(m.creditName('everyday', null), "Members' everyday shopping"));
+test('official credit', () => assert.equal(m.creditName('official', null), 'NCTR Alliance'));
+test('direct credit names the brand with consent', () => assert.equal(m.creditName('direct', brand(true)), 'Rehearsal Brand'));
+test('direct credit without consent shows no credit', () => assert.equal(m.creditName('direct', brand(false)), null));
+test('direct without consent shows no kind label and no brand', () => {
+  assert.equal(m.creditKindLabel('direct', brand(false)), null);
+  assert.equal(m.brandIsShown('direct', brand(false)), false);
+});
+test('no credit kind shows no credit', () => assert.equal(m.creditName(null, brand(true)), null));
+test('statuses join in status order', () => assert.equal(m.joinStatuses(['diamond', 'gold', 'platinum']), 'Gold, Platinum and Diamond'));
+test('two statuses', () => assert.equal(m.joinStatuses(['silver', 'gold']), 'Silver and Gold'));
+test('one status', () => assert.equal(m.joinStatuses(['diamond']), 'Diamond'));
+test('early window runs only before the date', () => {
+  const now = Date.parse('2026-12-08T00:00:00Z');
+  assert.equal(m.earlyWindowOpen('2026-12-22T00:00:00Z', ['gold'], now), true);
+  assert.equal(m.earlyWindowOpen('2026-12-01T00:00:00Z', ['gold'], now), false);
+  assert.equal(m.earlyWindowOpen('2026-12-22T00:00:00Z', [], now), false);
+  assert.equal(m.earlyWindowOpen(null, ['gold'], now), false);
+});
+test('cost wording', () => {
+  assert.equal(m.costLabel(0), 'costs no Claims');
+  assert.equal(m.costLabel(1), '1 Claim');
+  assert.equal(m.costLabel(5), '5 Claims');
+});
+test('availability line', () => {
+  assert.equal(m.availabilityLine(1, 0), '1 available · costs no Claims');
+  assert.equal(m.availabilityLine(null, 5), '5 Claims');
+});
+test('not open yet, with and without a date', () => {
+  assert.equal(m.notOpenYetText('2026-12-22T12:00:00Z'), "This reward isn't open for claims yet. It opens on December 22, 2026.");
+  assert.equal(m.notOpenYetText(null), "This reward isn't open for claims yet.");
+});
+test('status gate', () => {
+  assert.equal(m.belowStatusGate('bronze', 'silver'), true);
+  assert.equal(m.belowStatusGate('gold', 'silver'), false);
+  assert.equal(m.belowStatusGate(null, 'bronze'), true);
+  assert.equal(m.belowStatusGate(null, null), false);
+});
+
+const area = (o) => m.claimAreaState({ preview: false, stock: null, opensToAllAt: null, earlyStatuses: [], belowGate: false, signedIn: true, balanceKnown: true, balance: 5, price: 5, now: Date.parse('2026-12-08T00:00:00Z'), ...o });
+test('claim area: sold out comes first', () => assert.equal(area({ stock: 0, balance: 0 }), 'sold_out'));
+test('claim area: balance below the charge shows no button', () => assert.equal(area({ balance: 4 }), 'needs_claims'));
+test('claim area: enough Claims shows the button', () => assert.equal(area({}), 'claim'));
+test('claim area: signed out always gets the button', () => assert.equal(area({ signedIn: false, balance: 0, belowGate: true }), 'claim'));
+test('claim area: balance not read yet does not refuse', () => assert.equal(area({ balanceKnown: false, balance: 0 }), 'claim'));
+test('claim area: future date with no early statuses shows the date, no button', () =>
+  assert.equal(area({ opensToAllAt: '2026-12-22T00:00:00Z' }), 'opens_on'));
+test('claim area: future date with early statuses keeps the button', () =>
+  assert.equal(area({ opensToAllAt: '2026-12-22T00:00:00Z', earlyStatuses: ['gold'] }), 'claim'));
+test('claim area: a past date no longer applies', () => assert.equal(area({ opensToAllAt: '2026-12-01T00:00:00Z' }), 'claim'));
+test('claim area: member below the status gate', () => assert.equal(area({ belowGate: true }), 'gated'));
+test('needs Claims wording', () => {
+  assert.equal(m.needsClaimsLine(20, 5), 'Needs 20 Claims. You have 5.');
+  assert.equal(m.needsClaimsLine(1, 0), 'Needs 1 Claim. You have 0.');
+});
+test('status gate wording', () => {
+  assert.equal(m.statusGateLine('Silver', 'Gold', true), 'Your Gold status opens this.');
+  assert.equal(m.statusGateLine('Silver', 'Bronze', false), 'Opens at Silver.');
+  assert.equal(m.statusGateLine('Silver', null, false), 'Opens at Silver.');
+});
+test('official headline drops the leading NCTR', () => {
+  assert.equal(m.officialHeadline('NCTR Hoodie'), 'Hoodie');
+  assert.equal(m.officialHeadline('Snapback'), 'Snapback');
+});
+test('eyebrow takes the accent only at 4.5:1 on the page', () => {
+  assert.equal(m.eyebrowColor('#7A8FA6'), '#7A8FA6');
+  assert.equal(m.eyebrowColor('#5A5A58'), '#A3A3A0');
+  assert.equal(m.eyebrowColor(null), '#A3A3A0');
+  assert.ok(m.contrastRatio('#A3A3A0', '#0D0D0D') >= 4.5);
+  assert.ok(m.contrastRatio('#8A8A88', '#131313') >= 4.5);
+});

@@ -47,6 +47,7 @@ async function pushWish(
       .from("rewards")
       .select("title, category, min_tier_required")
       .eq("id", row.reward_id)
+      .eq("is_rehearsal", false)
       .maybeSingle();
     if (reward) {
       rewardName = reward.title ?? rewardName;

@@ -89,7 +89,8 @@ Deno.serve(async (req) => {
   const { count: totalAvailable } = await supabase
     .from("rewards")
     .select("id", { count: "exact", head: true })
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .eq("is_rehearsal", false);
 
   const headers = { ...corsHeaders(req), "Content-Type": "application/json" };
 
@@ -99,6 +100,7 @@ Deno.serve(async (req) => {
       .from("rewards")
       .select("id, title, image_url, min_tier_required, reward_tier, cost, stock_quantity, show_powered_by, powered_by_name, showcase_order, show_in_showcase")
       .eq("is_active", true)
+      .eq("is_rehearsal", false)
       .eq("show_in_showcase", true)
       .order("showcase_order", { ascending: true })
       .order("created_at", { ascending: false })
@@ -126,6 +128,7 @@ Deno.serve(async (req) => {
     .from("rewards")
     .select("id, title, image_url, min_tier_required, reward_tier, cost, stock_quantity, show_powered_by, powered_by_name, showcase_order")
     .eq("is_active", true)
+    .eq("is_rehearsal", false)
     .in("min_tier_required", accessibleTiers)
     .order("showcase_order", { ascending: true })
     .order("created_at", { ascending: false })

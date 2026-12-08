@@ -8,17 +8,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { 
-  Gift, Sparkles, TrendingUp, Check, Mail, Wallet, Truck, 
-  Calendar, Code, ExternalLink, Copy, PartyPopper, CheckCircle2, UserPlus
+import {
+  Gift, Check, Mail, Wallet, Truck, Calendar, Code, ExternalLink, Copy, CheckCircle2,
 } from "lucide-react";
 import { useState } from "react";
 import type { DeliveryMethod } from "@/types/delivery";
 import { DELIVERY_METHOD_LABELS } from "@/types/delivery";
-import { CrescendoLogo } from "@/components/brand/CrescendoLogo";
 
 interface ClaimConfirmationDialogProps {
   isOpen: boolean;
@@ -28,7 +23,6 @@ interface ClaimConfirmationDialogProps {
   isLoading?: boolean;
   // Status-based pricing info
   userTierName: string;
-  userTierColor: string;
   userPrice: number;
   originalPrice: number;
   isFree: boolean;
@@ -43,25 +37,37 @@ interface ClaimConfirmationDialogProps {
   onViewClaims?: () => void;
 }
 
+// The reward page's system: dark in both themes, 0 radius, lime on the one action.
+const HEAD = "'Barlow Condensed', sans-serif";
+const MONO = "'DM Mono', monospace";
+const LIME = '#E2FF6D';
+const CARD = '#131313';
+const QUIET = '#8A8A88';
+const LINE = '#2A2A2A';
+const label = { fontFamily: MONO, fontSize: 12, color: QUIET } as const;
+const row = "flex items-center justify-between gap-4";
+const hairline = { borderTop: `1px solid ${LINE}` } as const;
+
 // Icon by delivery method. The icon says how the reward is delivered, not that it has been.
 function getDeliveryIcon(method: DeliveryMethod | null | undefined): React.ReactNode {
+  const p = { size: 20, strokeWidth: 1.5, color: '#FFFFFF' } as const;
   switch (method) {
     case 'instant_code':
-      return <Code className="w-8 h-8 text-emerald-500" />;
+      return <Code {...p} />;
     case 'email':
-      return <Mail className="w-8 h-8 text-blue-500" />;
+      return <Mail {...p} />;
     case 'wallet_transfer':
-      return <Wallet className="w-8 h-8 text-purple-500" />;
+      return <Wallet {...p} />;
     case 'shipping':
-      return <Truck className="w-8 h-8 text-orange-500" />;
+      return <Truck {...p} />;
     case 'platform_delivery':
-      return <ExternalLink className="w-8 h-8 text-cyan-500" />;
+      return <ExternalLink {...p} />;
     case 'scheduling':
-      return <Calendar className="w-8 h-8 text-amber-500" />;
+      return <Calendar {...p} />;
     case 'manual':
-      return <CheckCircle2 className="w-8 h-8 text-teal-500" />;
+      return <CheckCircle2 {...p} />;
     default:
-      return <Gift className="w-8 h-8 text-primary" />;
+      return <Gift {...p} />;
   }
 }
 
@@ -97,7 +103,6 @@ export function ClaimConfirmationDialog({
   rewardTitle,
   isLoading = false,
   userTierName,
-  userTierColor,
   userPrice,
   originalPrice,
   isFree,
@@ -111,7 +116,7 @@ export function ClaimConfirmationDialog({
   const [codeCopied, setCodeCopied] = useState(false);
   const savings = originalPrice - userPrice;
   const newBalance = currentBalance - userPrice;
-  
+
   const successContent = getDeliverySuccessContent(deliveryMethod, !!claimCode);
 
   const handleCopyCode = async () => {
@@ -122,90 +127,73 @@ export function ClaimConfirmationDialog({
     }
   };
 
+  const contentClass = "reward-dark sm:max-w-md border";
+  const contentStyle = { background: CARD, borderColor: LINE, color: '#FFFFFF' } as const;
+  const quietButton = "h-11 px-5 border bg-transparent text-white hover:bg-white/5 hover:text-white w-full sm:w-auto mt-0";
+  const limeButton = "h-11 px-5 w-full sm:w-auto font-semibold hover:opacity-90";
+
   // Success State
   if (showSuccess) {
     return (
       <AlertDialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <AlertDialogContent className="sm:max-w-md text-center">
-          <div className="flex flex-col items-center py-6 space-y-4">
-            {/* Crescendo Logo celebration */}
-            <div className="relative">
-              <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 via-primary/20 to-amber-500/20 blur-xl rounded-full animate-pulse" />
-              <div className="relative flex flex-col items-center gap-2">
-                <CrescendoLogo variant="orbital" size={80} showWordmark={false} />
-                <div className="flex items-center gap-2">
-                  <PartyPopper className="w-5 h-5 text-amber-500 animate-bounce" />
-                  {successContent.icon}
-                  <PartyPopper className="w-5 h-5 text-amber-500 animate-bounce" style={{ animationDelay: '0.2s' }} />
-                </div>
-              </div>
+        <AlertDialogContent className={contentClass} style={contentStyle}>
+          <div className="space-y-5 py-2">
+            <div className="flex items-center gap-3">
+              {successContent.icon}
+              <AlertDialogTitle style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', fontSize: 28, lineHeight: 1 }}>
+                {successContent.title}
+              </AlertDialogTitle>
             </div>
-
-            {/* Success Message */}
-            <div className="space-y-2">
-              <h3 className="text-2xl font-bold">{successContent.title}</h3>
-              <p className="text-muted-foreground max-w-xs mx-auto">
-                {successContent.description}
-              </p>
-            </div>
+            <AlertDialogDescription style={{ color: '#D9D9D9' }}>
+              {successContent.description}
+            </AlertDialogDescription>
 
             {/* Reward Title */}
-            <Badge variant="secondary" className="text-base py-2 px-4">
-              <Gift className="w-4 h-4 mr-2" />
-              {rewardTitle}
-            </Badge>
+            <p className="pt-4" style={hairline}>{rewardTitle}</p>
 
             {/* Code Display for instant_code */}
             {deliveryMethod === 'instant_code' && claimCode && (
-              <div className="w-full mt-4 p-4 bg-muted/50 rounded-xl border-2 border-dashed border-primary/30">
-                <p className="text-xs text-muted-foreground mb-2">Your Reward Code</p>
-                <div className="flex items-center justify-center gap-2">
-                  <code className="text-xl font-mono font-bold tracking-widest">
+              <div className="w-full p-4 border" style={{ borderColor: LINE, background: '#0D0D0D' }}>
+                <p className="mb-2" style={label}>Your Reward Code</p>
+                <div className={row}>
+                  <code className="text-xl font-bold tracking-widest" style={{ fontFamily: MONO }}>
                     {claimCode}
                   </code>
-                  <Button 
-                    size="sm" 
-                    variant="ghost" 
-                    onClick={handleCopyCode}
-                    className="h-8 w-8 p-0"
-                  >
+                  <button type="button" onClick={handleCopyCode} aria-label="Copy code" className="h-8 w-8 inline-flex items-center justify-center">
                     {codeCopied ? (
-                      <Check className="w-4 h-4 text-emerald-500" />
+                      <Check size={16} strokeWidth={1.5} color={LIME} />
                     ) : (
-                      <Copy className="w-4 h-4" />
+                      <Copy size={16} strokeWidth={1.5} color="#FFFFFF" />
                     )}
-                  </Button>
+                  </button>
                 </div>
               </div>
             )}
 
             {/* Delivery Method Info */}
             {deliveryMethod && DELIVERY_METHOD_LABELS[deliveryMethod] && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>Delivery:</span>
-                <Badge variant="outline" className="font-normal">
-                  {DELIVERY_METHOD_LABELS[deliveryMethod].label}
-                </Badge>
+              <div className={row}>
+                <span style={label}>Delivery:</span>
+                <span className="text-base">{DELIVERY_METHOD_LABELS[deliveryMethod].label}</span>
               </div>
             )}
 
             {/* Balance Update */}
             {!isFree && (
-              <div className="w-full p-3 bg-muted/30 rounded-lg flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">New Balance:</span>
+              <div className={`${row} pt-4`} style={hairline}>
+                <span style={label}>New Balance:</span>
                 <span className="font-bold">{newBalance} Claims</span>
               </div>
             )}
-
           </div>
 
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
             {onViewClaims && (
-              <Button variant="outline" onClick={onViewClaims} className="w-full sm:w-auto">
+              <button type="button" onClick={onViewClaims} className={quietButton} style={{ borderColor: LINE }}>
                 View My Claims
-              </Button>
+              </button>
             )}
-            <AlertDialogAction onClick={onClose} className="w-full sm:w-auto">
+            <AlertDialogAction onClick={onClose} className={limeButton} style={{ background: LIME, color: CARD }}>
               Continue Browsing
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -214,138 +202,94 @@ export function ClaimConfirmationDialog({
     );
   }
 
-  // Confirmation State (existing)
+  // Confirmation State
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent className="sm:max-w-md">
+      <AlertDialogContent className={contentClass} style={contentStyle}>
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
-            <Gift className="w-5 h-5 text-primary" />
+          <AlertDialogTitle style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', fontSize: 28, lineHeight: 1 }}>
             Confirm Claim
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-left">
-            You're about to claim <span className="font-medium text-foreground">"{rewardTitle}"</span>
+          <AlertDialogDescription className="text-left" style={{ color: '#D9D9D9' }}>
+            You're about to claim <span className="font-medium text-white">"{rewardTitle}"</span>
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {/* Status-based pricing breakdown */}
         <div className="space-y-4 py-2">
           {/* Your status */}
-          <div 
-            className="flex items-center justify-between p-3 rounded-lg"
-            style={{ backgroundColor: `${userTierColor}10` }}
-          >
-            <div className="flex items-center gap-2">
-              <div>
-                <p className="text-sm font-medium">Your Status</p>
-                <p className="text-xs text-muted-foreground" style={{ color: userTierColor }}>
-                  {userTierName}
-                </p>
-              </div>
+          <div className={`${row} p-3 border`} style={{ borderColor: LINE }}>
+            <div>
+              <p className="text-base font-medium">Your Status</p>
+              <p style={label}>{userTierName}</p>
             </div>
-            <Badge 
-              variant="secondary" 
-              className="gap-1"
-              style={{ 
-                backgroundColor: `${userTierColor}20`,
-                color: userTierColor 
-              }}
-            >
-              <Check className="w-3 h-3" />
+            <span className="inline-flex items-center gap-1" style={label}>
+              <Check size={16} strokeWidth={1.5} />
               Active
-            </Badge>
+            </span>
           </div>
 
-          <Separator />
-
           {/* Your price */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Your Price:</span>
+          <div className="space-y-3 pt-4" style={hairline}>
+            <div className={row}>
+              <span style={label}>Your Price:</span>
               {isFree ? (
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-500" />
-                  <span className="text-xl font-bold text-emerald-500">FREE</span>
-                </div>
+                <span className="text-xl font-bold">FREE</span>
               ) : (
                 <span className="text-xl font-bold">{userPrice} Claims</span>
               )}
             </div>
 
             {discount > 0 && !isFree && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Standard Price:</span>
-                <span className="text-muted-foreground line-through">{originalPrice} Claims</span>
+              <div className={row}>
+                <span style={label}>Standard Price:</span>
+                <span className="line-through text-sm" style={{ color: QUIET }}>{originalPrice} Claims</span>
               </div>
             )}
 
             {savings > 0 && (
-              <div 
-                className="flex items-center justify-between p-2 rounded-lg"
-                style={{ backgroundColor: `${userTierColor}10` }}
-              >
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4" style={{ color: userTierColor }} />
-                  <span className="text-sm font-medium">Status Savings</span>
-                </div>
-                <span className="font-bold" style={{ color: userTierColor }}>
-                  {savings} Claims saved
-                </span>
+              <div className={row}>
+                <span className="text-base font-medium">Status Savings</span>
+                <span className="font-bold">{savings} Claims saved</span>
               </div>
             )}
           </div>
 
           {/* Delivery Method Preview */}
           {deliveryMethod && DELIVERY_METHOD_LABELS[deliveryMethod] && (
-            <>
-              <Separator />
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Delivery:</span>
-                <Badge variant="outline" className="font-normal">
-                  {DELIVERY_METHOD_LABELS[deliveryMethod].label}
-                </Badge>
-              </div>
-            </>
+            <div className={`${row} pt-4`} style={hairline}>
+              <span style={label}>Delivery:</span>
+              <span className="text-base">{DELIVERY_METHOD_LABELS[deliveryMethod].label}</span>
+            </div>
           )}
 
           {!isFree && (
-            <>
-              <Separator />
-              
-              {/* Balance breakdown */}
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Current Balance:</span>
-                  <span>{currentBalance} Claims</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">After Claim:</span>
-                  <span className="font-medium">{newBalance} Claims</span>
-                </div>
+            <div className="space-y-2 pt-4" style={hairline}>
+              <div className={row}>
+                <span style={label}>Current Balance:</span>
+                <span>{currentBalance} Claims</span>
               </div>
-            </>
+              <div className={row}>
+                <span style={label}>After Claim:</span>
+                <span className="font-medium">{newBalance} Claims</span>
+              </div>
+            </div>
           )}
         </div>
 
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={onClose} disabled={isLoading}>
+        <AlertDialogFooter className="gap-2">
+          <AlertDialogCancel onClick={onClose} disabled={isLoading} className={quietButton} style={{ borderColor: LINE }}>
             Go Back
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isLoading}
-            className="gap-2"
-            style={{ 
-              backgroundColor: userTierColor,
-            }}
+            className={limeButton}
+            style={{ background: LIME, color: CARD }}
           >
             {isLoading ? (
               "Processing..."
             ) : isFree ? (
-              <>
-                <Sparkles className="w-4 h-4" />
-                Claim for Free
-              </>
+              "Claim for Free"
             ) : (
               `Claim for ${userPrice} Claims`
             )}

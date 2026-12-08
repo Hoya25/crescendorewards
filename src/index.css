@@ -383,3 +383,35 @@ html.theme-transitioning *::after {
     filter: blur(0px);
   }
 }
+
+/* Reward page system: dark in both themes, 0 radius. Applied to the page,
+   and to the dialogs, menus and toasts it opens (they render outside it). */
+.reward-dark {
+  --background: 0 0% 5%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 7.5%;
+  --card-foreground: 0 0% 100%;
+  --popover: 0 0% 7.5%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 72 100% 71%;
+  --primary-foreground: 0 0% 7.5%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 60 1% 54%;
+  --accent: 0 0% 12%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 16.5%;
+  --input: 0 0% 16.5%;
+  --ring: 72 100% 71%;
+  --radius: 0px;
+  color-scheme: dark;
+}
+.reward-dark,
+.reward-dark *,
+.reward-dark *::before,
+.reward-dark *::after {
+  border-radius: 0 !important;
+}

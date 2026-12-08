@@ -24,7 +24,7 @@ export async function loadTierBenefits(supabase: Client): Promise<ResolvedTier[]
   const [tiersR, sayR, rewardsR] = await Promise.all([
     supabase.from('status_tiers').select('tier_name, display_name, min_nctr_360_locked, earning_multiplier').eq('is_active', true).order('min_nctr_360_locked'),
     supabase.from('tier_benefits').select('tier_name, backing_weight, can_nominate, council_eligible, perks'),
-    supabase.from('rewards').select('id, title, image_url, min_tier_required').eq('is_active', true).order('created_at'),
+    supabase.from('rewards').select('id, title, image_url, min_tier_required').eq('is_active', true).eq('is_rehearsal', false).order('created_at'),
   ])
   if (tiersR.error) throw tiersR.error
   const tiers = tiersR.data ?? []

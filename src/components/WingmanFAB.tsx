@@ -432,7 +432,7 @@ export function WingmanFAB() {
           width: 48,
           height: 48,
           borderRadius: '50%',
-          background: '#1a1a1a',
+          background: '#323232',
           border: '1.5px solid #E2FF6D',
           display: 'flex',
           alignItems: 'center',

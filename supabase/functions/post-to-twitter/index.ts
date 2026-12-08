@@ -254,6 +254,7 @@ serve(async (req: Request) => {
         .from('rewards')
         .select('id, title, description, category')
         .eq('id', reward_id)
+        .eq('is_rehearsal', false)
         .single();
 
       if (rewardError || !reward) {
@@ -402,7 +403,7 @@ serve(async (req: Request) => {
     console.error('Error posting to Twitter:', error);
     return new Response(JSON.stringify({
       success: false,
-      error: error.message || 'Internal server error',
+      error: (error instanceof Error ? error.message : '') || 'Internal server error',
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

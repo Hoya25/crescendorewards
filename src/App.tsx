@@ -53,7 +53,7 @@ import MembershipPitch from '@/components/MembershipPitch';
 const MembershipHistoryPage = lazy(() => import('./components/MembershipHistoryPage').then(m => ({ default: m.MembershipHistoryPage })));
 const MembershipStatisticsPage = lazy(() => import('./components/MembershipStatisticsPage').then(m => ({ default: m.MembershipStatisticsPage })));
 const InvitePage = lazy(() => import('./pages/InvitePage'));
-const RewardDetailPage = lazy(() => import('./components/RewardDetailPage').then(m => ({ default: m.RewardDetailPage })));
+const RewardPage = lazy(() => import('./pages/reward/RewardPage').then(m => ({ default: m.RewardPage })));
 
 const ContributeEntry = lazy(() => import('./components/contribute/ContributeEntry').then(m => ({ default: m.ContributeEntry })));
 const MySubmissionsPage = lazy(() => import('./components/MySubmissionsPage').then(m => ({ default: m.MySubmissionsPage })));
@@ -260,10 +260,10 @@ function AppRoutes() {
               element={
                 isAuthenticated ? (
                   <AppLayout>
-                    <RewardDetailPage onClaimSuccess={handleClaimSuccess} />
+                    <RewardPage onClaimSuccess={handleClaimSuccess} />
                   </AppLayout>
                 ) : (
-                  <RewardDetailPage onClaimSuccess={() => {}} />
+                  <RewardPage onClaimSuccess={() => {}} />
                 )
               } 
             />
