@@ -49,7 +49,7 @@ function getDeliverySubtitle(method: DeliveryMethod): string {
 }
 
 function FieldIcon({ field }: { field: string }) {
-  const iconClass = "w-4 h-4 text-[#8A8A88]";
+  const iconClass = "w-4 h-4 text-[#96968E]";
   const strokeWidth = 1.5;
   switch (field) {
     case 'email': return <Mail className={iconClass} strokeWidth={strokeWidth} />;
@@ -177,7 +177,7 @@ export function ClaimDeliveryModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="reward-dark max-w-md max-h-[85vh] overflow-y-auto border border-[#2A2A2A] bg-[#131313] text-white">
+      <DialogContent className="reward-dark reward-stage max-w-md max-h-[85vh] overflow-y-auto border border-[#383833] bg-[#1C1C1A] text-[#EDEDE6]">
         <DialogHeader>
           <DialogTitle style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, textTransform: 'uppercase', fontSize: 28, lineHeight: 1 }}>Where should we send this?</DialogTitle>
           <DialogDescription>{getDeliverySubtitle(deliveryMethod)}</DialogDescription>
@@ -219,7 +219,7 @@ export function ClaimDeliveryModal({
                       <SelectTrigger>
                         <SelectValue placeholder="State" />
                       </SelectTrigger>
-                      <SelectContent className="reward-dark border border-[#2A2A2A] bg-[#131313] text-white">
+                      <SelectContent className="reward-dark reward-stage border border-[#383833] bg-[#1C1C1A] text-[#EDEDE6]">
                         {US_STATES.map(state => (
                           <SelectItem key={state} value={state}>{state}</SelectItem>
                         ))}
@@ -249,12 +249,12 @@ export function ClaimDeliveryModal({
                 <div key={field} className="space-y-2">
                   <Label className="flex items-center gap-2">
                     <FieldIcon field={field} />
-                    {config.label} <span className="text-[#8A8A88]">*</span>
+                    {config.label} <span className="text-[#96968E]">*</span>
                   </Label>
                   
                   {needsWallet && !formData[field] ? (
-                    <Alert className="border-[#2A2A2A] bg-[#0D0D0D] text-white">
-                      <AlertCircle className="h-4 w-4" strokeWidth={1.5} color="#8A8A88" />
+                    <Alert className="border-[#383833] bg-[#252523] text-[#EDEDE6]">
+                      <AlertCircle className="h-4 w-4" strokeWidth={1.5} color="#96968E" />
                       <AlertDescription className="text-base">
                         A wallet address is required for blockchain-based rewards.
                       </AlertDescription>
@@ -328,7 +328,7 @@ export function ClaimDeliveryModal({
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSubmit} disabled={!isFormValid() || submitting} className="bg-[#E2FF6D] text-[#131313] hover:bg-[#E2FF6D]/90 font-semibold">
+          <Button onClick={handleSubmit} disabled={!isFormValid() || submitting} className="bg-[#EDEDE6] text-[#131313] hover:bg-[#EDEDE6]/90 font-semibold">
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" strokeWidth={1.5} />

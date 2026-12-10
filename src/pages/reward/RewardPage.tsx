@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,14 +21,17 @@ import { getRewardPriceForUser, getTierDisplayName } from '@/utils/getRewardPric
 import type { DeliveryMethod, RequiredDataField } from '@/types/delivery';
 import { DELIVERY_METHOD_REQUIRED_FIELDS } from '@/types/delivery';
 import {
+  CLAIM_BUTTON_DEFAULT,
+  CLAIM_BUTTON_TEXT,
   DEFAULT_ACCENT,
-  LABEL_COLOR,
   NCTR_ALLIANCE_SLUG,
+  PAPER,
+  STAGE,
   availabilityLine,
   belowStatusGate,
   brandIsShown,
   claimAreaState,
-  eyebrowColor,
+  claimButtonColour,
   needsClaimsLine,
   officialHeadline,
   statusGateLine,
@@ -38,6 +41,7 @@ import {
   joinStatuses,
   longDate,
   notOpenYetText,
+  stageEyebrowColor,
   statusName,
   type RewardBrand,
 } from '@/lib/rewardCredit';
@@ -79,23 +83,48 @@ const HEAD = "'Barlow Condensed', sans-serif";
 const BODY = "'DM Sans', sans-serif";
 const MONO = "'DM Mono', monospace";
 
+/** The top stage (dark): back link, image, title, credit, status, claim, Back this and Save. */
 const C = {
-  page: '#0D0D0D',
-  card: '#131313',
-  lime: '#E2FF6D',
-  text: '#FFFFFF',
-  soft: '#D9D9D9',
-  quiet: '#8A8A88',
-  label: LABEL_COLOR,
-  line: '#2A2A2A',
+  page: STAGE.background,
+  panel: STAGE.panel,
+  mat: STAGE.mat,
+  lime: STAGE.lime,
+  text: STAGE.text,
+  soft: STAGE.secondary,
+  quiet: STAGE.quiet,
+  label: STAGE.quiet,
+  line: STAGE.line,
+  tone: STAGE.toneOnTone,
 };
+/** The lower half (paper): reasons, "After you claim" and the footer. */
+const P = PAPER;
 
 const monoLabel = { fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase' as const };
 /** Cost and balance lines. */
 const costStyle = { fontFamily: MONO, fontSize: 14, color: C.quiet } as const;
 
 /** Toasts opened from this page use the page's system in both themes. */
-const pageToast = (opts: Parameters<typeof toast>[0]) => toast({ ...opts, className: 'reward-dark' });
+const pageToast = (opts: Parameters<typeof toast>[0]) => toast({ ...opts, className: 'reward-dark reward-stage' });
+
+/** The one lime mark on the page: the official N at 18px, before one line on the stage. */
+function LimeMark() {
+  return (
+    <span aria-hidden="true" data-lime-mark className="inline-flex shrink-0">
+      <NCTRNIcon size={18} fill={C.lime} />
+    </span>
+  );
+}
+
+/** A line of the claim area; carries the lime mark when it is the page's marked line. */
+function StageLine({ marked, className = '', style, children }: { marked: boolean; className?: string; style?: CSSProperties; children: ReactNode }) {
+  if (!marked) return <p className={className} style={style}>{children}</p>;
+  return (
+    <p className={`flex items-center gap-2 ${className}`} style={style}>
+      <LimeMark />
+      <span>{children}</span>
+    </p>
+  );
+}
 
 /** A brand name in large condensed caps; the NCTR part is the official wordmark. */
 function BrandName({ brand, className }: { brand: RewardBrand; className: string }) {
@@ -103,26 +132,36 @@ function BrandName({ brand, className }: { brand: RewardBrand; className: string
   const rest = isAlliance ? brand.name.replace(/^NCTR\s*/i, '') : brand.name;
   return (
     <span className={className} style={{ fontFamily: HEAD, fontWeight: 900, textTransform: 'uppercase', lineHeight: 0.95, color: C.text, overflowWrap: 'anywhere' }}>
-      {isAlliance && <InlineWordmark fill={C.lime} />}
+      {isAlliance && <InlineWordmark fill={C.text} />}
       {isAlliance && rest ? ' ' : ''}
       {rest}
     </span>
   );
 }
 
-function Shell({ children, signedIn }: { children: ReactNode; signedIn: boolean }) {
+/** The stage on top; the paper lower half, when there is one, fills the rest of the content area. */
+function Shell({ children, paper, signedIn }: { children: ReactNode; paper?: ReactNode; signedIn: boolean }) {
+  // Room for the sticky claim bar and the bottom menu, under whichever half ends the page.
+  const endPad = `${signedIn ? 'pb-48 md:pb-32' : 'pb-32'} lg:pb-16`;
   return (
-    <div className="reward-dark min-h-screen" style={{ background: C.page, color: C.text, fontFamily: BODY, fontSize: 16 }}>
-      <div className={`mx-auto w-full max-w-[1200px] px-5 sm:px-8 pt-6 lg:pt-10 ${signedIn ? 'pb-48 md:pb-32' : 'pb-32'} lg:pb-16`}>
+    <div className="reward-dark reward-stage flex min-h-screen flex-col" style={{ background: C.page, color: C.text, fontFamily: BODY, fontSize: 16 }}>
+      <div className={`mx-auto w-full max-w-[1200px] px-5 sm:px-8 pt-6 lg:pt-10 ${paper ? 'pb-12 lg:pb-16' : endPad}`}>
         {children}
       </div>
+      {paper && (
+        <div className="reward-paper flex-1" style={{ background: P.background, color: P.ink }}>
+          <div className={`mx-auto w-full max-w-[1200px] px-5 sm:px-8 pt-12 lg:pt-16 ${endPad}`}>
+            {paper}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function BackLink() {
   return (
-    <Link to="/rewards" className="inline-flex items-center gap-2 hover:text-white" style={{ ...monoLabel, color: C.label }}>
+    <Link to="/rewards" className="inline-flex items-center gap-2 hover:text-[#EDEDE6]" style={{ ...monoLabel, color: C.label }}>
       <ArrowLeft size={16} strokeWidth={1.5} />
       Back to rewards
     </Link>
@@ -214,7 +253,7 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
             type="button"
             onClick={() => navigate('/rewards')}
             className="mt-6 h-12 px-6"
-            style={{ background: C.lime, color: C.card, fontFamily: BODY, fontWeight: 600 }}
+            style={{ background: CLAIM_BUTTON_DEFAULT, color: CLAIM_BUTTON_TEXT, fontFamily: BODY, fontWeight: 600 }}
           >
             Browse rewards
           </button>
@@ -257,6 +296,8 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
     price: pricing.price,
   });
   const showClaimButton = area === 'claim';
+  // Off-white, or a joined brand's accent when #131313 reads on it (see claimButtonColour).
+  const buttonColour = claimButtonColour(reward, reward.brand);
   const gateLine = gate
     ? statusGateLine(
         getTierDisplayName(gate),
@@ -264,6 +305,10 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
         signedIn && !memberLoading && !gated,
       )
     : null;
+  // The lime mark sits before the status line when the state shows one, else before the
+  // cost line, else before the state's own first line. Exactly one line carries it.
+  const gateLineShown = !!gateLine && (area === 'gated' || area === 'needs_claims' || area === 'claim');
+  const markOn: 'status' | 'cost' | 'first' = gateLineShown ? 'status' : area === 'claim' ? 'cost' : 'first';
 
   const openSignIn = () => {
     setAuthMode('signin');
@@ -409,8 +454,9 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
       type="button"
       onClick={initiateClaimFlow}
       disabled={claiming}
-      className={`h-14 w-full text-base disabled:opacity-60 ${extraClass}`}
-      style={{ background: C.lime, color: C.card, fontFamily: BODY, fontWeight: 700 }}
+      className={`min-h-[56px] w-full text-base disabled:opacity-60 ${extraClass}`}
+      // While processing, off-white: #131313 still reads at 4.5:1 through the reduced opacity.
+      style={{ background: claiming ? CLAIM_BUTTON_DEFAULT : buttonColour, color: CLAIM_BUTTON_TEXT, fontFamily: BODY, fontWeight: 700 }}
     >
       {claiming ? 'Processing...' : 'Claim this reward'}
     </button>
@@ -422,18 +468,60 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
       ? { title: "Why it's here", body: reward.story }
       : null;
 
+  // The paper lower half: reasons, "After you claim" and the footer.
+  const paper = (
+    <>
+      {/* g: reasons */}
+      {reasons && (
+        <section className="mb-14">
+          <h2 className="text-[28px] lg:text-[36px]" style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1, color: P.ink }}>{reasons.title}</h2>
+          <p className="mt-3 max-w-[720px]" style={{ color: P.secondary, lineHeight: 1.6 }}>{reasons.body}</p>
+        </section>
+      )}
+
+      {/* h: after you claim */}
+      <section>
+        <h2 style={{ ...monoLabel, color: P.quiet }}>After you claim</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {brand?.link && (
+            <div className="p-6" style={{ background: P.card, border: `1px solid ${P.line}` }}>
+              <h3 className="text-[24px]" style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1, color: P.ink }}>Thank the maker</h3>
+              <a href={brand.link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 underline underline-offset-4" style={{ color: P.ink }}>
+                <span>Visit {brand.slug === NCTR_ALLIANCE_SLUG ? <><InlineWordmark fill={P.ink} /> Alliance</> : brand.name}</span>
+                <ArrowUpRight size={16} strokeWidth={1.5} />
+              </a>
+            </div>
+          )}
+          <div className="p-6" style={{ background: P.card, border: `1px solid ${P.line}` }}>
+            <h3 className="text-[24px]" style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1, color: P.ink }}>Tell us how it went</h3>
+            <Link to={`/submit-content?reward_id=${reward.id}&type=review`} className="mt-3 inline-flex items-center gap-1 underline underline-offset-4" style={{ color: P.ink }}>
+              Share your story
+              <ArrowUpRight size={16} strokeWidth={1.5} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* i: footer */}
+      <footer className="mt-14" style={{ fontFamily: MONO, fontSize: 12, color: P.quiet, lineHeight: 1.8 }}>
+        <p>Crescendo is part of the <InlineWordmark fill={P.quiet} /> Alliance.</p>
+        <p>Build Together</p>
+      </footer>
+    </>
+  );
+
   return (
-    <Shell signedIn={signedIn}>
+    <Shell signedIn={signedIn} paper={paper}>
       <BackLink />
 
       <div className="mt-6 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
         {/* a, b: eyebrow, brand, title, description */}
         <header className="lg:col-start-2 lg:row-start-1">
-          <p style={{ ...monoLabel, color: eyebrowColor(brand?.accent_color) }}>
+          <p style={{ ...monoLabel, color: stageEyebrowColor(brand?.accent_color) }}>
             {kindLabel ? `${kindLabel} · ${categoryLabel}` : categoryLabel}
           </p>
           {preview && (
-            <span className="mt-3 inline-block px-2 py-0.5" style={{ ...monoLabel, fontWeight: 600, background: C.lime, color: '#323232' }}>
+            <span className="mt-3 inline-block px-2 py-0.5" style={{ ...monoLabel, fontWeight: 600, background: C.text, color: CLAIM_BUTTON_TEXT }}>
               PREVIEW
             </span>
           )}
@@ -442,7 +530,7 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
               className="mt-3 text-[44px] lg:text-[72px]"
               style={{ fontFamily: HEAD, fontWeight: 900, textTransform: 'uppercase', lineHeight: 0.95, overflowWrap: 'anywhere' }}
             >
-              <InlineWordmark fill={C.lime} /> {officialHeadline(reward.title)}
+              <InlineWordmark fill={C.text} /> {officialHeadline(reward.title)}
             </h1>
           ) : brand ? (
             <>
@@ -466,13 +554,14 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
 
         {/* c: image, or the brand set large on the card */}
         <div className="mt-8 lg:mt-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-start">
-          <div className="aspect-square lg:aspect-[4/5] w-full overflow-hidden" style={{ background: C.card }}>
+          {/* A square frame at every width: the photo whole on its mat, or a panel when there is none. */}
+          <div className="aspect-square w-full overflow-hidden" style={{ background: reward.image_url ? C.mat : C.panel }}>
             {reward.image_url ? (
-              <img src={reward.image_url} alt={reward.title} className="h-full w-full object-cover" />
+              <img src={reward.image_url} alt={reward.title} className="h-full w-full object-contain p-[8%]" style={{ mixBlendMode: 'multiply' }} />
             ) : (
               <div className="flex h-full w-full items-center justify-center p-8 text-center">
                 {official ? (
-                  <span role="img" aria-label="NCTR"><NCTRNIcon size={160} fill={C.lime} className="h-[120px] w-[120px] lg:h-[160px] lg:w-[160px]" /></span>
+                  <span aria-hidden="true"><NCTRNIcon size={160} fill={C.tone} className="h-[120px] w-[120px] lg:h-[160px] lg:w-[160px]" /></span>
                 ) : brand ? (
                   <BrandName brand={brand} className="text-[48px] lg:text-[80px]" />
                 ) : (
@@ -506,15 +595,16 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
             )}
 
             {area === 'preview' && (
-              <button type="button" disabled className="h-14 w-full text-base" style={{ border: `1px solid ${C.line}`, color: C.quiet, fontFamily: BODY, fontWeight: 600 }}>
-                {previewOpensLabel(gate)}
+              <button type="button" disabled className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 text-base" style={{ border: `1px solid ${C.line}`, color: C.soft, fontFamily: BODY, fontWeight: 600 }}>
+                <LimeMark />
+                <span>{previewOpensLabel(gate)}</span>
               </button>
             )}
-            {area === 'sold_out' && <p style={{ color: C.text }}>All claimed.</p>}
-            {area === 'opens_on' && <p style={{ color: C.text }}>Opens on {longDate(reward.opens_to_all_at)}.</p>}
+            {area === 'sold_out' && <StageLine marked style={{ color: C.text }}>All claimed.</StageLine>}
+            {area === 'opens_on' && <StageLine marked style={{ color: C.text }}>Opens on {longDate(reward.opens_to_all_at)}.</StageLine>}
             {area === 'gated' && (
               <>
-                {gateLine && <p className="mb-4" style={{ color: C.text }}>{gateLine}</p>}
+                {gateLine && <StageLine marked={markOn === 'status'} className="mb-4" style={{ color: C.text }}>{gateLine}</StageLine>}
                 <Link to="/membership" className="inline-flex items-center gap-1 underline underline-offset-4" style={{ color: C.text }}>
                   See how status opens rewards
                   <ArrowUpRight size={16} strokeWidth={1.5} />
@@ -524,15 +614,15 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
             )}
             {area === 'needs_claims' && (
               <>
-                {gateLine && <p className="mb-4" style={{ color: C.text }}>{gateLine}</p>}
-                <p style={{ color: C.text }}>{needsClaimsLine(pricing.price, claimBalance)}</p>
+                {gateLine && <StageLine marked={markOn === 'status'} className="mb-4" style={{ color: C.text }}>{gateLine}</StageLine>}
+                <StageLine marked={markOn === 'first'} style={{ color: C.text }}>{needsClaimsLine(pricing.price, claimBalance)}</StageLine>
               </>
             )}
             {area === 'claim' && (
               <>
-                {gateLine && <p className="mb-4" style={{ color: C.text }}>{gateLine}</p>}
+                {gateLine && <StageLine marked={markOn === 'status'} className="mb-4" style={{ color: C.text }}>{gateLine}</StageLine>}
                 {claimButton()}
-                <p className="mt-3" style={costStyle}>{costLine}</p>
+                <StageLine marked={markOn === 'cost'} className="mt-3" style={costStyle}>{costLine}</StageLine>
                 {signedIn && balanceKnown && (
                   <p className="mt-1" style={costStyle}>You have {claimBalance} {claimBalance === 1 ? 'Claim' : 'Claims'}</p>
                 )}
@@ -552,50 +642,13 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
         </div>
       </div>
 
-      {/* g: reasons */}
-      {reasons && (
-        <section className="mt-14 pt-8" style={{ borderTop: `1px solid ${C.line}` }}>
-          <h2 className="text-[28px] lg:text-[36px]" style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1 }}>{reasons.title}</h2>
-          <p className="mt-3 max-w-[720px]" style={{ color: C.soft, lineHeight: 1.6 }}>{reasons.body}</p>
-        </section>
-      )}
-
-      {/* h: after you claim */}
-      <section className="mt-14">
-        <h2 style={{ ...monoLabel, color: C.label }}>After you claim</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {brand?.link && (
-            <div className="p-6" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-              <h3 className="text-[24px]" style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1 }}>Thank the maker</h3>
-              <a href={brand.link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 underline underline-offset-4" style={{ color: C.text }}>
-                <span>Visit {brand.slug === NCTR_ALLIANCE_SLUG ? <><InlineWordmark fill={C.text} /> Alliance</> : brand.name}</span>
-                <ArrowUpRight size={16} strokeWidth={1.5} />
-              </a>
-            </div>
-          )}
-          <div className="p-6" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-            <h3 className="text-[24px]" style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1 }}>Tell us how it went</h3>
-            <Link to={`/submit-content?reward_id=${reward.id}&type=review`} className="mt-3 inline-flex items-center gap-1 underline underline-offset-4" style={{ color: C.text }}>
-              Share your story
-              <ArrowUpRight size={16} strokeWidth={1.5} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* i: footer */}
-      <footer className="mt-14" style={{ fontFamily: MONO, fontSize: 12, color: C.quiet, lineHeight: 1.8 }}>
-        <p>Crescendo is part of the <InlineWordmark fill={C.quiet} /> Alliance.</p>
-        <p>Build Together</p>
-      </footer>
-
       {/* 390: the claim button stays in reach. Above the bottom menu when signed in, and clear of the floating N button. */}
       {showClaimButton && (
         <div
           className={`fixed left-0 right-0 z-40 lg:hidden px-5 py-3 ${signedIn ? 'bottom-16 md:bottom-0 pr-[88px] md:pr-5' : 'bottom-0'}`}
           style={{ background: C.page, borderTop: `1px solid ${C.line}` }}
         >
-          {claimButton('!h-12')}
+          {claimButton()}
           <p className="mt-2" style={costStyle}>{costLine}</p>
         </div>
       )}

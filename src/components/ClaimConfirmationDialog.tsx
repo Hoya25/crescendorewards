@@ -37,20 +37,22 @@ interface ClaimConfirmationDialogProps {
   onViewClaims?: () => void;
 }
 
-// The reward page's system: dark in both themes, 0 radius, lime on the one action.
+// The reward page's stage colours: dark in both themes, 0 radius, off-white on the one action.
 const HEAD = "'Barlow Condensed', sans-serif";
 const MONO = "'DM Mono', monospace";
-const LIME = '#E2FF6D';
-const CARD = '#131313';
-const QUIET = '#8A8A88';
-const LINE = '#2A2A2A';
+const ACTION = '#EDEDE6'; // the action colour: off-white (lime shows once, on the page)
+const CARD = '#1C1C1A';
+const INK = '#131313';
+const TEXT = '#EDEDE6';
+const QUIET = '#96968E';
+const LINE = '#383833';
 const label = { fontFamily: MONO, fontSize: 12, color: QUIET } as const;
 const row = "flex items-center justify-between gap-4";
 const hairline = { borderTop: `1px solid ${LINE}` } as const;
 
 // Icon by delivery method. The icon says how the reward is delivered, not that it has been.
 function getDeliveryIcon(method: DeliveryMethod | null | undefined): React.ReactNode {
-  const p = { size: 20, strokeWidth: 1.5, color: '#FFFFFF' } as const;
+  const p = { size: 20, strokeWidth: 1.5, color: TEXT } as const;
   switch (method) {
     case 'instant_code':
       return <Code {...p} />;
@@ -127,10 +129,10 @@ export function ClaimConfirmationDialog({
     }
   };
 
-  const contentClass = "reward-dark sm:max-w-md border";
-  const contentStyle = { background: CARD, borderColor: LINE, color: '#FFFFFF' } as const;
-  const quietButton = "h-11 px-5 border bg-transparent text-white hover:bg-white/5 hover:text-white w-full sm:w-auto mt-0";
-  const limeButton = "h-11 px-5 w-full sm:w-auto font-semibold hover:opacity-90";
+  const contentClass = "reward-dark reward-stage sm:max-w-md border";
+  const contentStyle = { background: CARD, borderColor: LINE, color: TEXT } as const;
+  const quietButton = "h-11 px-5 border bg-transparent text-[#EDEDE6] hover:bg-[#252523] hover:text-[#EDEDE6] w-full sm:w-auto mt-0";
+  const actionButton = "h-11 px-5 w-full sm:w-auto font-semibold hover:opacity-90";
 
   // Success State
   if (showSuccess) {
@@ -144,7 +146,7 @@ export function ClaimConfirmationDialog({
                 {successContent.title}
               </AlertDialogTitle>
             </div>
-            <AlertDialogDescription style={{ color: '#D9D9D9' }}>
+            <AlertDialogDescription style={{ color: '#C4C4BC' }}>
               {successContent.description}
             </AlertDialogDescription>
 
@@ -153,7 +155,7 @@ export function ClaimConfirmationDialog({
 
             {/* Code Display for instant_code */}
             {deliveryMethod === 'instant_code' && claimCode && (
-              <div className="w-full p-4 border" style={{ borderColor: LINE, background: '#0D0D0D' }}>
+              <div className="w-full p-4 border" style={{ borderColor: LINE, background: '#252523' }}>
                 <p className="mb-2" style={label}>Your Reward Code</p>
                 <div className={row}>
                   <code className="text-xl font-bold tracking-widest" style={{ fontFamily: MONO }}>
@@ -161,9 +163,9 @@ export function ClaimConfirmationDialog({
                   </code>
                   <button type="button" onClick={handleCopyCode} aria-label="Copy code" className="h-8 w-8 inline-flex items-center justify-center">
                     {codeCopied ? (
-                      <Check size={16} strokeWidth={1.5} color={LIME} />
+                      <Check size={16} strokeWidth={1.5} color={ACTION} />
                     ) : (
-                      <Copy size={16} strokeWidth={1.5} color="#FFFFFF" />
+                      <Copy size={16} strokeWidth={1.5} color={TEXT} />
                     )}
                   </button>
                 </div>
@@ -193,7 +195,7 @@ export function ClaimConfirmationDialog({
                 View My Claims
               </button>
             )}
-            <AlertDialogAction onClick={onClose} className={limeButton} style={{ background: LIME, color: CARD }}>
+            <AlertDialogAction onClick={onClose} className={actionButton} style={{ background: ACTION, color: INK }}>
               Continue Browsing
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -210,8 +212,8 @@ export function ClaimConfirmationDialog({
           <AlertDialogTitle style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', fontSize: 28, lineHeight: 1 }}>
             Confirm Claim
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-left" style={{ color: '#D9D9D9' }}>
-            You're about to claim <span className="font-medium text-white">"{rewardTitle}"</span>
+          <AlertDialogDescription className="text-left" style={{ color: '#C4C4BC' }}>
+            You're about to claim <span className="font-medium text-[#EDEDE6]">"{rewardTitle}"</span>
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -283,8 +285,8 @@ export function ClaimConfirmationDialog({
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isLoading}
-            className={limeButton}
-            style={{ background: LIME, color: CARD }}
+            className={actionButton}
+            style={{ background: ACTION, color: INK }}
           >
             {isLoading ? (
               "Processing..."

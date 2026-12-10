@@ -126,3 +126,55 @@ test('list: listed until unpublish_at, not at or after it', () => {
   assert.equal(m.isListedNow(null, '2026-12-08T12:00:00Z', NOW), false);
   assert.equal(m.isListedNow('2026-12-01T00:00:00Z', '2026-12-07T00:00:00Z', NOW), false);
 });
+
+// Reward page, split design: stage eyebrow and claim button colour
+const joined = (o = {}) => ({ name: 'Joined Brand', slug: 'joined-brand', accent_color: '#7A8FA6', link: null, story: null, consent: true, hidden: false, ...o });
+const alliance = { name: 'NCTR Alliance', slug: 'nctr-alliance', accent_color: '#7A8FA6', link: null, story: null, consent: true, hidden: false };
+test('stage eyebrow checks the accent against #1C1C1A and falls back to #96968E', () => {
+  assert.equal(m.stageEyebrowColor('#7A8FA6'), '#7A8FA6');
+  assert.equal(m.stageEyebrowColor('#5A5A58'), '#96968E');
+  assert.equal(m.stageEyebrowColor(null), '#96968E');
+  assert.ok(m.contrastRatio('#7A8FA6', '#1C1C1A') >= 4.5);
+  assert.ok(m.contrastRatio('#5A5A58', '#1C1C1A') < 4.5);
+});
+test('the list eyebrow is unchanged: #0D0D0D and #A3A3A0', () => {
+  assert.equal(m.eyebrowColor('#5A5A58'), '#A3A3A0');
+  assert.equal(m.eyebrowColor(null), '#A3A3A0');
+});
+test('joined brand: consent, not hidden, not the Alliance', () => {
+  assert.equal(m.isJoinedBrand(joined()), true);
+  assert.equal(m.isJoinedBrand(joined({ hidden: true })), false);
+  assert.equal(m.isJoinedBrand(joined({ consent: false })), false);
+  assert.equal(m.isJoinedBrand(alliance), false);
+  assert.equal(m.isJoinedBrand(joined({ hidden: undefined })), false);
+  assert.equal(m.isJoinedBrand(null), false);
+});
+test('claim button a: joined brand, accent passes (#131313 on #7A8FA6 is 5.58:1): accent', () => {
+  assert.ok(Math.abs(m.contrastRatio('#131313', '#7A8FA6') - 5.58) < 0.01);
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, joined()), '#7A8FA6');
+});
+test('claim button b: joined brand, accent fails (#131313 on #5A5A58 is 2.69:1): off-white', () => {
+  assert.ok(Math.abs(m.contrastRatio('#131313', '#5A5A58') - 2.69) < 0.01);
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, joined({ accent_color: '#5A5A58' })), '#EDEDE6');
+});
+test('claim button c: spotlight (everyday) reward with a joined brand and a passing accent: off-white', () =>
+  assert.equal(m.claimButtonColour({ credit_kind: 'everyday' }, joined()), '#EDEDE6'));
+test('claim button d: official reward, brand nctr-alliance: off-white', () =>
+  assert.equal(m.claimButtonColour({ credit_kind: 'official' }, alliance), '#EDEDE6'));
+test('claim button: hidden brand: off-white', () =>
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, joined({ hidden: true })), '#EDEDE6'));
+test('claim button: brand with consent false: off-white', () =>
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, joined({ consent: false })), '#EDEDE6'));
+test('claim button: no brand, no accent, not a colour: off-white', () => {
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, null), '#EDEDE6');
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, joined({ accent_color: null })), '#EDEDE6');
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, joined({ accent_color: 'blue' })), '#EDEDE6');
+});
+test('split design text colours read at 4.5:1 on their backgrounds', () => {
+  const pairs = [
+    ['#EDEDE6', '#1C1C1A'], ['#C4C4BC', '#1C1C1A'], ['#96968E', '#1C1C1A'], ['#EDEDE6', '#252523'],
+    ['#131313', '#EDEDE6'], ['#131313', '#F5F4F0'], ['#3D3D3A', '#F5F4F0'], ['#62625E', '#F5F4F0'],
+    ['#131313', '#FCFBF8'], ['#3D3D3A', '#FCFBF8'], ['#62625E', '#FCFBF8'],
+  ];
+  for (const [fg, bg] of pairs) assert.ok(m.contrastRatio(fg, bg) >= 4.5, `${fg} on ${bg}`);
+});

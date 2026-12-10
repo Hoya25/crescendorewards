@@ -16,3 +16,4 @@
 - [x] Verify server safeguards and member/isolated-admin displays; delete all test rows.
 - [ ] Verify live admin decisions and member-bell notifications — blocked by the instruction not to use another admin account or grant roles.
 - [ ] Confirm the ADMIN_EMAIL recipient and inbox delivery — the existing secret and its recipient inbox are unavailable here.
+- [ ] Follow-up: have the reward page read return the brand's hidden value so the joined-brand claim button accent can take effect (needs a database change; ruled 2026-12-10 as later work).

@@ -10,6 +10,8 @@ export interface RewardBrand {
   link: string | null;
   story: string | null;
   consent: boolean;
+  /** Sent by the server when it reports whether the brand is hidden. Absent means not known. */
+  hidden?: boolean | null;
 }
 
 /** The only kind labels. "MEMBER PICK" is not used. */
@@ -139,9 +141,74 @@ export function contrastRatio(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** The brand accent colours the eyebrow only when it reads at 4.5:1 on the page; else the label colour. */
-export function eyebrowColor(accent: string | null | undefined): string {
-  return accent && contrastRatio(accent, PAGE_BACKGROUND) >= 4.5 ? accent : LABEL_COLOR;
+/** Reward page, top stage (dark). */
+export const STAGE = {
+  background: '#1C1C1A',
+  text: '#EDEDE6',
+  secondary: '#C4C4BC',
+  quiet: '#96968E',
+  line: '#383833',
+  panel: '#252523',
+  mat: '#EFEDE6',
+  toneOnTone: '#3F3F3A',
+  lime: '#E2FF6D',
+} as const;
+
+/** Reward page, lower half (paper). */
+export const PAPER = {
+  background: '#F5F4F0',
+  ink: '#131313',
+  secondary: '#3D3D3A',
+  quiet: '#62625E',
+  line: '#E4E0D5',
+  card: '#FCFBF8',
+} as const;
+
+/**
+ * The brand accent colours the eyebrow only when it reads at 4.5:1 on its
+ * background; else the fallback label colour. The list checks against its own
+ * page colour (the defaults); the reward page passes the stage's.
+ */
+export function eyebrowColor(
+  accent: string | null | undefined,
+  background: string = PAGE_BACKGROUND,
+  fallback: string = LABEL_COLOR,
+): string {
+  return accent && contrastRatio(accent, background) >= 4.5 ? accent : fallback;
+}
+
+/** The eyebrow on the reward page's stage: checked against #1C1C1A, falling back to #96968E. */
+export function stageEyebrowColor(accent: string | null | undefined): string {
+  return eyebrowColor(accent, STAGE.background, STAGE.quiet);
+}
+
+/** Claim button: off-white unless a joined brand's accent carries the ink. */
+export const CLAIM_BUTTON_DEFAULT = STAGE.text;
+export const CLAIM_BUTTON_TEXT = PAPER.ink;
+
+/**
+ * A joined brand: consent given, known not to be hidden, and not the Alliance
+ * itself. A brand whose hidden state is not known does not count as joined.
+ */
+export function isJoinedBrand(brand: RewardBrand | null | undefined): boolean {
+  if (!brand) return false;
+  return brand.consent === true && brand.hidden === false && brand.slug !== NCTR_ALLIANCE_SLUG;
+}
+
+/**
+ * Claim button background. A joined brand's accent, only on a reward that is
+ * neither a spotlight (everyday) nor an official one, and only when #131313
+ * reads on it at 4.5:1 or more; off-white #EDEDE6 in every other case.
+ */
+export function claimButtonColour(
+  reward: { credit_kind?: string | null } | null | undefined,
+  brand: RewardBrand | null | undefined,
+): string {
+  const kind = reward?.credit_kind;
+  if (kind === 'everyday' || kind === 'official') return CLAIM_BUTTON_DEFAULT;
+  if (!isJoinedBrand(brand)) return CLAIM_BUTTON_DEFAULT;
+  const accent = (brand!.accent_color || '').trim();
+  return contrastRatio(CLAIM_BUTTON_TEXT, accent) >= 4.5 ? accent : CLAIM_BUTTON_DEFAULT;
 }
 
 /** Official headline: the title without its leading "NCTR " (the wordmark stands in for it). */

@@ -415,3 +415,47 @@ html.theme-transitioning *::after {
 .reward-dark *::after {
   border-radius: 0 !important;
 }
+
+/* Reward page, split design: the stage colours (#1C1C1A, #EDEDE6, #383833) for
+   the page and for the dialogs, menus and toasts it opens. The rewards list
+   keeps .reward-dark as it is. */
+.reward-dark.reward-stage {
+  --background: 60 3.7% 10.6%;
+  --foreground: 60 16.3% 91.6%;
+  --card: 60 2.8% 14.1%;
+  --card-foreground: 60 16.3% 91.6%;
+  --popover: 60 3.7% 10.6%;
+  --popover-foreground: 60 16.3% 91.6%;
+  --primary: 60 16.3% 91.6%;
+  --primary-foreground: 0 0% 7.5%;
+  --secondary: 60 2.8% 14.1%;
+  --secondary-foreground: 60 16.3% 91.6%;
+  --muted: 60 2.8% 14.1%;
+  --muted-foreground: 60 3.7% 57.3%;
+  --accent: 60 2.8% 14.1%;
+  --accent-foreground: 60 16.3% 91.6%;
+  --destructive-foreground: 60 16.3% 91.6%;
+  --border: 60 4.7% 21%;
+  --input: 60 4.7% 21%;
+  --ring: 60 16.3% 91.6%;
+}
+/* Toasts from the reward page, refusals included, sit on the stage colour with the stage line. */
+li.reward-dark.reward-stage {
+  --destructive: 60 3.7% 10.6%;
+  border-color: #383833 !important;
+}
+/* Focus: 1px off-white on the stage, 1px ink on paper. No lime. */
+.reward-dark.reward-stage :focus-visible {
+  outline: 1px solid #EDEDE6 !important;
+  outline-offset: 2px;
+}
+.reward-dark .reward-paper :focus-visible {
+  outline: 1px solid #131313 !important;
+  outline-offset: 2px;
+}
+/* "Backed" and "Saved" on the stage: off-white with an underline. */
+.reward-dark.reward-stage button[aria-pressed='true'] {
+  color: #EDEDE6 !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

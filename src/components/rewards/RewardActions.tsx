@@ -19,7 +19,7 @@ function SaveRewardButton({ rewardId }: { rewardId: string }) {
       type="button"
       aria-pressed={saved}
       className={quietActionClass}
-      style={{ ...quietAction, color: saved ? '#E2FF6D' : 'inherit' }}
+      style={{ ...quietAction, color: saved ? '#EDEDE6' : 'inherit', textDecoration: saved ? 'underline' : undefined, textUnderlineOffset: saved ? 4 : undefined }}
       onClick={() => {
         if (!isAuthenticated) {
           setAuthMode?.('signin');
@@ -37,7 +37,7 @@ function SaveRewardButton({ rewardId }: { rewardId: string }) {
 /** The two quiet actions under the claim area: back this reward, and save it. */
 export function RewardActions({ rewardId, rewardName, tierRequired, claimable }: Props) {
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2" style={{ color: '#D9D9D9' }}>
+    <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2" style={{ color: '#C4C4BC' }}>
       <BackRewardButton rewardId={rewardId} rewardName={rewardName} tierRequired={tierRequired} claimable={claimable} />
       <SaveRewardButton rewardId={rewardId} />
     </div>
