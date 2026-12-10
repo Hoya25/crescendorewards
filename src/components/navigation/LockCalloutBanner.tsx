@@ -29,15 +29,15 @@ export function LockCalloutBanner() {
   return (
     <div 
       className="w-full px-4 py-3 flex items-center justify-between gap-3"
-      style={{ background: '#E2FF6D', color: '#323232' }}
+      style={{ background: '#252523', color: '#C4C4BC', borderBottom: '1px solid #383833' }}
     >
       <button
         onClick={() => navigate('/membership')}
         className="flex-1 flex items-center gap-2 text-sm font-medium text-left min-w-0"
-        style={{ color: '#323232' }}
+        style={{ color: '#C4C4BC' }}
       >
         <span className="truncate">
-          You have <span className="font-bold">{availableNctr.toLocaleString()} NCTR</span> ready. Commit it for 360 days to activate your status and unlock your rewards.
+          You have <span className="font-bold">{availableNctr.toLocaleString()} NCTR</span> ready. Commit it for 360 days to activate your status and open your rewards.
         </span>
         <ArrowRight className="w-4 h-4 flex-shrink-0" />
       </button>
@@ -46,7 +46,7 @@ export function LockCalloutBanner() {
         className="p-1 rounded-full hover:bg-black/10 transition-colors flex-shrink-0"
         aria-label="Dismiss"
       >
-        <X className="w-4 h-4" style={{ color: '#323232' }} />
+        <X className="w-4 h-4" style={{ color: '#C4C4BC' }} />
       </button>
     </div>
   );

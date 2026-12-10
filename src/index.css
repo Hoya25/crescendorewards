@@ -419,7 +419,9 @@ html.theme-transitioning *::after {
 /* Reward page, split design: the stage colours (#1C1C1A, #EDEDE6, #383833) for
    the page and for the dialogs, menus and toasts it opens. The rewards list
    keeps .reward-dark as it is. */
-.reward-dark.reward-stage {
+.reward-dark.reward-stage,
+.frame-stage,
+.app-frame [data-sidebar="sidebar"] {
   --background: 60 3.7% 10.6%;
   --foreground: 60 16.3% 91.6%;
   --card: 60 2.8% 14.1%;
@@ -458,4 +460,37 @@ li.reward-dark.reward-stage {
   color: #EDEDE6 !important;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* App chrome stays on the stage without passing theme tokens into page content. */
+.frame-stage,
+.app-frame [data-sidebar="sidebar"] {
+  color: #C4C4BC;
+  background-color: #1C1C1A;
+  border-color: #383833;
+  color-scheme: dark;
+}
+.frame-stage :focus-visible,
+.app-frame [data-sidebar="sidebar"] :focus-visible {
+  outline: 1px solid #EDEDE6;
+  outline-offset: 2px;
+}
+/* Mobile sidebar content is portalled outside the provider. */
+[data-sidebar="sidebar"][data-mobile="true"] {
+  --background: 60 3.7% 10.6%;
+  --foreground: 60 16.3% 91.6%;
+  --primary: 60 16.3% 91.6%;
+  --primary-foreground: 0 0% 7.5%;
+  --muted-foreground: 60 3.7% 57.3%;
+  --accent: 60 2.8% 14.1%;
+  --accent-foreground: 60 16.3% 91.6%;
+  --sidebar-background: 60 3.7% 10.6%;
+  --sidebar-foreground: 60 6.3% 75.3%;
+  --sidebar-accent: 60 2.8% 14.1%;
+  --sidebar-accent-foreground: 60 16.3% 91.6%;
+  --sidebar-border: 60 4.7% 21%;
+  --border: 60 4.7% 21%;
+  --ring: 60 16.3% 91.6%;
+  color: #C4C4BC;
+  background: #1C1C1A;
 }

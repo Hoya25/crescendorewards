@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
 import { cn } from '@/lib/utils';
 
+import { STAGE } from '@/lib/rewardCredit';
+
 import { TIERS as CANONICAL_TIERS } from '@/constants/tiers';
 
 const TIER_THRESHOLDS = CANONICAL_TIERS.map(t => ({
@@ -70,26 +72,26 @@ export function StatusBadgeSidebar() {
   return (
     <div
       onClick={() => navigate('/membership')}
-      className="cursor-pointer rounded-lg p-3 mx-2 transition-colors bg-muted/50 hover:bg-muted border border-border"
+      className="cursor-pointer p-3 mx-2 transition-colors border" style={{ background: STAGE.panel, borderColor: STAGE.line, borderRadius: 0 }}
     >
       <div className="flex items-center gap-2 mb-2">
         <TierBadgeCircle color={info.tierColor} size={20} />
-        <span className="text-sm font-semibold text-foreground">{info.tierName}</span>
+        <span className="text-sm font-semibold" style={{ color: STAGE.text }}>{info.tierName}</span>
       </div>
 
       {/* Progress bar */}
-      <div className="w-full h-1.5 rounded-full bg-neutral-700 overflow-hidden mb-1.5">
+      <div className="w-full h-1.5 overflow-hidden mb-1.5" style={{ background: STAGE.line, borderRadius: 0 }}>
         <div
-          className="h-full rounded-full transition-all duration-500 ease-out"
+          className="h-full transition-all duration-500 ease-out"
           style={{
             width: `${info.progress}%`,
-            backgroundColor: info.tierColor,
+            backgroundColor: STAGE.text,
           }}
         />
       </div>
 
       {/* Progress text */}
-      <p className="text-[11px] text-muted-foreground leading-tight">
+      <p className="text-[11px] leading-tight" style={{ color: STAGE.quiet }}>
         {info.isMaxTier
           ? 'Maximum Status'
           : total360Locked === 0

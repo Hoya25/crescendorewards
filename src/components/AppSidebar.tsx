@@ -91,13 +91,13 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
         className={cn(
           "cursor-pointer",
           active 
-            ? "bg-accent text-accent-foreground" 
+            ? "bg-accent text-[#EDEDE6] underline underline-offset-4" 
             : "hover:bg-accent hover:text-accent-foreground"
         )}
       >
         <item.icon className="h-4 w-4" />
         {open && (
-          <span className="text-sm leading-tight truncate">{item.title}</span>
+          <span className={cn("text-sm leading-tight truncate", active && "underline underline-offset-4")}>{item.title}</span>
         )}
       </SidebarMenuButton>
     );
@@ -110,7 +110,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
       <SidebarContent>
         {/* Membership */}
         <SidebarGroup>
-          {open && <SidebarGroupLabel style={{ fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#8A8A88', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Membership</SidebarGroupLabel>}
+          {open && <SidebarGroupLabel style={{ fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#96968E', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Membership</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>
               {membershipNavItems.filter(i => i.url !== '/contribute' || canList).map(renderNavItem)}
@@ -121,7 +121,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
         {/* Explore */}
         <SidebarSeparator />
         <SidebarGroup>
-          {open && <SidebarGroupLabel style={{ fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#8A8A88', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Explore</SidebarGroupLabel>}
+          {open && <SidebarGroupLabel style={{ fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#96968E', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Explore</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>
               {exploreNavItems.map(renderNavItem)}
@@ -179,17 +179,17 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
                 onClick={() => handleNavigation('/profile')}
                 className={cn(
                   "cursor-pointer rounded-lg p-3 mx-2 transition-colors",
-                  "bg-primary/5 hover:bg-primary/10 border border-primary/10"
+                  "bg-[#252523] hover:bg-[#383833] border border-[#383833]"
                 )}
               >
                 {open ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium">Complete Profile</span>
-                      <span className="text-primary font-semibold">{percentage}%</span>
+                      <span className="text-[#EDEDE6] font-semibold">{percentage}%</span>
                     </div>
-                    <Progress value={percentage} className="h-1.5" />
-                    <p className="text-xs text-muted-foreground">
+                    <Progress value={percentage} className="h-1.5 bg-[#383833] [&>div]:bg-[#EDEDE6]" />
+                    <p className="text-xs text-[#96968E]">
                       Complete setup for bonus Claims
                     </p>
                   </div>
@@ -201,7 +201,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
                         <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2"
                           strokeDasharray={2 * Math.PI * 14}
                           strokeDashoffset={2 * Math.PI * 14 * (1 - percentage / 100)}
-                          className="text-primary transition-all duration-300" strokeLinecap="round"
+                          className="text-[#EDEDE6] transition-all duration-300" strokeLinecap="round"
                         />
                       </svg>
                       <span className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold">{percentage}</span>

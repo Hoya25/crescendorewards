@@ -62,8 +62,8 @@ export function FavoritesPage() {
             <RewardListNote>No saved rewards yet.</RewardListNote>
             <Link
               to="/rewards"
-              className="mt-3 inline-block underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E2FF6D]"
-              style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.soft }}
+              className="mt-3 inline-block underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#EDEDE6]"
+              style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.secondary }}
             >
               Browse rewards
             </Link>

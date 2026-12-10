@@ -15,6 +15,7 @@ import {
   RewardListShell,
   RewardTile,
 } from '@/components/rewards/RewardTile';
+import { NCTRNIcon } from '@/components/brand/NCTRLogos';
 import { claimsCount, type RewardListItem } from '@/lib/rewardCredit';
 
 const MONO = "'DM Mono', monospace";
@@ -60,11 +61,11 @@ export function RewardsPage() {
       <RewardListHeading>Rewards</RewardListHeading>
       {signedIn && (
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          {statusLine ? <RewardListNote>{statusLine}</RewardListNote> : <span />}
+          {statusLine ? <div className="flex items-center gap-2"><span aria-hidden="true"><NCTRNIcon size={18} fill={LIST.lime} /></span><RewardListNote>{statusLine}</RewardListNote></div> : <span />}
           <Link
             to="/favorites"
-            className="hover:underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E2FF6D]"
-            style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.soft }}
+            className="hover:underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#EDEDE6]"
+            style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.secondary }}
           >
             Saved
           </Link>
@@ -80,8 +81,8 @@ export function RewardsPage() {
                 key={b.slug}
                 to={active ? '/rewards' : `/rewards?brand=${encodeURIComponent(b.slug)}`}
                 aria-current={active ? 'true' : undefined}
-                className="hover:underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E2FF6D]"
-                style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: active ? LIST.lime : LIST.soft }}
+                className="hover:underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#EDEDE6]"
+                style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: active ? LIST.text : LIST.secondary, textDecoration: active ? 'underline' : undefined }}
               >
                 {b.name}
               </Link>
@@ -101,7 +102,7 @@ export function RewardsPage() {
               onClick={() => refetch()}
               disabled={isFetching}
               className="mt-3 underline underline-offset-4"
-              style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.soft }}
+              style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.secondary }}
             >
               Try again
             </button>

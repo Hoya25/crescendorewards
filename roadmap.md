@@ -20,3 +20,5 @@
 - [ ] Rad Premium Pass: five OPEN values to be ruled by Anderson before is_preview is set to false: status (none for now), Claims cost (5, provisional), quantity (no limit for now), pass length (not stored yet), delivery (by code, provisional).
 - [ ] Later slice: admin fields for a brand's tagline, logo and image.
 - [x] After the next publish: clear the listing start date (publish_at) on Rad Premium Pass so it returns to the rewards list (done 2026-12-10, checked on the live site). It is held off the list because the published list card showed its provisional cost.
+- [x] LIST-FRAME-1 applied in the preview (list and app frame on the stage colours); not published.
+- [ ] Later slice: restyle pages that still have the old look inside the new frame (dashboard, profile and the others listed in the LIST-FRAME-1 report), including the unreadable white "YOUR NEXT MOVE" heading on the light-theme dashboard.

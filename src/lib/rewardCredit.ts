@@ -203,6 +203,11 @@ export function eyebrowColor(
   return accent && contrastRatio(accent, background) >= 4.5 ? accent : fallback;
 }
 
+/** Eyebrow on another dark surface, falling back to the stage's quiet label. */
+export function eyebrowColorOn(accent: string | null | undefined, background: string): string {
+  return eyebrowColor(accent, background, STAGE.quiet);
+}
+
 /** The eyebrow on the reward page's stage: checked against #1C1C1A, falling back to #96968E. */
 export function stageEyebrowColor(accent: string | null | undefined): string {
   return eyebrowColor(accent, STAGE.background, STAGE.quiet);

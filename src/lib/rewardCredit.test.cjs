@@ -12,6 +12,13 @@ vm.runInNewContext(compiled, { exports: mod.exports, module: mod, Date, Number, 
 const m = mod.exports;
 const brand = (consent) => ({ name: 'Rehearsal Brand', slug: 'rehearsal-brand', accent_color: null, link: null, story: null, consent });
 
+test('list eyebrow checks the tile panel without changing the stage eyebrow', () => {
+  assert.equal(m.eyebrowColorOn('#EE4485', '#252523'), '#96968E');
+  assert.equal(m.eyebrowColorOn('#FFFFFF', '#252523'), '#FFFFFF');
+  assert.equal(m.eyebrowColorOn(null, '#252523'), '#96968E');
+  assert.equal(m.stageEyebrowColor('#EE4485'), '#EE4485');
+});
+
 test('kind labels are the three allowed ones', () =>
   assert.deepEqual({ ...m.CREDIT_KIND_LABELS }, { everyday: 'SPOTLIGHT', official: 'OFFICIAL', direct: 'SPONSORED' }));
 test('everyday credit', () => assert.equal(m.creditName('everyday', null), "Members' everyday shopping"));

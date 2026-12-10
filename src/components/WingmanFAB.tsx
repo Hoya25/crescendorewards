@@ -433,7 +433,8 @@ export function WingmanFAB() {
           height: 48,
           borderRadius: '50%',
           background: '#323232',
-          border: '1.5px solid #E2FF6D',
+          border: 'none',
+          boxShadow: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -442,34 +443,9 @@ export function WingmanFAB() {
           padding: 0,
         }}
       >
-        <NCTRNIcon size={22} fill="#E2FF6D" />
+        <NCTRNIcon size={22} fill="#D9D9D9" />
       </button>
-      <style>{`
-        @keyframes nctr-fab-glow {
-          0%, 100% { box-shadow: 0 0 12px rgba(226,255,109,0.28); }
-          50%      { box-shadow: 0 0 24px rgba(226,255,109,0.55), 0 0 4px 4px rgba(226,255,109,0.10); }
-        }
-        @keyframes nctr-fab-pulse-ring {
-          0%   { opacity: 0.6; transform: scale(1); }
-          100% { opacity: 0;   transform: scale(1.45); }
-        }
-        .nctr-fab {
-          animation: nctr-fab-glow 3.2s ease-in-out infinite;
-        }
-        .nctr-fab::before {
-          content: "";
-          position: absolute;
-          inset: -1.5px;
-          border-radius: 50%;
-          border: 1.5px solid #E2FF6D;
-          animation: nctr-fab-pulse-ring 3.2s ease-in-out infinite;
-          pointer-events: none;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .nctr-fab { animation: none !important; }
-          .nctr-fab::before { animation: none !important; opacity: 0.3 !important; }
-        }
-      `}</style>
+
     </>
   );
 }

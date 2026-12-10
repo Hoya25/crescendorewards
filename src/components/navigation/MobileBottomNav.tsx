@@ -30,7 +30,7 @@ export function MobileBottomNav() {
   return (
     <nav 
       className="fixed bottom-0 left-0 right-0 z-50 md:hidden safe-area-inset-bottom"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)', background: '#0D0D0D', borderTop: '1px solid #2A2A2A' }}
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)', background: '#1C1C1A', borderTop: '1px solid #383833' }}
     >
       <div className="flex items-center justify-around h-16">
         {navItems.map((item) => {
@@ -43,8 +43,8 @@ export function MobileBottomNav() {
               onClick={() => handleClick(item)}
               className="flex flex-col items-center justify-center gap-1 px-3 py-2 min-w-[60px] transition-colors"
             >
-              <Icon size={20} strokeWidth={1.5} color={active ? '#E2FF6D' : '#D9D9D9'} aria-hidden="true" />
-              <span className="text-xs font-medium" style={{ color: active ? '#E2FF6D' : '#D9D9D9' }}>{item.label}</span>
+              <Icon size={20} strokeWidth={1.5} color={active ? '#EDEDE6' : '#C4C4BC'} aria-hidden="true" />
+              <span className="text-xs font-medium" style={{ textDecoration: active ? 'underline' : undefined, textUnderlineOffset: '4px', color: active ? '#EDEDE6' : '#C4C4BC' }}>{item.label}</span>
             </button>
           );
         })}

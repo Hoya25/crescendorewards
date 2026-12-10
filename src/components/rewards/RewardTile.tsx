@@ -9,7 +9,8 @@ import { getRewardPriceForUser } from '@/utils/getRewardPrice';
 import { isPreviewReward } from '@/lib/previewRewards';
 import {
   costLabel,
-  eyebrowColor,
+  eyebrowColorOn,
+  STAGE,
   imageFit,
   officialHeadline,
   statusName,
@@ -22,28 +23,20 @@ const HEAD = "'Barlow Condensed', sans-serif";
 const BODY = "'DM Sans', sans-serif";
 const MONO = "'DM Mono', monospace";
 
-/** The list system: dark in both themes. */
-export const LIST = {
-  page: '#0D0D0D',
-  card: '#131313',
-  lime: '#E2FF6D',
-  text: '#FFFFFF',
-  soft: '#D9D9D9',
-  quiet: '#8A8A88',
-  line: '#2A2A2A',
-};
+/** The list uses the reward stage's single palette. */
+export const LIST = STAGE;
 
 /** Dark page frame shared by the reward lists: 1200 wide, 32px sides (16 at 390). */
 export function RewardListShell({ children }: { children: ReactNode }) {
   const { isAuthenticated, setShowAuthModal, setAuthMode } = useAuthContext();
   return (
-    <div className="reward-dark min-h-screen" style={{ background: LIST.page, color: LIST.text, fontFamily: BODY, fontSize: 16 }}>
+    <div className="reward-dark reward-stage min-h-screen" style={{ background: LIST.background, color: LIST.text, fontFamily: BODY, fontSize: 16 }}>
       {/* Signed out there is no app frame: a minimal bar, home and sign in. */}
       {!isAuthenticated && (
         <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-4 sm:px-8 pt-5">
           <Link
             to="/"
-            className="outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E2FF6D]"
+            className="outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#EDEDE6]"
             style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 20, letterSpacing: '0.04em', textTransform: 'uppercase', lineHeight: 1, color: LIST.text }}
           >
             Crescendo
@@ -51,8 +44,8 @@ export function RewardListShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => { setAuthMode('signin'); setShowAuthModal(true); }}
-            className="hover:underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E2FF6D]"
-            style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.soft }}
+            className="hover:underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#EDEDE6]"
+            style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: LIST.secondary }}
           >
             Sign in
           </button>
@@ -125,10 +118,10 @@ export function RewardTile({ reward }: { reward: RewardListItem }) {
   return (
     <Link
       to={`/rewards/${reward.id}`}
-      className="block border border-[#2A2A2A] hover:border-[#8A8A88] transition-colors outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E2FF6D]"
-      style={{ background: LIST.card, color: LIST.text }}
+      className="block border border-[#383833] hover:border-[#96968E] transition-colors outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#EDEDE6]"
+      style={{ background: LIST.panel, color: LIST.text }}
     >
-      <div className="aspect-[4/3] w-full overflow-hidden" style={{ background: LIST.card }}>
+      <div className="aspect-[4/3] w-full overflow-hidden" style={{ background: reward.image_url && imageFit(reward.image_fit) === 'contain' ? LIST.mat : LIST.panel }}>
         {reward.image_url ? (
           // 'cover' fills the frame edge to edge; every other reward is shown whole, with padding.
           <img
@@ -136,11 +129,12 @@ export function RewardTile({ reward }: { reward: RewardListItem }) {
             alt=""
             loading="lazy"
             className={imageFit(reward.image_fit) === 'cover' ? 'h-full w-full object-cover' : 'h-full w-full object-contain p-4'}
+            style={{ mixBlendMode: imageFit(reward.image_fit) === 'contain' ? 'multiply' : undefined }}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center p-6 text-center">
             {official ? (
-              <span role="img" aria-label="NCTR"><NCTRNIcon size={64} fill={LIST.lime} /></span>
+              <span aria-hidden="true"><NCTRNIcon size={64} fill={LIST.toneOnTone} /></span>
             ) : (
               <span className="text-[32px]" style={{ fontFamily: HEAD, fontWeight: 900, textTransform: 'uppercase', lineHeight: 0.95, overflowWrap: 'anywhere' }}>
                 {brand?.name || reward.title}
@@ -152,15 +146,15 @@ export function RewardTile({ reward }: { reward: RewardListItem }) {
 
       <div className="p-4">
         {eyebrow && (
-          <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: eyebrowColor(brand?.accent_color) }}>
+          <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: eyebrowColorOn(brand?.accent_color, LIST.panel) }}>
             {eyebrow}
           </p>
         )}
         <h2 className="mt-2 line-clamp-2" style={{ fontFamily: HEAD, fontSize: 24, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1.05, color: LIST.text }}>
-          {official ? <><InlineWordmark fill={LIST.lime} /> {officialHeadline(reward.title)}</> : reward.title}
+          {official ? <><InlineWordmark fill={LIST.text} /> {officialHeadline(reward.title)}</> : reward.title}
         </h2>
         {/* A preview reward cannot be claimed yet: the label stands where the cost would be. */}
-        <p className="mt-2" style={{ fontFamily: MONO, fontSize: 14, color: LIST.soft }}>{isPreviewReward(reward) ? 'PREVIEW' : costLabel(price)}</p>
+        <p className="mt-2" style={{ fontFamily: MONO, fontSize: 14, color: LIST.secondary }}>{isPreviewReward(reward) ? 'PREVIEW' : costLabel(price)}</p>
         {state && <p className="mt-1" style={{ fontFamily: MONO, fontSize: 14, color: LIST.quiet }}>{state}</p>}
       </div>
     </Link>

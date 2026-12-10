@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
 import { useAuthContext } from '@/contexts/AuthContext';
 
+import { STAGE } from '@/lib/rewardCredit';
+
 const GOLD_TIER_LEVEL = 3; // Bronze=1, Silver=2, Gold=3, Platinum=4, Diamond=5
 
 export function RewardRequestSection() {
@@ -45,9 +47,9 @@ export function RewardRequestSection() {
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
-    background: '#0D0D0D',
-    border: '1px solid #2A2A2A',
-    color: '#FFFFFF',
+    background: STAGE.background,
+    border: `1px solid ${STAGE.line}`,
+    color: STAGE.text,
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     padding: '12px 16px',
@@ -60,8 +62,8 @@ export function RewardRequestSection() {
     <div style={{ maxWidth: '100%' }}>
       <div
         style={{
-          background: '#131313',
-          border: '1px solid #2A2A2A',
+          background: STAGE.panel,
+          border: `1px solid ${STAGE.line}`,
           borderRadius: '0px',
           padding: '32px',
           marginBottom: '8px',
@@ -72,7 +74,7 @@ export function RewardRequestSection() {
             fontFamily: "'Barlow Condensed', sans-serif",
             fontSize: '24px',
             fontWeight: 700,
-            color: '#FFFFFF',
+            color: STAGE.text,
             textTransform: 'uppercase' as const,
             letterSpacing: '0.04em',
             marginBottom: '8px',
@@ -84,7 +86,7 @@ export function RewardRequestSection() {
           style={{
             fontFamily: "'DM Sans', sans-serif",
             fontSize: '14px',
-            color: '#D9D9D9',
+            color: STAGE.secondary,
             marginBottom: '24px',
             lineHeight: 1.5,
           }}
@@ -94,12 +96,12 @@ export function RewardRequestSection() {
 
         {!isGoldOrAbove ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Lock size={20} strokeWidth={1.5} style={{ color: '#8A8A88', flexShrink: 0 }} />
+            <Lock size={20} strokeWidth={1.5} style={{ color: STAGE.quiet, flexShrink: 0 }} />
             <span
               style={{
                 fontFamily: "'DM Sans', sans-serif",
                 fontSize: '14px',
-                color: '#8A8A88',
+                color: STAGE.quiet,
               }}
             >
               Personalized requests open at Gold status
@@ -114,8 +116,8 @@ export function RewardRequestSection() {
               onChange={(e) => setTitle(e.target.value)}
               maxLength={500}
               style={inputStyle}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#E2FF6D')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#2A2A2A')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = STAGE.text)}
+              onBlur={(e) => (e.currentTarget.style.borderColor = STAGE.line)}
             />
             <textarea
               placeholder="Any details — dates, location, preferences..."
@@ -123,8 +125,8 @@ export function RewardRequestSection() {
               onChange={(e) => setDetails(e.target.value)}
               maxLength={2000}
               style={{ ...inputStyle, height: '80px', resize: 'none' }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#E2FF6D')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#2A2A2A')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = STAGE.text)}
+              onBlur={(e) => (e.currentTarget.style.borderColor = STAGE.line)}
             />
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <button
@@ -136,8 +138,8 @@ export function RewardRequestSection() {
                   textTransform: 'uppercase' as const,
                   letterSpacing: '0.06em',
                   background: 'transparent',
-                  border: '1px solid #8A8A88',
-                  color: '#FFFFFF',
+                  border: `1px solid ${STAGE.quiet}`,
+                  color: STAGE.text,
                   padding: '12px 24px',
                   borderRadius: '0px',
                   cursor: !title.trim() || submitting ? 'not-allowed' : 'pointer',
@@ -146,11 +148,11 @@ export function RewardRequestSection() {
                 }}
                 onMouseEnter={(e) => {
                   if (title.trim() && !submitting) {
-                    e.currentTarget.style.borderColor = '#FFFFFF';
+                    e.currentTarget.style.borderColor = STAGE.text;
                   }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#8A8A88';
+                  e.currentTarget.style.borderColor = STAGE.quiet;
                 }}
               >
                 {submitting ? 'Submitting...' : 'Request This'}
@@ -160,7 +162,7 @@ export function RewardRequestSection() {
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
                     fontSize: '14px',
-                    color: '#D9D9D9',
+                    color: STAGE.secondary,
                     animation: 'fadeIn 300ms ease-in',
                   }}
                 >
@@ -175,7 +177,7 @@ export function RewardRequestSection() {
         style={{
           fontFamily: "'DM Sans', sans-serif",
           fontSize: '12px',
-          color: '#8A8A88',
+          color: STAGE.quiet,
           fontStyle: 'italic',
           marginBottom: '24px',
         }}

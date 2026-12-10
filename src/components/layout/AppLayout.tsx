@@ -1,4 +1,5 @@
 import { ReactNode, useState, useEffect } from 'react';
+import { STAGE } from '@/lib/rewardCredit';
 import { Footer } from '@/components/Footer';
 import { LockCalloutBanner } from '@/components/navigation/LockCalloutBanner';
 import { EcosystemSwitcher } from '@/components/navigation/EcosystemSwitcher';
@@ -105,21 +106,21 @@ export function AppLayout({ children }: AppLayoutProps) {
   };
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen w-full flex bg-neutral-50 dark:bg-neutral-950">
+    <SidebarProvider className="app-frame" style={{ '--sidebar-background': '60 3.7% 10.6%', '--sidebar-foreground': '60 6.3% 75.3%', '--sidebar-accent': '60 2.8% 14.1%', '--sidebar-accent-foreground': '60 16.3% 91.6%', '--sidebar-border': '60 4.7% 21%', '--sidebar-ring': '60 16.3% 91.6%' } as React.CSSProperties}>
+      <div className="min-h-screen w-full flex" style={{ background: STAGE.background }}>
         <AppSidebar />
         
         <div className="flex-1 flex flex-col min-w-0">
           {/* Navigation Header */}
-          <nav className="sticky top-0 z-40 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
+          <nav className="frame-stage sticky top-0 z-40 border-b" style={{ background: STAGE.background, borderColor: STAGE.line, color: STAGE.secondary }}>
             <div className="max-w-7xl mx-auto px-3 md:px-4">
               <div className="py-1">
-                <EcosystemSwitcher />
+                <EcosystemSwitcher surface="stage" />
               </div>
-              <div className="py-1 md:py-1.5 border-t border-neutral-200 dark:border-neutral-800">
+              <div className="py-1 md:py-1.5 border-t border-[#383833]">
                 {/* Mobile Layout */}
-                <div className="flex items-center justify-between md:hidden">
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 md:hidden">
+                  <div className="flex flex-wrap min-w-0 items-center gap-3">
                     <SidebarTrigger />
                     <button 
                       onClick={() => navigate('/dashboard')}
@@ -137,14 +138,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                       ←
                     </button>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2 ml-auto">
                     <Popover>
                       <PopoverTrigger asChild>
                         <button className="focus:outline-none">
                           <MobileStatusBadge />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent align="end" className="w-auto p-0">
+                      <PopoverContent align="end" className="frame-stage w-auto p-0">
                         <MobileStatusContent />
                       </PopoverContent>
                     </Popover>
@@ -172,7 +173,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     </button>
                   </div>
   
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap min-w-0 items-center gap-3">
                     <NotificationsDropdown />
                     <ThemeToggle />
                     
@@ -186,7 +187,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                           <ChevronDown className="w-4 h-4 text-muted-foreground" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-48">
+                      <DropdownMenuContent align="end" className="frame-stage w-48">
                         <DropdownMenuItem onClick={() => navigate('/membership')}>
                           <Trophy className="w-4 h-4 mr-2" />
                           Membership
@@ -230,12 +231,12 @@ export function AppLayout({ children }: AppLayoutProps) {
           <LockCalloutBanner />
 
           {/* Main Content */}
-          <main className="flex-1 overflow-auto">
+          <main className="flex-1 overflow-auto bg-neutral-50 dark:bg-neutral-950">
             {children || <Outlet />}
           </main>
 
           {/* Footer */}
-          <Footer />
+          <Footer stage />
         </div>
 
         {/* First-time Onboarding Flow */}
