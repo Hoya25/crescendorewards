@@ -16,4 +16,6 @@
 - [x] Verify server safeguards and member/isolated-admin displays; delete all test rows.
 - [ ] Verify live admin decisions and member-bell notifications — blocked by the instruction not to use another admin account or grant roles.
 - [ ] Confirm the ADMIN_EMAIL recipient and inbox delivery — the existing secret and its recipient inbox are unavailable here.
-- [ ] Follow-up: have the reward page read return the brand's hidden value so the joined-brand claim button accent can take effect (needs a database change; ruled 2026-12-10 as later work).
+- [x] The reward page read returns the brand's hidden value (database change 0022), so a joined brand's claim button accent can take effect.
+- [ ] Rad Premium Pass: five OPEN values to be ruled by Anderson before is_preview is set to false: status (none for now), Claims cost (5, provisional), quantity (no limit for now), pass length (not stored yet), delivery (by code, provisional).
+- [ ] Later slice: admin fields for a brand's tagline, logo and image.

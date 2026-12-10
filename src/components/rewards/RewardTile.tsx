@@ -6,9 +6,11 @@ import { NCTRNIcon } from '@/components/brand/NCTRLogos';
 import { InlineWordmark } from '@/components/rewards/InlineWordmark';
 import { CATEGORY_LABELS } from '@/constants/rewards';
 import { getRewardPriceForUser } from '@/utils/getRewardPrice';
+import { isPreviewReward } from '@/lib/previewRewards';
 import {
   costLabel,
   eyebrowColor,
+  imageFit,
   officialHeadline,
   statusName,
   tileKindLabel,
@@ -128,7 +130,13 @@ export function RewardTile({ reward }: { reward: RewardListItem }) {
     >
       <div className="aspect-[4/3] w-full overflow-hidden" style={{ background: LIST.card }}>
         {reward.image_url ? (
-          <img src={reward.image_url} alt="" loading="lazy" className="h-full w-full object-contain p-4" />
+          // 'cover' fills the frame edge to edge; every other reward is shown whole, with padding.
+          <img
+            src={reward.image_url}
+            alt=""
+            loading="lazy"
+            className={imageFit(reward.image_fit) === 'cover' ? 'h-full w-full object-cover' : 'h-full w-full object-contain p-4'}
+          />
         ) : (
           <div className="flex h-full w-full items-center justify-center p-6 text-center">
             {official ? (
@@ -151,7 +159,8 @@ export function RewardTile({ reward }: { reward: RewardListItem }) {
         <h2 className="mt-2 line-clamp-2" style={{ fontFamily: HEAD, fontSize: 24, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1.05, color: LIST.text }}>
           {official ? <><InlineWordmark fill={LIST.lime} /> {officialHeadline(reward.title)}</> : reward.title}
         </h2>
-        <p className="mt-2" style={{ fontFamily: MONO, fontSize: 14, color: LIST.soft }}>{costLabel(price)}</p>
+        {/* A preview reward cannot be claimed yet: the label stands where the cost would be. */}
+        <p className="mt-2" style={{ fontFamily: MONO, fontSize: 14, color: LIST.soft }}>{isPreviewReward(reward) ? 'PREVIEW' : costLabel(price)}</p>
         {state && <p className="mt-1" style={{ fontFamily: MONO, fontSize: 14, color: LIST.quiet }}>{state}</p>}
       </div>
     </Link>

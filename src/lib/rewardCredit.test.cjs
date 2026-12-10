@@ -178,3 +178,48 @@ test('split design text colours read at 4.5:1 on their backgrounds', () => {
   ];
   for (const [fg, bg] of pairs) assert.ok(m.contrastRatio(fg, bg) >= 4.5, `${fg} on ${bg}`);
 });
+
+// Rad, the first joined brand (database change 0022)
+const rad = (over = {}) => ({ name: 'Rad', slug: 'rad', accent_color: '#EE4485', link: 'https://rad.live', story: null, consent: true, hidden: false, ...over });
+const radWithoutHidden = () => { const b = rad(); delete b.hidden; return b; };
+test('brand page eyebrow', () => assert.equal(m.BRAND_PAGE_EYEBROW, 'BRAND ALLY'));
+test('Rad accent: #131313 on #EE4485 is 5.13:1, and #EE4485 on the stage is 4.71:1', () => {
+  assert.ok(Math.abs(m.contrastRatio('#131313', '#EE4485') - 5.13) < 0.01);
+  assert.ok(Math.abs(m.contrastRatio('#EE4485', '#1C1C1A') - 4.71) < 0.01);
+  assert.equal(m.stageEyebrowColor('#EE4485'), '#EE4485');
+});
+test('claim button: Rad as the page read returns it (hidden false): #EE4485', () =>
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, rad()), '#EE4485'));
+test('claim button: Rad with hidden true: #EDEDE6', () =>
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, rad({ hidden: true })), '#EDEDE6'));
+test('claim button: Rad with hidden absent: #EDEDE6', () =>
+  assert.equal(m.claimButtonColour({ credit_kind: 'direct' }, radWithoutHidden()), '#EDEDE6'));
+test('visit button: Rad: #EE4485', () => assert.equal(m.visitButtonColour(rad()), '#EE4485'));
+test('visit button: joined brand whose accent fails 4.5:1 (#5A5A58): #EDEDE6', () =>
+  assert.equal(m.visitButtonColour(rad({ accent_color: '#5A5A58' })), '#EDEDE6'));
+test('visit button: no accent, or not a colour: #EDEDE6', () => {
+  assert.equal(m.visitButtonColour(rad({ accent_color: null })), '#EDEDE6');
+  assert.equal(m.visitButtonColour(rad({ accent_color: 'pink' })), '#EDEDE6');
+  assert.equal(m.visitButtonColour(null), '#EDEDE6');
+});
+test('image fit: cover only when the reward says cover; every other value is contain', () => {
+  assert.equal(m.imageFit('cover'), 'cover');
+  assert.equal(m.imageFit('contain'), 'contain');
+  for (const v of [null, undefined, '', 'Cover', 'fill', true]) assert.equal(m.imageFit(v), 'contain');
+});
+test('headline logo: a joined brand with a logo shows it', () =>
+  assert.equal(m.headlineLogo(rad({ logo_url: 'https://x/rad-logo.svg' })), 'https://x/rad-logo.svg'));
+test('headline logo: no logo, hidden, hidden not known, no consent, or the Alliance: the name stays in type', () => {
+  assert.equal(m.headlineLogo(rad()), null);
+  assert.equal(m.headlineLogo(rad({ logo_url: '  ' })), null);
+  assert.equal(m.headlineLogo(rad({ logo_url: 'https://x/l.svg', hidden: true })), null);
+  assert.equal(m.headlineLogo({ ...radWithoutHidden(), logo_url: 'https://x/l.svg' }), null);
+  assert.equal(m.headlineLogo(rad({ logo_url: 'https://x/l.svg', consent: false })), null);
+  assert.equal(m.headlineLogo(rad({ logo_url: 'https://x/l.svg', slug: 'nctr-alliance' })), null);
+  assert.equal(m.headlineLogo(null), null);
+});
+test('joined brand: Rad yes; nctr-alliance and rehearsal-brand no', () => {
+  assert.equal(m.isJoinedBrand(rad()), true);
+  assert.equal(m.isJoinedBrand({ name: 'NCTR Alliance', slug: 'nctr-alliance', accent_color: null, link: null, story: null, consent: true, hidden: false }), false);
+  assert.equal(m.isJoinedBrand({ name: 'Rehearsal Brand', slug: 'rehearsal-brand', accent_color: '#7A8FA6', link: 'https://nctr.live', story: null, consent: true, hidden: true }), false);
+});

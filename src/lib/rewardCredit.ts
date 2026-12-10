@@ -12,6 +12,29 @@ export interface RewardBrand {
   consent: boolean;
   /** Sent by the server when it reports whether the brand is hidden. Absent means not known. */
   hidden?: boolean | null;
+  /** The brand's own logo; a joined brand's stands in for its name in headlines. */
+  logo_url?: string | null;
+  /** Brand page fields; the reward page does not read them. */
+  tagline?: string | null;
+  image_url?: string | null;
+}
+
+export type ImageFit = 'contain' | 'cover';
+
+/**
+ * How a reward's picture sits in its frame. 'cover' fills the frame edge to
+ * edge (no mat, no padding, no blend); anything else is 'contain', the picture
+ * whole on its mat.
+ */
+export function imageFit(value: unknown): ImageFit {
+  return value === 'cover' ? 'cover' : 'contain';
+}
+
+/** A joined brand's logo, shown in place of its name set in type; null for every other brand. */
+export function headlineLogo(brand: RewardBrand | null | undefined): string | null {
+  if (!isJoinedBrand(brand)) return null;
+  const url = (brand!.logo_url || '').trim();
+  return url || null;
 }
 
 /** The only kind labels. "MEMBER PICK" is not used. */
@@ -20,6 +43,9 @@ export const CREDIT_KIND_LABELS: Record<CreditKind, string> = {
   official: 'OFFICIAL',
   direct: 'SPONSORED',
 };
+
+/** The eyebrow on a joined brand's page, /brands/:slug. */
+export const BRAND_PAGE_EYEBROW = 'BRAND ALLY';
 
 export const DEFAULT_ACCENT = '#5A5A58';
 export const NCTR_ALLIANCE_SLUG = 'nctr-alliance';
@@ -211,6 +237,15 @@ export function claimButtonColour(
   return contrastRatio(CLAIM_BUTTON_TEXT, accent) >= 4.5 ? accent : CLAIM_BUTTON_DEFAULT;
 }
 
+/**
+ * "Visit <brand>" button on the brand page: the brand's accent when #131313
+ * reads on it at 4.5:1 or more (the claim button's test), else off-white.
+ */
+export function visitButtonColour(brand: Pick<RewardBrand, 'accent_color'> | null | undefined): string {
+  const accent = (brand?.accent_color || '').trim();
+  return contrastRatio(CLAIM_BUTTON_TEXT, accent) >= 4.5 ? accent : CLAIM_BUTTON_DEFAULT;
+}
+
 /** Official headline: the title without its leading "NCTR " (the wordmark stands in for it). */
 export function officialHeadline(title: string | null | undefined): string {
   return (title || '').replace(/^\s*NCTR\s+/i, '').trim();
@@ -265,6 +300,7 @@ export interface RewardListItem {
   title: string;
   category: string | null;
   image_url: string | null;
+  image_fit?: string | null;
   cost: number;
   claims_required?: number | null;
   status_tier_claims_cost?: Record<string, number> | null;

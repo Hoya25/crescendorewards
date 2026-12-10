@@ -61,6 +61,7 @@ const ClaimsPage = lazy(() => import('./components/ClaimsPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+const BrandPage = lazy(() => import('./pages/brands/BrandPage').then(m => ({ default: m.BrandPage })));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const InviteLandingPage = lazy(() => import('./pages/InviteLandingPage'));
 const JoinRedirectPage = lazy(() => import('./pages/JoinRedirectPage'));
@@ -265,6 +266,10 @@ function AppRoutes() {
                   <RewardPage onClaimSuccess={() => {}} />
                 )
               } 
+            />
+            <Route
+              path="/brands/:slug"
+              element={isAuthenticated ? <AppLayout><BrandPage /></AppLayout> : <BrandPage />}
             />
             <Route 
               path="/food-beverage" 

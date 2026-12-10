@@ -8,7 +8,7 @@ import { isListedNow, type RewardListItem } from '@/lib/rewardCredit';
 
 /** The reward fields a card reads. Row security decides which rewards come back. */
 const TILE_FIELDS =
-  'id, title, category, image_url, cost, claims_required, status_tier_claims_cost, stock_quantity, claim_limit, total_claims, min_tier_required, early_access_statuses, opens_to_all_at, publish_at, unpublish_at, is_preview, sponsor_name, credit_kind, brands:brand_id(name, slug, accent_color, consent)';
+  'id, title, category, image_url, image_fit, cost, claims_required, status_tier_claims_cost, stock_quantity, claim_limit, total_claims, min_tier_required, early_access_statuses, opens_to_all_at, publish_at, unpublish_at, is_preview, sponsor_name, credit_kind, brands:brand_id(name, slug, accent_color, consent)';
 
 export function FavoritesPage() {
   const { profile } = useUnifiedUser();

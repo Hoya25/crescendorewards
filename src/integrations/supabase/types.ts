@@ -817,10 +817,13 @@ export type Database = {
           created_at: string
           hidden: boolean
           id: string
+          image_url: string | null
           link: string | null
+          logo_url: string | null
           name: string
           slug: string
           story: string | null
+          tagline: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -830,10 +833,13 @@ export type Database = {
           created_at?: string
           hidden?: boolean
           id?: string
+          image_url?: string | null
           link?: string | null
+          logo_url?: string | null
           name: string
           slug: string
           story?: string | null
+          tagline?: string | null
           updated_at?: string
         }
         Update: {
@@ -842,10 +848,13 @@ export type Database = {
           created_at?: string
           hidden?: boolean
           id?: string
+          image_url?: string | null
           link?: string | null
+          logo_url?: string | null
           name?: string
           slug?: string
           story?: string | null
+          tagline?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -3141,6 +3150,7 @@ export type Database = {
           engine_funding_source: string | null
           floor_usd_amount: number | null
           id: string
+          image_fit: string
           image_quality_approved: boolean | null
           image_source_url: string | null
           image_url: string | null
@@ -3224,6 +3234,7 @@ export type Database = {
           engine_funding_source?: string | null
           floor_usd_amount?: number | null
           id?: string
+          image_fit?: string
           image_quality_approved?: boolean | null
           image_source_url?: string | null
           image_url?: string | null
@@ -3306,6 +3317,7 @@ export type Database = {
           engine_funding_source?: string | null
           floor_usd_amount?: number | null
           id?: string
+          image_fit?: string
           image_quality_approved?: boolean | null
           image_source_url?: string | null
           image_url?: string | null

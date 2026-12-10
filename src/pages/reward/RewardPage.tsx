@@ -15,6 +15,7 @@ import { DataErrorState } from '@/components/DataErrorState';
 import { NCTRNIcon } from '@/components/brand/NCTRLogos';
 import { InlineWordmark } from '@/components/rewards/InlineWordmark';
 import { RewardActions } from '@/components/rewards/RewardActions';
+import { PaperFooter, TellUsCard } from '@/components/rewards/PaperBlocks';
 import { CATEGORY_LABELS } from '@/constants/rewards';
 import { isPreviewReward, previewOpensLabel } from '@/lib/previewRewards';
 import { getRewardPriceForUser, getTierDisplayName } from '@/utils/getRewardPrice';
@@ -38,6 +39,9 @@ import {
   creditKindLabel,
   creditName,
   earlyWindowOpen,
+  headlineLogo,
+  imageFit,
+  isJoinedBrand,
   joinStatuses,
   longDate,
   notOpenYetText,
@@ -53,6 +57,7 @@ interface RewardPageData {
   description: string;
   category: string;
   image_url: string | null;
+  image_fit?: string | null;
   cost: number;
   claims_required: number;
   status_tier_claims_cost: Record<string, number> | null;
@@ -265,6 +270,8 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
   // ── What the server sent, turned into what the page shows ──
   const brand = brandIsShown(reward.credit_kind, reward.brand) ? reward.brand : null;
   const accent = brand?.accent_color || DEFAULT_ACCENT;
+  const brandLogo = headlineLogo(brand);
+  const fills = imageFit(reward.image_fit) === 'cover';
   const kindLabel = creditKindLabel(reward.credit_kind, reward.brand);
   const categoryLabel = (CATEGORY_LABELS[reward.category] || statusName(reward.category)).toUpperCase();
   const credit = creditName(reward.credit_kind, reward.brand);
@@ -296,6 +303,8 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
     price: pricing.price,
   });
   const showClaimButton = area === 'claim';
+  // The brand as the server sent it, its hidden value included: a brand counts as joined only when hidden is false.
+  const joinedBrand = reward.credit_kind === 'direct' && isJoinedBrand(reward.brand) ? reward.brand : null;
   // Off-white, or a joined brand's accent when #131313 reads on it (see claimButtonColour).
   const buttonColour = claimButtonColour(reward, reward.brand);
   const gateLine = gate
@@ -492,21 +501,12 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
               </a>
             </div>
           )}
-          <div className="p-6" style={{ background: P.card, border: `1px solid ${P.line}` }}>
-            <h3 className="text-[24px]" style={{ fontFamily: HEAD, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1, color: P.ink }}>Tell us how it went</h3>
-            <Link to={`/submit-content?reward_id=${reward.id}&type=review`} className="mt-3 inline-flex items-center gap-1 underline underline-offset-4" style={{ color: P.ink }}>
-              Share your story
-              <ArrowUpRight size={16} strokeWidth={1.5} />
-            </Link>
-          </div>
+          <TellUsCard rewardId={reward.id} />
         </div>
       </section>
 
       {/* i: footer */}
-      <footer className="mt-14" style={{ fontFamily: MONO, fontSize: 12, color: P.quiet, lineHeight: 1.8 }}>
-        <p>Crescendo is part of the <InlineWordmark fill={P.quiet} /> Alliance.</p>
-        <p>Build Together</p>
-      </footer>
+      <PaperFooter />
     </>
   );
 
@@ -535,7 +535,12 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
           ) : brand ? (
             <>
               <h1 className="mt-3">
-                <BrandName brand={brand} className="block text-[44px] lg:text-[72px]" />
+                {brandLogo ? (
+                  // A joined brand's own logo, as supplied, at the headline's size.
+                  <img src={brandLogo} alt={brand.name} className="block h-[44px] w-auto max-w-full lg:h-[72px]" />
+                ) : (
+                  <BrandName brand={brand} className="block text-[44px] lg:text-[72px]" />
+                )}
               </h1>
               <p className="mt-4 text-[20px] lg:text-[22px]" style={{ color: C.text, lineHeight: 1.3 }}>{reward.title}</p>
             </>
@@ -554,9 +559,11 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
 
         {/* c: image, or the brand set large on the card */}
         <div className="mt-8 lg:mt-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-start">
-          {/* A square frame at every width: the photo whole on its mat, or a panel when there is none. */}
-          <div className="aspect-square w-full overflow-hidden" style={{ background: reward.image_url ? C.mat : C.panel }}>
-            {reward.image_url ? (
+          {/* A square frame at every width: the photo whole on its mat, a 'cover' picture edge to edge, or a panel when there is none. */}
+          <div className="aspect-square w-full overflow-hidden" style={{ background: reward.image_url && !fills ? C.mat : C.panel }}>
+            {reward.image_url && fills ? (
+              <img src={reward.image_url} alt={reward.title} className="h-full w-full object-cover" />
+            ) : reward.image_url ? (
               <img src={reward.image_url} alt={reward.title} className="h-full w-full object-contain p-[8%]" style={{ mixBlendMode: 'multiply' }} />
             ) : (
               <div className="flex h-full w-full items-center justify-center p-8 text-center">
@@ -580,7 +587,12 @@ export function RewardPage({ onClaimSuccess }: RewardPageProps) {
             <section className="pt-4" style={{ borderTop: `2px solid ${accent}` }}>
               <p style={{ ...monoLabel, color: C.label }}>SPONSORED BY</p>
               <p className="mt-2 text-[18px]" style={{ color: C.text }}>
-                {reward.credit_kind === 'official' ? <><InlineWordmark fill={C.text} /> Alliance</> : credit}
+                {reward.credit_kind === 'official' ? (
+                  <><InlineWordmark fill={C.text} /> Alliance</>
+                ) : joinedBrand ? (
+                  // A joined brand has its own page.
+                  <Link to={`/brands/${joinedBrand.slug}`} className="hover:underline underline-offset-4" style={{ color: 'inherit' }}>{credit}</Link>
+                ) : credit}
               </p>
               {reward.credit_line && <p className="mt-1" style={{ color: C.soft, lineHeight: 1.5 }}>{reward.credit_line}</p>}
             </section>

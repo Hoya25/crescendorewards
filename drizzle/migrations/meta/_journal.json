@@ -155,6 +155,13 @@
       "when": 1796758103592,
       "tag": "0021_rewards_list",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796923740360,
+      "tag": "0022_rad_joined_brand",
+      "breakpoints": true
     }
   ]
 }
