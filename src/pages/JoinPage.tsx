@@ -31,7 +31,7 @@ export default function JoinPage() {
     <div className="min-h-screen w-full overflow-x-hidden" style={{ backgroundColor: 'var(--landing-paper)', fontFamily: dmSans }}>
       <SEO
         title="Join the alliance"
-        description="The Impact Engines are coming. Early members have the most time to build and earn."
+        description="The Impact Engines are coming. Early members have the most time to build, learn and earn."
       />
       <LandingHeader />
       <section className="px-6 md:px-12 pt-10 md:pt-16 pb-12 md:pb-28">
@@ -43,7 +43,7 @@ export default function JoinPage() {
             Get ready for launch.
           </h1>
           <p className="mt-6 max-w-[560px]" style={{ fontFamily: dmSans, fontSize: '18px', color: 'var(--landing-ink)', lineHeight: 1.6 }}>
-            The Impact Engines are coming. Early members have the most time to build and earn.
+            The Impact Engines are coming. Early members have the most time to build, learn and earn.
           </p>
           <ol className="mt-10 max-w-[560px]" style={{ listStyle: 'none', padding: 0, margin: '40px 0 0' }}>
             {STEPS.map((text, i) => (

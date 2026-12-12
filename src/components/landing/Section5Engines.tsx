@@ -15,7 +15,7 @@ export function Section5Engines() {
       <div className="max-w-7xl mx-auto">
         <h2 style={sectionHeading}>The Impact Engines are coming.</h2>
         <p className="mt-4" style={{ fontFamily: dmSans, fontSize: '16px', color: 'var(--landing-muted)', lineHeight: 1.6 }}>
-          Early members have the most time to build and earn.
+          Early members have the most time to build, learn and earn.
         </p>
         <p className="mt-6 max-w-2xl" style={{ fontFamily: dmSans, fontSize: '18px', color: 'var(--landing-ink)', lineHeight: 1.6 }}>
           Each Impact Engine takes budget that used to vanish into ads and uses it to make one part of life more affordable to more people.

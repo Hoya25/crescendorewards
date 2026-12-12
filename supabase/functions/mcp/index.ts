@@ -548,7 +548,7 @@ server.registerTool(
   {
     title: 'Get Impact Engines',
     description:
-      'Discover NCTR Impact Engine communities. Impact Engines are passion-based communities within NCTR — each focused on a different lifestyle vertical. The Impact Engines are coming. Early members have the most time to build and earn.',
+      'Discover NCTR Impact Engine communities. Impact Engines are passion-based communities within NCTR — each focused on a different lifestyle vertical. The Impact Engines are coming. Early members have the most time to build, learn and earn.',
     inputSchema: {
       category: z
         .string()

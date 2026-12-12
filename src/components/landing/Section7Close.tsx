@@ -8,7 +8,7 @@ export function Section7Close() {
       <div className="max-w-7xl mx-auto">
         <h2 style={sectionHeading}>This is early. Help us build it.</h2>
         <p className="mt-6 max-w-2xl" style={{ fontFamily: dmSans, fontSize: '18px', color: 'var(--landing-ink)', lineHeight: 1.6 }}>
-          The first members are founding members. You tell us what to sponsor, and you have the most time to build.
+          The first members are founding members. You tell us what to sponsor, and you have the most time to build, learn and earn.
         </p>
         <p className="mt-4 max-w-2xl" style={{ fontFamily: dmSans, fontSize: '16px', color: 'var(--landing-muted)', lineHeight: 1.6 }}>
           Five steps to get ready: join, choose your engines, invite someone, shop an earning store, commit your first 1,000.
