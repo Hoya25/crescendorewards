@@ -638,31 +638,14 @@ export function ProfilePage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Wallet className="w-5 h-5" />
-                    Your NCTR
+                    Linked wallet
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {isConnected ? (
-                    <>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Total NCTR</span>
-                          <span className="font-semibold">
-                            {(crescendoData.available_nctr + crescendoData.locked_nctr).toLocaleString(undefined, {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2
-                            })}
-                          </span>
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          = Available ({crescendoData.available_nctr.toLocaleString()}) + Committed ({crescendoData.locked_nctr.toLocaleString()})
-                        </div>
-                      </div>
-                    </>
-                  ) : (
+                  {!isConnected && (
                     <div className="text-center py-4">
                       <p className="text-sm text-muted-foreground mb-3">
-                        Link your wallet to view balance
+                        Link a wallet to your account.
                       </p>
                       <ConnectButton.Custom>
                         {({

@@ -194,22 +194,6 @@ export function useUserOnboarding() {
       route: '/profile',
       completed: profileComplete || !!progress?.profile_completed,
     },
-    {
-      id: 'first_wishlist_item',
-      title: 'Add to wishlist',
-      description: 'Save a reward you want',
-      nctrReward: NCTR_REWARDS.first_wishlist_item,
-      route: '/rewards',
-      completed: hasWishlistItem || !!progress?.first_wishlist_item,
-    },
-    {
-      id: 'first_referral',
-      title: 'Invite a friend',
-      description: 'Earn when they sign up',
-      nctrReward: NCTR_REWARDS.first_referral,
-      route: '/invite',
-      completed: hasReferral || !!progress?.first_referral,
-    },
   ] : [];
 
   const completedCount = checklistItems.filter(item => item.completed).length;

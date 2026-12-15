@@ -54,22 +54,6 @@ export function YourNextStep() {
     enabled: !!userId,
   });
 
-  // Fetch a featured bounty for Gold+ users
-  const { data: featuredBounty } = useQuery({
-    queryKey: ["featured-bounty-next-step"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("bounties")
-        .select("id, title, nctr_reward, image_emoji")
-        .eq("is_active", true)
-        .eq("is_featured", true)
-        .limit(1)
-        .maybeSingle();
-      return data;
-    },
-    enabled: tierName === "gold" || tierName === "platinum" || tierName === "diamond",
-  });
-
   // Determine which condition to show
   const getCondition = () => {
     if (totalEarned === 0 && locked === 0) return 1;
@@ -119,7 +103,6 @@ export function YourNextStep() {
               tierName={tierName}
               nextTier={nextTier}
               locked={locked}
-              featuredBounty={featuredBounty}
             />
           )}
         </CardContent>
@@ -142,7 +125,7 @@ function Condition1({ navigate }: { navigate: (path: string) => void }) {
       <StepLabel />
       <h3 className="text-xl font-bold text-white mb-2">Earn Your First NCTR</h3>
       <p className="text-sm text-white/70 mb-4">
-        Build your status by completing the launch checklist or earning on Bounty Hunter.
+        Build your status by earning on Bounty Hunter.
       </p>
       <div className="flex flex-col sm:flex-row gap-3">
         <Button
@@ -151,7 +134,7 @@ function Condition1({ navigate }: { navigate: (path: string) => void }) {
           className="gap-2 border-white/20 text-white hover:bg-white/10 hover:text-white"
         >
           <Target className="w-4 h-4" />
-          View Bounties
+          Open Bounty Hunter
         </Button>
       </div>
     </div>
@@ -228,8 +211,7 @@ function Condition3({ navigate, locked, target }: { navigate: (path: string) => 
       </h3>
       <TierProgress locked={locked} target={target} tierColor={TIER_COLORS.bronze} tierName="Silver" />
       <p className="text-sm text-white/70 mb-4">
-        Commit <span className="font-semibold text-white">{remaining.toLocaleString()}</span> more NCTR to reach Silver
-        and open Tier 2 bounties and better rewards.
+        Commit <span className="font-semibold text-white">{remaining.toLocaleString()}</span> more NCTR to reach Silver.
       </p>
       <Button
         onClick={() => navigate("/rewards")}
@@ -272,13 +254,11 @@ function Condition5({
   tierName,
   nextTier,
   locked,
-  featuredBounty,
 }: {
   navigate: (path: string) => void;
   tierName: string;
   nextTier: any;
   locked: number;
-  featuredBounty: any;
 }) {
   const displayTier = tierName.charAt(0).toUpperCase() + tierName.slice(1);
   const tierColor = TIER_COLORS[tierName] || TIER_COLORS.gold;
@@ -294,21 +274,6 @@ function Condition5({
           ? `Keep committing to reach ${nextTier.display_name}.`
           : "You've reached the highest Crescendo status!"}
       </p>
-      {featuredBounty && (
-        <div
-          className="rounded-lg bg-white/5 border border-white/10 px-4 py-3 mb-4 flex items-center justify-between cursor-pointer hover:bg-white/10 transition-colors"
-          onClick={() => { window.location.href = "https://bountyhunter.nctr.live"; }}
-        >
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">{featuredBounty.image_emoji || "🎯"}</span>
-            <div>
-              <p className="text-sm font-semibold text-white">{featuredBounty.title}</p>
-              <p className="text-xs text-white/60">{featuredBounty.nctr_reward.toLocaleString()} NCTR reward</p>
-            </div>
-          </div>
-          <ArrowRight className="w-4 h-4 text-white/40" />
-        </div>
-      )}
       <Button
         onClick={() => navigate("/rewards")}
         className="gap-2 font-semibold"

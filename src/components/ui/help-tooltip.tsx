@@ -19,10 +19,10 @@ interface HelpTooltipProps {
 export const HELP_CONTENT = {
   nctr: "NCTR is earned through participation in NCTR Alliance and committed through 360LOCK for status.",
   "360lock": "Commit your NCTR for 360 days to unlock higher status tiers and better rewards.",
-  statusTier: "Your status sets how much you earn on every bounty and which rewards open to you.",
+  statusTier: "Your status sets how much you earn and which rewards open to you.",
   pendingNctr: "NCTR you've earned that hasn't been committed yet. Commit it via 360LOCK to increase your tier.",
   lockedNctr: "NCTR you've committed via 360LOCK. This determines your status tier.",
-  multiplier: "Higher status earns more on every bounty.",
+  multiplier: "Higher status earns more.",
 } as const;
 
 export function HelpTooltip({ 

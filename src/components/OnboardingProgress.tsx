@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, X, Gift, Coins, Users, Store, ChevronUp, ChevronDown } from "lucide-react";
+import { Check, X, Gift, Users, Store, ChevronUp, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -24,14 +24,6 @@ const initialSteps: OnboardingStep[] = [
     description: "Browse rewards and opportunities",
     icon: Gift,
     route: "/rewards",
-    completed: false,
-  },
-  {
-    id: "earn",
-    title: "Get Free Claims",
-    description: "Earn free claims to redeem rewards",
-    icon: Coins,
-    route: "/earn",
     completed: false,
   },
   {

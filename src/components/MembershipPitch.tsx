@@ -160,7 +160,7 @@ export default function MembershipPitch() {
             Earn your way in.
           </div>
           <div style={{ fontSize: 14.5, lineHeight: 1.55, color: '#A9A89F', marginTop: 12, maxWidth: 480 }}>
-            You build status by earning: bounties, NCTR Merch, inviting friends. You're building the alliance, and it's owned by everyone who participates.
+            You build status by earning: NCTR Merch and inviting friends. You're building the alliance, and it's owned by everyone who participates.
           </div>
           <button
             onClick={() => navigate('/join')}

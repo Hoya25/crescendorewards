@@ -24,11 +24,11 @@ const PLATFORMS = [
 const FAQS = [
   {
     q: 'What is NCTR Alliance?',
-    a: 'NCTR Alliance is a participation economy. Members earn NCTR through bounties, NCTR Merch, and contribution, commit it for status, and claim rewards sponsored by the alliance and its partner brands.',
+    a: 'NCTR Alliance is a participation economy. Members earn NCTR through NCTR Merch, commit it for status, and claim rewards sponsored by the alliance and its partner brands.',
   },
   {
     q: 'What is the NCTR token?',
-    a: 'NCTR (pronounced Nectar) is the participation token of NCTR Alliance. It is earned through bounties, NCTR Merch, and contribution, and committed through 360LOCK for status.',
+    a: 'NCTR (pronounced Nectar) is the participation token of NCTR Alliance. It is earned through NCTR Merch and committed through 360LOCK for status.',
   },
   {
     q: 'How do I earn NCTR through shopping?',
@@ -50,7 +50,7 @@ export default function AboutPage() {
     <div className="min-h-screen" style={{ backgroundColor: '#0D0D0D', color: '#D9D9D9' }}>
       <SEO
         title="About NCTR Alliance — Earn, Commit, Rise"
-        description="NCTR Alliance is a participation economy where members earn NCTR through bounties, NCTR Merch, and contribution, commit it through 360LOCK, and hold status on Crescendo."
+        description="NCTR Alliance is a participation economy where members earn NCTR through NCTR Merch, commit it through 360LOCK, and hold status on Crescendo."
         canonical="https://crescendo.nctr.live/about"
       />
 
@@ -61,7 +61,7 @@ export default function AboutPage() {
             About NCTR Alliance
           </h1>
           <p className="text-base sm:text-lg leading-relaxed">
-            NCTR Alliance is a participation economy. Members earn NCTR through bounties, NCTR Merch, and contribution, then commit it through 360LOCK — a 360-day commitment — to rise through status on Crescendo. Rewards are sponsored by the alliance and its partner brands, and earned through status.
+            NCTR Alliance is a participation economy. Members earn NCTR through NCTR Merch, then commit it through 360LOCK — a 360-day commitment — to rise through status on Crescendo. Rewards are sponsored by the alliance and its partner brands, and earned through status.
           </p>
         </section>
 

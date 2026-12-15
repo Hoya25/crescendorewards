@@ -14,7 +14,7 @@ export const membershipTiers: MembershipTier[] = [
     claims: '',
     discount: 0,
     benefits: [
-      'Earns on every bounty',
+      'Earns',
       'Rewards sponsored by the alliance and its partner brands open at Bronze'
     ],
     nftBadges: ['Digital Rewards Access'],
@@ -30,7 +30,7 @@ export const membershipTiers: MembershipTier[] = [
     claims: '',
     discount: 0,
     benefits: [
-      'Earns more than Bronze on every bounty',
+      'Earns more than Bronze',
       'Silver rewards open'
     ],
     nftBadges: ['Digital Rewards Access', 'Event Access'],
@@ -46,7 +46,7 @@ export const membershipTiers: MembershipTier[] = [
     claims: '',
     discount: 0,
     benefits: [
-      'Earns more than Silver on every bounty',
+      'Earns more than Silver',
       'Gold rewards and experiences open'
     ],
     nftBadges: ['Digital Rewards Access', 'Event Access', 'VIP Experiences'],
@@ -62,7 +62,7 @@ export const membershipTiers: MembershipTier[] = [
     claims: '',
     discount: 0,
     benefits: [
-      'Earns more than Gold on every bounty',
+      'Earns more than Gold',
       'Platinum rewards, experiences, and first looks open'
     ],
     nftBadges: ['Digital Rewards Access', 'Event Access', 'VIP Experiences', 'Platinum Concierge'],
@@ -78,7 +78,7 @@ export const membershipTiers: MembershipTier[] = [
     claims: '',
     discount: 0,
     benefits: [
-      'Earns the most on every bounty',
+      'Earns the most',
       'Everything opens at Diamond'
     ],
     nftBadges: ['Digital Rewards Access', 'Event Access', 'VIP Experiences', 'Diamond Elite'],

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ShoppingBag, Shirt, Camera, Users, Gift, ArrowRight, Check } from "lucide-react";
+import { ShoppingBag, Shirt, Users, ArrowRight, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,15 +19,13 @@ const ONBOARDED_KEY = "crescendo_onboarding_complete";
 
 const earningWays = [
   { icon: ShoppingBag, emoji: "🛍️", title: "Shop Alliance Brands", desc: "Earning on alliance brands is coming soon." },
-  { icon: Shirt, emoji: "👕", title: "Rep the Brand", desc: "Shop NCTR merch. Unlock content bounties. Earn on every purchase." },
-  { icon: Camera, emoji: "📸", title: "Complete Bounties", desc: "Create content, refer friends, hit milestones. Get paid in NCTR." },
+  { icon: Shirt, emoji: "👕", title: "Rep the Brand", desc: "Shop NCTR merch. Earn on every purchase." },
   { icon: Users, emoji: "🤝", title: "Invite Friends", desc: "They join, you both earn." },
-  { icon: Gift, emoji: "🎁", title: "Contribute Rewards", desc: "List a reward." },
 ];
 
 const tiers = [
   { emoji: "🥉", name: "Bronze", mult: "11 for 10", desc: "Just getting started" },
-  { emoji: "🥈", name: "Silver", mult: "13 for 10", desc: "Unlocks Tier 2 bounties + better rewards" },
+  { emoji: "🥈", name: "Silver", mult: "13 for 10", desc: "" },
   { emoji: "🥇", name: "Gold", mult: "3 for 2", desc: "" },
   { emoji: "💎", name: "Platinum", mult: "9 for 5", desc: "Premium access + exclusive experiences" },
   { emoji: "👑", name: "Diamond", mult: "5 for 2", desc: "Top tier. Maximum earnings. Community leader." },
@@ -36,7 +34,7 @@ const tiers = [
 const paths = [
   { emoji: "🎁", label: "Browse Crescendo Rewards", route: "/rewards" },
   { emoji: "👕", label: "Browse NCTR Merch", route: "https://merch.nctr.live" },
-  { emoji: "📸", label: "See Available Bounties", route: "https://bountyhunter.nctr.live" },
+  { emoji: "📸", label: "Open Bounty Hunter", route: "https://bountyhunter.nctr.live" },
 ];
 
 export function WelcomeFlow({ isOpen, onClose }: WelcomeFlowProps) {
@@ -79,7 +77,6 @@ export function WelcomeFlow({ isOpen, onClose }: WelcomeFlowProps) {
         .update({ display_name: displayName.trim() })
         .eq("id", profile.id);
       setNameSubmitted(true);
-      setNctrTotal(35);
     } catch (e) {
       console.error("Failed to update name:", e);
     }
@@ -169,7 +166,7 @@ export function WelcomeFlow({ isOpen, onClose }: WelcomeFlowProps) {
             {step === 1 && (
               <div className="space-y-6 w-full">
                 <h1 className="text-3xl font-bold text-text-heading">Earn NCTR Your Way</h1>
-                <p className="text-text-body">Five ways to earn — pick what fits your life.</p>
+                <p className="text-text-body">Pick what fits your life.</p>
                 <div className="space-y-3 text-left">
                   {earningWays.map((way) => (
                     <div key={way.title} className="flex items-start gap-3">
@@ -246,7 +243,6 @@ export function WelcomeFlow({ isOpen, onClose }: WelcomeFlowProps) {
                       <span className={cn("text-sm text-text-heading", nameSubmitted && "line-through opacity-70")}>
                         Add your display name
                       </span>
-                      <span className="ml-auto text-sm font-semibold text-accent-lime">+10 NCTR</span>
                     </div>
                     {!nameSubmitted && (
                       <div className="flex gap-2 mt-3">

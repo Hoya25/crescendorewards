@@ -50,7 +50,6 @@ import MembershipArrival from '@/components/MembershipArrival';
 import MembershipPitch from '@/components/MembershipPitch';
 const MembershipHistoryPage = lazy(() => import('./components/MembershipHistoryPage').then(m => ({ default: m.MembershipHistoryPage })));
 const MembershipStatisticsPage = lazy(() => import('./components/MembershipStatisticsPage').then(m => ({ default: m.MembershipStatisticsPage })));
-const InvitePage = lazy(() => import('./pages/InvitePage'));
 const RewardPage = lazy(() => import('./pages/reward/RewardPage').then(m => ({ default: m.RewardPage })));
 
 const ContributeEntry = lazy(() => import('./components/contribute/ContributeEntry').then(m => ({ default: m.ContributeEntry })));
@@ -62,7 +61,6 @@ const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 const BrandPage = lazy(() => import('./pages/brands/BrandPage').then(m => ({ default: m.BrandPage })));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const InviteLandingPage = lazy(() => import('./pages/InviteLandingPage'));
 const JoinRedirectPage = lazy(() => import('./pages/JoinRedirectPage'));
 const RefCodeRedirectPage = lazy(() => import('./pages/RefCodeRedirectPage'));
 const SubmitContentPage = lazy(() => import('./pages/SubmitContentPage'));

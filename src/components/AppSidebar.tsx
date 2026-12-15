@@ -189,9 +189,6 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
                       <span className="text-[#EDEDE6] font-semibold">{percentage}%</span>
                     </div>
                     <Progress value={percentage} className="h-1.5 bg-[#383833] [&>div]:bg-[#EDEDE6]" />
-                    <p className="text-xs text-[#96968E]">
-                      Complete setup for bonus Claims
-                    </p>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-1">

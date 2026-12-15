@@ -37,6 +37,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     localStorage.setItem(ONBOARDED_KEY, 'true');
     localStorage.setItem('crescendo_onboarding_complete', 'true');
 
+    // Shown only when the server says the bonus was granted now, with its number.
+    let claimsGranted: number | null = null;
+
     if (profile) {
       try {
         await supabase
@@ -50,6 +53,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         if (bonus?.awarded) {
           track('first_token_earned', { source: 'crescendo', amount: 25 });
         }
+        if (bonus?.success && bonus?.awarded && Number(bonus?.claims) > 0) {
+          claimsGranted = Number(bonus.claims);
+        }
 
         await refreshUnifiedProfile();
       } catch (err) {
@@ -59,7 +65,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
 
     onComplete();
-    toast.success('Welcome! You received 5 free Claims 🎉');
+    if (claimsGranted) {
+      toast.success(`Welcome! You received ${claimsGranted} free Claims 🎉`);
+    }
   }, [profile, refreshUnifiedProfile, onComplete]);
 
   const next = () => step < totalSteps - 1 && setStep(s => s + 1);

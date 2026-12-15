@@ -212,7 +212,7 @@ export function EarnNCTR() {
           <div className="container mx-auto px-4 py-2.5">
             <p className="text-center text-sm text-muted-foreground">
               <Sparkles className="w-3.5 h-3.5 inline-block mr-1.5 text-primary" />
-              Bounties, invites, and NCTR Merch earn you <span className="font-medium text-foreground">NCTR toward rewards</span>
+              Invites and NCTR Merch earn you <span className="font-medium text-foreground">NCTR</span>.
             </p>
           </div>
         </div>

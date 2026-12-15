@@ -2,7 +2,6 @@ import { MEMBER_CATALOG_PAUSED } from '@/lib/featureFlags';
 import { useState, useEffect } from "react";
 import { SEO } from "./SEO";
 import { WelcomeFlow, hasBeenOnboarded } from "./onboarding/WelcomeFlow";
-import { OnboardingChecklist } from "./onboarding/OnboardingChecklist";
 import { OnboardingProgress } from "./OnboardingProgress";
 import { useNavigate } from "react-router-dom";
 import { useUnifiedUser } from "@/contexts/UnifiedUserContext";
@@ -137,9 +136,6 @@ export function Dashboard() {
 
 
 
-
-          {/* Onboarding checklist (conditional) */}
-          <OnboardingChecklist />
 
           {/* 1. STATUS PROGRESS CARD */}
           <StatusHero />
