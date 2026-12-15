@@ -27,3 +27,4 @@
 - [x] EARN-TRUE-1b applied in the preview (2026-12-15): remaining "bounty" wording, footer line, /earn counter and Coming Soon cards; not published.
 - [x] EARN-TRUE-1c parts A to C applied in the preview (2026-12-15): /earn list cards, auto-commit switch lines deleted, welcome invite line; not published.
 - [ ] EARN-TRUE-1c part D: caller check on `check_referral_milestones` is staged as a diff (Files, earn-true-1c.zip), not applied. Waits on Anderson's "Proceed D".
+- [ ] LANG-1: staged only (Files, lang-1-staged.zip): ASSISTS, mission line, footer sentence, Bounty Hunter and Wingman removed from view, invites "coming soon", /earn and Membership launch wording, market line, paused lines, auto-commit line. Three database statements supplied, not run (run after publish). Waits on Anderson's "Proceed LANG-1" and rulings on the eight points in the report.
