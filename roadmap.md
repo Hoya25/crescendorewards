@@ -25,6 +25,5 @@
 - [x] EARN-TRUE-1 applied in the preview with Part D and Part G (2026-12-15); not published.
 - [ ] DASH-1: restage on top of EARN-TRUE-1 (Get Started card gone; this brief's Condition1 sentence wins over COPY 3). Waits on Anderson's "Proceed" and rulings.
 - [x] EARN-TRUE-1b applied in the preview (2026-12-15): remaining "bounty" wording, footer line, /earn counter and Coming Soon cards; not published.
-- [ ] /earn at phone width: the Bounty Hunter and Invite Friends cards (All Ways to Earn) are squeezed by their earn label the same way the Coming Soon cards were. Reported; waits on Anderson.
-- [ ] Auto-commit switch: two lines still mention "Verified Long-Term Holder … 1 bonus NCTR for every 4 earned, unlocking with crew mechanics" and a "30-day clock". Reported; waits on Anderson's wording.
-- [ ] `check_referral_milestones` can be called by any signed-in member for any member id. It cannot pay today (no referral rows can be created), but it should check the caller. Needs a database change; waits on Anderson.
+- [x] EARN-TRUE-1c parts A to C applied in the preview (2026-12-15): /earn list cards, auto-commit switch lines deleted, welcome invite line; not published.
+- [ ] EARN-TRUE-1c part D: caller check on `check_referral_milestones` is staged as a diff (Files, earn-true-1c.zip), not applied. Waits on Anderson's "Proceed D".

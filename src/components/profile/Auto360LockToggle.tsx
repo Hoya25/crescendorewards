@@ -40,10 +40,6 @@ function Auto360LockExplainerModal({
             When enabled, everything you earn will automatically commit to 360 days
             instead of the default 90 days. Longer commitments keep NCTR in the community and build your status.
           </p>
-          <p>
-            You can toggle this off anytime, but benefits pause immediately and the 30-day clock
-            restarts when you re-enable.
-          </p>
         </div>
 
         <div className="flex gap-3 mt-6">
@@ -75,8 +71,6 @@ export function Auto360LockToggle() {
   const [showModal, setShowModal] = useState(false);
 
   const [auto360lock, setAuto360lock] = useState(false);
-  const [enabledAt, setEnabledAt] = useState<string | null>(null);
-  const [verifiedLongTermHolder, setVerifiedLongTermHolder] = useState(false);
 
   const userId = profile?.auth_user_id || profile?.id;
   const userEmail = profile?.email;
@@ -91,23 +85,7 @@ export function Auto360LockToggle() {
 
       if (error) throw error;
 
-      const autoLock = data?.auto_360lock ?? false;
-      const autoLockAt = data?.auto_360lock_enabled_at ?? null;
-
-      setAuto360lock(autoLock);
-      setEnabledAt(autoLockAt);
-
-      // Compute verified_long_term_holder client-side
-      if (data?.verified_long_term_holder !== undefined) {
-        setVerifiedLongTermHolder(data.verified_long_term_holder);
-      } else if (autoLock && autoLockAt) {
-        const daysSince = Math.floor(
-          (Date.now() - new Date(autoLockAt).getTime()) / 86400000
-        );
-        setVerifiedLongTermHolder(daysSince >= 30);
-      } else {
-        setVerifiedLongTermHolder(false);
-      }
+      setAuto360lock(data?.auto_360lock ?? false);
     } catch (err) {
       console.warn('[Auto360Lock] Failed to fetch status:', err);
     } finally {
@@ -131,13 +109,6 @@ export function Auto360LockToggle() {
       if (!data?.success) throw new Error(data?.error || 'Unknown error');
 
       setAuto360lock(enabled);
-      if (enabled) {
-        setEnabledAt(new Date().toISOString());
-        setVerifiedLongTermHolder(false);
-      } else {
-        setEnabledAt(null);
-        setVerifiedLongTermHolder(false);
-      }
 
       toast.success(enabled ? 'Auto 360LOCK enabled' : 'Auto 360LOCK disabled');
     } catch (err: any) {
@@ -163,32 +134,12 @@ export function Auto360LockToggle() {
     setShowModal(false);
   };
 
-  // Status message
+  // Status message: shown only while the switch is off
   const renderStatusMessage = () => {
-    if (!auto360lock) {
-      return (
-        <p className="text-xs text-muted-foreground mt-2">
-          Turn on to commit everything you earn automatically.
-        </p>
-      );
-    }
-
-    if (verifiedLongTermHolder) {
-      return (
-        <p className="text-xs mt-2 font-medium" style={{ color: '#E2FF6D' }}>
-          ✓ Verified Long-Term Holder: 1 bonus NCTR for every 4 earned, unlocking with crew mechanics
-        </p>
-      );
-    }
-
-    // Active but not yet verified
-    const daysRemaining = enabledAt
-      ? Math.max(0, 30 - Math.floor((Date.now() - new Date(enabledAt).getTime()) / 86400000))
-      : 30;
-
+    if (auto360lock) return null;
     return (
       <p className="text-xs text-muted-foreground mt-2">
-        Auto 360LOCK active. Verified Long-Term Holder status unlocks in {daysRemaining} days.
+        Turn on to commit everything you earn automatically.
       </p>
     );
   };

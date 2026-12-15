@@ -20,7 +20,7 @@ const ONBOARDED_KEY = "crescendo_onboarding_complete";
 const earningWays = [
   { icon: ShoppingBag, emoji: "🛍️", title: "Shop Alliance Brands", desc: "Earning on alliance brands is coming soon." },
   { icon: Shirt, emoji: "👕", title: "Rep the Brand", desc: "Shop NCTR merch. Earn on every purchase." },
-  { icon: Users, emoji: "🤝", title: "Invite Friends", desc: "They join, you both earn." },
+  { icon: Users, emoji: "🤝", title: "Invite Friends", desc: "They join on Bounty Hunter, you both earn." },
 ];
 
 const tiers = [

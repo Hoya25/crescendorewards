@@ -238,7 +238,7 @@ export function EarningOpportunityCard({
           {opportunity.shortDescription || opportunity.description}
         </p>
         
-        {/* Category tag; on Coming Soon cards the earn label sits here, below the name and text */}
+        {/* Category tag and earn label sit below the name and text, so neither is squeezed */}
         <div className="flex flex-wrap items-center gap-2">
           <Badge 
             variant="outline" 
@@ -250,7 +250,7 @@ export function EarningOpportunityCard({
           >
             {categoryLabel}
           </Badge>
-          {opportunity.isComingSoon && opportunity.earnPotential && (
+          {opportunity.earnPotential && (
             <Badge 
               className="text-xs font-semibold"
               style={{ 
@@ -265,21 +265,8 @@ export function EarningOpportunityCard({
         </div>
       </div>
       
-      {/* Earning badge + Arrow */}
+      {/* Arrow */}
       <div className="flex items-center gap-3 shrink-0">
-        {!opportunity.isComingSoon && opportunity.earnPotential && (
-          <Badge 
-            className="text-xs font-semibold whitespace-nowrap"
-            style={{ 
-              backgroundColor: `${opportunity.backgroundColor}15`,
-              color: opportunity.backgroundColor
-            }}
-          >
-            <TrendingUp className="w-3 h-3 mr-1" />
-            {opportunity.earnPotential}
-          </Badge>
-        )}
-        
         <div className={cn(
           "w-8 h-8 rounded-full flex items-center justify-center",
           "bg-muted group-hover:bg-primary/10 transition-colors"
