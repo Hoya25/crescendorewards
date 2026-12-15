@@ -14,7 +14,7 @@ export const membershipTiers: MembershipTier[] = [
     claims: '',
     discount: 0,
     benefits: [
-      'Earns',
+      'Earns NCTR',
       'Rewards sponsored by the alliance and its partner brands open at Bronze'
     ],
     nftBadges: ['Digital Rewards Access'],

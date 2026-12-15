@@ -153,7 +153,7 @@ export function WelcomeFlow({ isOpen, onClose }: WelcomeFlowProps) {
                 <h1 className="text-4xl font-bold text-text-heading">Welcome to the Alliance.</h1>
                 <p className="text-text-body">Earn NCTR. Commit it. Rise in status.</p>
                 <p className="text-sm text-text-body-muted max-w-sm mx-auto">
-                  Crescendo is where your status lives. Earn NCTR through bounties, NCTR Merch, and contributing, commit it through 360LOCK, and rise from Bronze to Diamond. Every tier opens more.
+                  Crescendo is where your status lives. Earn NCTR through NCTR Merch, commit it through 360LOCK, and rise from Bronze to Diamond. Every tier opens more.
                 </p>
                 <Button onClick={handleNext} className="w-full max-w-xs mx-auto bg-accent-lime text-black font-semibold hover:bg-accent-lime/90">
                   How It Works <ArrowRight className="w-4 h-4 ml-2" />

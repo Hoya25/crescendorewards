@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { earningNote } from '@/lib/earnDisplay';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -29,7 +30,7 @@ const SOURCE_CONFIG: Record<string, { icon: React.ElementType; label: string; co
   shopping: { icon: ShoppingBag, label: 'Shopping Earn', color: 'text-emerald-400' },
   referral: { icon: Users, label: 'Referral Reward', color: 'text-blue-400' },
   profile_completion: { icon: CheckCircle2, label: 'Profile Bonus', color: 'text-green-400' },
-  bounty: { icon: Zap, label: 'Bounty Reward', color: 'text-amber-400' },
+  bounty: { icon: Zap, label: 'NCTR Earned', color: 'text-amber-400' },
 };
 
 function getSourceConfig(source: string) {
@@ -203,8 +204,8 @@ export function EarningsHistory({ className = '' }: { className?: string }) {
                           </Badge>
                         )}
                       </div>
-                      {tx.notes && (
-                        <p className="text-xs text-gray-400 mt-0.5 truncate">{tx.notes}</p>
+                      {earningNote(tx.notes) && (
+                        <p className="text-xs text-gray-400 mt-0.5 truncate">{earningNote(tx.notes)}</p>
                       )}
                       <p className="text-xs text-gray-500 mt-0.5">
                         {formatDistanceToNow(new Date(tx.created_at), { addSuffix: true })}

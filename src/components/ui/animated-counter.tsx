@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { countUpValue } from '@/lib/earnDisplay';
 
 interface AnimatedCounterProps {
   value: number;
@@ -22,35 +23,37 @@ export function AnimatedCounter({
   const [isAnimating, setIsAnimating] = useState(false);
   const previousValue = useRef(value);
   const animationRef = useRef<number | null>(null);
+  // Callbacks are read through refs so a parent redraw never restarts the count.
+  const onStartRef = useRef(onAnimationStart);
+  const onEndRef = useRef(onAnimationEnd);
+  onStartRef.current = onAnimationStart;
+  onEndRef.current = onAnimationEnd;
 
   useEffect(() => {
     // Skip animation on initial mount
-    if (previousValue.current === value) return;
+    if (previousValue.current === value) {
+      setDisplayValue(value);
+      return;
+    }
 
     const startValue = previousValue.current;
     const endValue = value;
     const startTime = performance.now();
     
     setIsAnimating(true);
-    onAnimationStart?.();
+    onStartRef.current?.();
 
     const animate = (currentTime: number) => {
       const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      // Easing function: easeOutExpo for smooth deceleration
-      const easeProgress = 1 - Math.pow(1 - progress, 3);
-      
-      const currentValue = Math.round(startValue + (endValue - startValue) * easeProgress);
-      setDisplayValue(currentValue);
+      setDisplayValue(countUpValue(startValue, endValue, elapsed, duration));
 
-      if (progress < 1) {
+      if (elapsed < duration) {
         animationRef.current = requestAnimationFrame(animate);
       } else {
         setDisplayValue(endValue);
         setIsAnimating(false);
         previousValue.current = endValue;
-        onAnimationEnd?.();
+        onEndRef.current?.();
       }
     };
 
@@ -60,8 +63,12 @@ export function AnimatedCounter({
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);
       }
+      // A count that is cut short still lands on the value.
+      previousValue.current = endValue;
+      setDisplayValue(endValue);
+      setIsAnimating(false);
     };
-  }, [value, duration, onAnimationStart, onAnimationEnd]);
+  }, [value, duration]);
 
   // Update ref when value changes without animation (initial mount)
   useEffect(() => {

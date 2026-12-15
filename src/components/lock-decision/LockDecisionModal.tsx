@@ -4,7 +4,7 @@ import confetti from 'canvas-confetti';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { Lock, ChevronRight, ChevronDown, Star, Info, Sparkles, Check } from 'lucide-react';
+import { Lock, ChevronRight, ChevronDown, Star, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, addDays } from 'date-fns';
 import { TierUpgradeCelebration } from '@/components/TierUpgradeCelebration';
@@ -275,7 +275,7 @@ export function LockDecisionModalInner({ request, onComplete }: Props) {
 
                 <div className="rounded-lg p-3 mb-4 flex-1" style={{ background: 'rgba(255,255,255,0.04)' }}>
                   <p className="text-xs text-white/50">
-                    <span className="text-white/70 font-medium">Example:</span> Earn a 250 NCTR bounty → receive <span className="text-white font-semibold">250 NCTR</span>
+                    <span className="text-white/70 font-medium">Example:</span> Earn 250 NCTR → receive <span className="text-white font-semibold">250 NCTR</span>
                   </p>
                 </div>
 
@@ -327,18 +327,14 @@ export function LockDecisionModalInner({ request, onComplete }: Props) {
                   <span className="text-base font-normal text-white/50 ml-1">rewards</span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-white/50 mb-1">
+                <div className="flex items-center gap-1.5 text-xs text-white/50 mb-3">
                   <Check className="w-3 h-3" style={{ color: '#C8FF00' }} />
                   <span>Counts toward your Crescendo status</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs mb-3" style={{ color: '#C8FF00' }}>
-                  <Sparkles className="w-3 h-3" />
-                  <span className="font-medium">Unlocks exclusive merch bounties</span>
                 </div>
 
                 <div className="rounded-lg p-3 mb-3" style={{ background: 'rgba(200,255,0,0.06)', border: '1px solid rgba(200,255,0,0.1)' }}>
                   <p className="text-xs text-white/50">
-                    <span className="font-medium" style={{ color: '#C8FF00' }}>Example:</span> Earn a 250 NCTR bounty → receive <span className="font-bold" style={{ color: '#C8FF00' }}>750 NCTR</span>
+                    <span className="font-medium" style={{ color: '#C8FF00' }}>Example:</span> Earn 250 NCTR → receive <span className="font-bold" style={{ color: '#C8FF00' }}>750 NCTR</span>
                   </p>
                 </div>
 
@@ -650,7 +646,7 @@ function Required360View({
   return (
     <div className="space-y-3">
       <p className="text-sm text-white/60 text-center">
-        This bounty requires a 360-day commitment to power your status.
+        This NCTR is committed for 360 days to build your status.
       </p>
       <div
         className="rounded-xl p-5 border-2 text-center space-y-2"
@@ -673,12 +669,6 @@ function Required360View({
         </div>
         <p className="text-xs text-white/40">
           +{amount360.toLocaleString()} toward your status level
-        </p>
-      </div>
-      <div className="flex items-start gap-2 p-3 rounded-lg" style={{ background: 'rgba(255,255,255,0.04)' }}>
-        <Info className="w-4 h-4 text-white/40 shrink-0 mt-0.5" />
-        <p className="text-xs text-white/50">
-          Merch bounties reward commitment. Choose 360 days and the merch bonus is built in.
         </p>
       </div>
     </div>

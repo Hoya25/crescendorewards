@@ -238,22 +238,36 @@ export function EarningOpportunityCard({
           {opportunity.shortDescription || opportunity.description}
         </p>
         
-        {/* Category tag */}
-        <Badge 
-          variant="outline" 
-          className="text-xs"
-          style={{ 
-            borderColor: `${opportunity.backgroundColor}40`,
-            color: opportunity.backgroundColor
-          }}
-        >
-          {categoryLabel}
-        </Badge>
+        {/* Category tag; on Coming Soon cards the earn label sits here, below the name and text */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge 
+            variant="outline" 
+            className="text-xs"
+            style={{ 
+              borderColor: `${opportunity.backgroundColor}40`,
+              color: opportunity.backgroundColor
+            }}
+          >
+            {categoryLabel}
+          </Badge>
+          {opportunity.isComingSoon && opportunity.earnPotential && (
+            <Badge 
+              className="text-xs font-semibold"
+              style={{ 
+                backgroundColor: `${opportunity.backgroundColor}15`,
+                color: opportunity.backgroundColor
+              }}
+            >
+              <TrendingUp className="w-3 h-3 mr-1" />
+              {opportunity.earnPotential}
+            </Badge>
+          )}
+        </div>
       </div>
       
       {/* Earning badge + Arrow */}
       <div className="flex items-center gap-3 shrink-0">
-        {opportunity.earnPotential && (
+        {!opportunity.isComingSoon && opportunity.earnPotential && (
           <Badge 
             className="text-xs font-semibold whitespace-nowrap"
             style={{ 

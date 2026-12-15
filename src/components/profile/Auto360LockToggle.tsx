@@ -37,13 +37,8 @@ function Auto360LockExplainerModal({
 
         <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
           <p>
-            When enabled, every purchase bounty you complete will automatically commit to 360 days
+            When enabled, everything you earn will automatically commit to 360 days
             instead of the default 90 days. Longer commitments keep NCTR in the community and build your status.
-          </p>
-          <p>
-            Members who maintain Auto 360LOCK for 30 consecutive days earn Verified Long-Term Holder
-            status, which unlocks 1 bonus NCTR for every 4 earned on bounty completions (coming with crew
-            mechanics).
           </p>
           <p>
             You can toggle this off anytime, but benefits pause immediately and the 30-day clock
@@ -173,7 +168,7 @@ export function Auto360LockToggle() {
     if (!auto360lock) {
       return (
         <p className="text-xs text-muted-foreground mt-2">
-          Turn on to auto-commit every bounty to Crescendo and earn bonus NCTR
+          Turn on to commit everything you earn automatically.
         </p>
       );
     }
