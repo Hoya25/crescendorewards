@@ -131,7 +131,7 @@ export function AmbitionsProvider({ children }: { children: ReactNode }) {
           .catch((e) => console.warn('[BH Wish] network error:', e));
 
         setAmbitions((prev) => [...prev, ambition]);
-        toast(`Wingman: ${ambition.rewardName} — on my radar.`, { duration: 3000, style: toastStyle });
+        toast(`${ambition.rewardName} — on my radar.`, { duration: 3000, style: toastStyle });
       }
     },
     [ambitions, user?.id]

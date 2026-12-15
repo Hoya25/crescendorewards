@@ -545,7 +545,7 @@ function Lock360Celebration({
             Your <span className="font-bold" style={{ color: '#E2FF6D' }}>{amount.toLocaleString()} NCTR</span> is committed for 360 days.
           </p>
            <p className="text-sm" style={{ color: '#5A5A58' }}>
-            Your {tierName} status is now active. Every reward, opportunity, and benefit available to {tierName} members is now unlocked for you.
+            Your {tierName} status is now active. Every reward, opportunity, and benefit available to {tierName} members is now open to you.
           </p>
         </div>
 

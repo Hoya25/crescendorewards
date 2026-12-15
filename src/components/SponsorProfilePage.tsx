@@ -86,7 +86,7 @@ export function SponsorProfilePage() {
           <CardContent className="p-8">
             <h2 className="text-xl font-semibold mb-2">Sponsor Not Found</h2>
             <p className="text-muted-foreground mb-4">
-              This sponsor profile doesn't exist or is no longer active.
+              We couldn't find that sponsor.
             </p>
             <Button onClick={() => navigate('/sponsors')}>
               View All Sponsors
@@ -245,7 +245,7 @@ export function SponsorProfilePage() {
                 <Gift className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-semibold mb-2">No rewards yet</h3>
                 <p className="text-muted-foreground">
-                  This sponsor hasn't added any rewards yet. Check back soon!
+                  This sponsor hasn't added any rewards yet.
                 </p>
               </CardContent>
             </Card>

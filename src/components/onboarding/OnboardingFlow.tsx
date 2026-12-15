@@ -190,7 +190,7 @@ function StepStatus() {
         animate={{ opacity: 1, y: 0 }}
         className="text-2xl font-bold text-white"
       >
-        Your Status Unlocks Everything
+        Your Status Opens Everything
       </motion.h1>
       <motion.p
         initial={{ opacity: 0 }}

@@ -24,6 +24,7 @@ import {
 import { LogOut, User, Crown, ChevronDown, Trophy } from 'lucide-react';
 import { MobileStatusBadge, MobileStatusContent } from '@/components/status/StatusBadgeWidget';
 import { WingmanFAB } from '@/components/WingmanFAB';
+import { ASSISTANT_ENABLED } from '@/lib/featureFlags';
 import {
   Popover,
   PopoverContent,
@@ -39,7 +40,6 @@ interface AppLayoutProps {
   children?: ReactNode;
 }
 
-const BOUNTY_HUNTER_URL = "https://bountyhunter.nctr.live";
 
 /**
  * Main application layout with sidebar and header navigation.
@@ -128,15 +128,6 @@ export function AppLayout({ children }: AppLayoutProps) {
                     >
                       <CrescendoLogo />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => window.location.href = BOUNTY_HUNTER_URL}
-                      className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                      aria-label="Back to Bounty Hunter"
-                      title="Back to Bounty Hunter"
-                    >
-                      ←
-                    </button>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 ml-auto">
                     <Popover>
@@ -163,13 +154,6 @@ export function AppLayout({ children }: AppLayoutProps) {
                       className="hover:opacity-80 transition-opacity cursor-pointer flex items-center"
                     >
                       <CrescendoLogo />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => window.location.href = BOUNTY_HUNTER_URL}
-                      className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      ← Bounty Hunter
                     </button>
                   </div>
   
@@ -244,7 +228,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <OnboardingFlow onComplete={() => setShowOnboarding(false)} />
         )}
 
-        <WingmanFAB />
+        {ASSISTANT_ENABLED && <WingmanFAB />}
       </div>
     </SidebarProvider>
   );

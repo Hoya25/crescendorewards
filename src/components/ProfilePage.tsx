@@ -593,7 +593,7 @@ export function ProfilePage() {
                     <div className="space-y-3 animate-fade-in" style={{ animationDelay: '0.6s' }}>
                       <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-2">
                         <TrendingUp className="w-3 h-3" />
-                        {nextTier.display_name} Unlocks
+                        {nextTier.display_name} Opens
                       </p>
                       <ul className="space-y-2">
                         {benefitLines(nextTier.tier_name).slice(0, 3).map((benefit, idx) => (
@@ -610,7 +610,7 @@ export function ProfilePage() {
                         ))}
                       </ul>
                       <p className="text-xs text-muted-foreground">
-                        Commit {(nextTier.min_nctr_360_locked - total360Locked).toLocaleString()} more NCTR to unlock
+                        Commit {(nextTier.min_nctr_360_locked - total360Locked).toLocaleString()} more NCTR to open
                       </p>
                     </div>
                   </>

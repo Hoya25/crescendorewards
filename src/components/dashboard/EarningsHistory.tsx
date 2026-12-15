@@ -151,9 +151,9 @@ export function EarningsHistory({ className = '' }: { className?: string }) {
               variant="outline"
               size="sm"
               className="mt-3 gap-1 border-[#5A5A58] text-gray-300 hover:text-white"
-              onClick={() => { window.location.href = "https://bountyhunter.nctr.live"; }}
+              onClick={() => { window.location.href = "https://merch.nctr.live"; }}
             >
-              Open Bounty Hunter <ChevronRight className="w-3 h-3" />
+              Shop NCTR Merch <ChevronRight className="w-3 h-3" />
             </Button>
           </div>
         </CardContent>

@@ -16,13 +16,10 @@ import { NextUnlocks } from "./dashboard/NextUnlocks";
 import { StatusExplainer } from "./dashboard/StatusExplainer";
 import { YourNextStep } from "./dashboard/YourNextStep";
 import { EarningsHistory } from "./dashboard/EarningsHistory";
-import { useReferralSuccessToast } from "@/hooks/useReferralSuccessToast";
-import { BountyHunterCard } from "./dashboard/BountyHunterCard";
 
 export function Dashboard() {
   const navigate = useNavigate();
   const { profile } = useUnifiedUser();
-  useReferralSuccessToast();
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [showReferredModal, setShowReferredModal] = useState(false);
   const [referrerName, setReferrerName] = useState<string | undefined>();
@@ -142,9 +139,6 @@ export function Dashboard() {
 
           {/* 2. QUICK ACTIONS — "Your Next Move" */}
           <QuickActions />
-
-          {/* 2.5b BOUNTY HUNTER CARD */}
-          <BountyHunterCard />
 
           {/* 3. ACTIVITY FEED + NCTR EARNINGS */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

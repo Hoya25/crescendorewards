@@ -20,7 +20,7 @@ const ONBOARDED_KEY = "crescendo_onboarding_complete";
 const earningWays = [
   { icon: ShoppingBag, emoji: "🛍️", title: "Shop Alliance Brands", desc: "Earning on alliance brands is coming soon." },
   { icon: Shirt, emoji: "👕", title: "Rep the Brand", desc: "Shop NCTR merch. Earn on every purchase." },
-  { icon: Users, emoji: "🤝", title: "Invite Friends", desc: "They join on Bounty Hunter, you both earn." },
+  { icon: Users, emoji: "🤝", title: "Invite Friends", desc: "Earning on invites is coming soon." },
 ];
 
 const tiers = [
@@ -34,7 +34,6 @@ const tiers = [
 const paths = [
   { emoji: "🎁", label: "Browse Crescendo Rewards", route: "/rewards" },
   { emoji: "👕", label: "Browse NCTR Merch", route: "https://merch.nctr.live" },
-  { emoji: "📸", label: "Open Bounty Hunter", route: "https://bountyhunter.nctr.live" },
 ];
 
 export function WelcomeFlow({ isOpen, onClose }: WelcomeFlowProps) {
@@ -188,7 +187,7 @@ export function WelcomeFlow({ isOpen, onClose }: WelcomeFlowProps) {
             {/* SCREEN 3 */}
             {step === 2 && (
               <div className="space-y-6 w-full">
-                <h1 className="text-3xl font-bold text-text-heading">Commit More, Unlock More</h1>
+                <h1 className="text-3xl font-bold text-text-heading">Commit More, Open More</h1>
                 <p className="text-text-body">Your NCTR stays yours. Committing it is how you build status.</p>
                 <div className="space-y-2 text-left">
                   {tiers.map((t) => (

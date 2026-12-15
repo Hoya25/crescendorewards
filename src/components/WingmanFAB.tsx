@@ -202,7 +202,6 @@ export function WingmanFAB() {
         >
           {/* WINGMAN label + green dot + handle */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 20px 0' }}>
-            <span style={{ fontFamily: dmMono, fontSize: '10px', color: '#E2FF6D', textTransform: 'uppercase' as const, letterSpacing: '0.08em', fontWeight: 500 }}>WINGMAN</span>
             <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#E2FF6D', animation: 'wingman-dot-pulse 2s ease-in-out infinite' }} />
             {user?.email && (
               <span style={{ fontFamily: dmMono, fontSize: '10px', color: '#5A5A58', marginLeft: '4px' }}>@{user.email.split('@')[0]}</span>
@@ -365,7 +364,7 @@ export function WingmanFAB() {
             ) : (
               /* Feedback tab */
               <div style={{ fontFamily: dmSans, fontSize: '13px', color: '#8A8A88', fontStyle: 'italic', padding: '20px 0' }}>
-                Feedback coming soon. Use ASK to talk to your Wingman.
+                Use ASK to ask a question.
               </div>
             )}
           </div>
@@ -425,7 +424,7 @@ export function WingmanFAB() {
       {/* FAB Button — mirrors BH NctrFAB design (src/components/dashboard/NctrFAB.tsx) */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Open Wingman"
+        aria-label="Open assistant"
         data-wingman-fab
         className="nctr-fab fixed right-5 bottom-[84px] lg:bottom-6"
         style={{

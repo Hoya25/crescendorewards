@@ -251,7 +251,7 @@ export function ClaimHandleCard() {
                         <p className="text-xs font-medium text-muted-foreground">
                           {changeEligibility.daysUntil
                             ? `Next change available in ${changeEligibility.daysUntil} days`
-                            : 'Reach a new tier to unlock a free change'}
+                            : 'Reach a new tier for a free change'}
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-1">
                           You can update your handle once per year or when you level up.
@@ -387,7 +387,7 @@ export function ClaimHandleCard() {
             </div>
             <div>
               <CardTitle className="text-lg text-muted-foreground">Claim Your @Handle</CardTitle>
-              <CardDescription>Bronze Benefit — Reach Bronze status to unlock</CardDescription>
+              <CardDescription>Bronze Benefit — Reach Bronze status to open</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -465,7 +465,7 @@ export function ClaimHandleCard() {
               <div className="flex items-center gap-2">
                 <CardTitle className="text-lg">Claim Your @Handle</CardTitle>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full animate-pulse" style={{ backgroundColor: '#E2FF6D20', color: '#E2FF6D' }}>
-                  UNLOCKED
+                  OPEN
                 </span>
               </div>
               <CardDescription>Choose your Crescendo identity — you can update once per year or when you level up</CardDescription>

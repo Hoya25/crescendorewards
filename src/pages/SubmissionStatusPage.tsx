@@ -230,12 +230,12 @@ function StrangerView({ reward, authenticated }: { reward: Extract<PublicData, {
             </Link>
           ) : (
             <>
-              <a
-                href="https://bountyhunter.nctr.live/auth"
+              <Link
+                to="/join"
                 style={{ padding: '12px 20px', background: LIME, color: '#000', fontWeight: 600, fontSize: 14, textDecoration: 'none', letterSpacing: 0.3 }}
               >
-                Join the Alliance on Bounty Hunter
-              </a>
+                Join the Alliance
+              </Link>
               <Link
                 to={`/rewards/${reward.reward_id}`}
                 style={{ padding: '12px 20px', background: 'transparent', color: '#fff', fontWeight: 600, fontSize: 14, border: `1px solid ${BORDER}`, textDecoration: 'none', letterSpacing: 0.3 }}
@@ -255,7 +255,7 @@ function EmptyView() {
     <div style={{ marginTop: 80, textAlign: 'center' }}>
       <h1 style={{ fontSize: 24, fontWeight: 600, margin: '0 0 12px' }}>This submission isn't public yet</h1>
       <p style={{ color: MUTED, margin: '0 0 24px', fontSize: 15 }}>
-        It may still be under review, or the link is no longer active.
+        We couldn't find that submission.
       </p>
       <Link
         to="/rewards"

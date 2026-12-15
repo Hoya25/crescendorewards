@@ -1,5 +1,4 @@
 import { Home, Gift, Shield, HelpCircle, PlusCircle, Trophy } from 'lucide-react';
-import { toast } from 'sonner';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
@@ -66,17 +65,9 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
 
   const isActive = (path: string) => location.pathname === path;
 
-  const handleNavigation = async (url: string, external?: string) => {
+  const handleNavigation = (url: string, external?: string) => {
     if (external) {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000);
-        await fetch(external, { method: 'HEAD', mode: 'no-cors', signal: controller.signal });
-        clearTimeout(timeoutId);
-        window.open(external, '_blank');
-      } catch {
-        toast.info("The Mall is being updated. Check back soon!");
-      }
+      window.open(external, '_blank');
     } else {
       navigate(url);
     }

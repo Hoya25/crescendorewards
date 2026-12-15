@@ -33,7 +33,7 @@ export function Footer({ stage = false }: { stage?: boolean }) {
         </nav>
       </div>
       <p className="text-center pb-3 px-4 text-[12px] text-[#5A5A58] dark:text-[#8A8A88]">
-        NCTR is the participation token of NCTR Alliance — earned through participation, committed for status. It is a utility token; not an investment product or a security.
+        NCTR is the participation token of NCTR Alliance. It is a utility token that opens rewards and opportunities.
       </p>
     </footer>
   );

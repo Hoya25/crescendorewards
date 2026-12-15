@@ -125,7 +125,7 @@ export function WalletProfileCompletionModal({
             Complete Your Profile
           </DialogTitle>
           <DialogDescription>
-            Add your name and email to unlock all features and receive reward notifications.
+            Add your name and email to use all features and receive reward notifications.
           </DialogDescription>
         </DialogHeader>
 

@@ -125,16 +125,16 @@ function Condition1({ navigate }: { navigate: (path: string) => void }) {
       <StepLabel />
       <h3 className="text-xl font-bold text-white mb-2">Earn Your First NCTR</h3>
       <p className="text-sm text-white/70 mb-4">
-        Build your status by earning on Bounty Hunter.
+        Earn NCTR at NCTR Merch to build your status.
       </p>
       <div className="flex flex-col sm:flex-row gap-3">
         <Button
           variant="outline"
-          onClick={() => { window.location.href = "https://bountyhunter.nctr.live"; }}
+          onClick={() => { window.location.href = "https://merch.nctr.live"; }}
           className="gap-2 border-white/20 text-white hover:bg-white/10 hover:text-white"
         >
           <Target className="w-4 h-4" />
-          Open Bounty Hunter
+          Shop NCTR Merch
         </Button>
       </div>
     </div>
@@ -238,7 +238,7 @@ function Condition4({ navigate, locked, target }: { navigate: (path: string) => 
         Commit <span className="font-semibold text-white">{remaining.toLocaleString()}</span> more NCTR to reach Gold.
       </p>
       <Button
-        onClick={() => { window.location.href = "https://bountyhunter.nctr.live"; }}
+        onClick={() => { window.location.href = "https://merch.nctr.live"; }}
         className="gap-2 font-semibold"
         style={{ backgroundColor: "#C8FF00", color: "#1A1A2E" }}
       >

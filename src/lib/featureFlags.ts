@@ -21,6 +21,10 @@ export const FEATURE_FLAGS = {
 // are unaffected.
 export const MEMBER_CATALOG_PAUSED = true;
 
+// Assistant button and its drawer — while false, neither is rendered on any
+// visitor or member screen. The code stays in place behind this switch.
+export const ASSISTANT_ENABLED = false;
+
 // Public-safe display labels for use when a flag is ON but the partner has
 // not yet approved a branded name.
 export const ENGINE_PUBLIC_LABELS = {

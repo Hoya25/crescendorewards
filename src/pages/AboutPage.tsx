@@ -41,7 +41,7 @@ const FAQS = [
   // Quantity: 360LOCK status weight against base (3 vs 1), per LOCK_OPTIONS in src/lib/contributor-economics.ts.
   {
     q: 'What is the difference between 90LOCK and 360LOCK?',
-    a: '90LOCK is an entry-level commitment that earns no status. 360LOCK is the only path to earning status tiers and unlocking Crescendo rewards, and counts three times toward status.',
+    a: '90LOCK is an entry-level commitment that earns no status. 360LOCK is the only path to earning status tiers and opening Crescendo rewards, and counts three times toward status.',
   },
 ];
 

@@ -107,20 +107,18 @@ export default function MerchPage() {
       </section>
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        {/* 2. EARNING RATE CARD */}
-        <div className={cardStyle}>
-          <div className="flex items-center gap-3 mb-3">
-            <ShoppingBag className="w-6 h-6 text-[#E2FF6D]" />
-            <h2 className="text-white text-lg font-semibold">How you earn</h2>
-          </div>
-          {isActive ? (
+        {/* 2. EARNING RATE CARD — shown only while merch earning is on */}
+        {isActive && (
+          <div className={cardStyle}>
+            <div className="flex items-center gap-3 mb-3">
+              <ShoppingBag className="w-6 h-6 text-[#E2FF6D]" />
+              <h2 className="text-white text-lg font-semibold">How you earn</h2>
+            </div>
             <p className="text-[#D9D9D9] text-lg">
               Orders at NCTR Merch earn NCTR, credited to your account.
             </p>
-          ) : (
-            <p className="text-[#5A5A58] text-lg">Merch rewards temporarily paused</p>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* 3. YOUR MERCH EARNINGS (logged in only) */}
         {user && (

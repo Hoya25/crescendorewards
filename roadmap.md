@@ -27,4 +27,8 @@
 - [x] EARN-TRUE-1b applied in the preview (2026-12-15): remaining "bounty" wording, footer line, /earn counter and Coming Soon cards; not published.
 - [x] EARN-TRUE-1c parts A to C applied in the preview (2026-12-15): /earn list cards, auto-commit switch lines deleted, welcome invite line; not published.
 - [ ] EARN-TRUE-1c part D: caller check on `check_referral_milestones` is staged as a diff (Files, earn-true-1c.zip), not applied. Waits on Anderson's "Proceed D".
-- [ ] LANG-1: staged only (Files, lang-1-staged.zip): ASSISTS, mission line, footer sentence, Bounty Hunter and Wingman removed from view, invites "coming soon", /earn and Membership launch wording, market line, paused lines, auto-commit line. Three database statements supplied, not run (run after publish). Waits on Anderson's "Proceed LANG-1" and rulings on the eight points in the report.
+- [x] LANG-1 applied in the preview with the eight rulings (2026-12-15): assistant button off, invite-success messages deleted, /merch card hidden when earning is off, not-found lines, visitor-only launch button, "open" wording; not published.
+- [ ] LANG-1 database statements D (hide the Bounty Hunter card on /earn) and E (Invite Friends to Coming Soon): not run; they wait on publish and Anderson's word. Until then /earn still shows the Bounty Hunter card and "Earn NCTR for each friend who joins."
+- [ ] Impact Engines stored description: statement A withdrawn; waits on Anderson's replacement text.
+- [ ] Unruled "unlock" wording: "Unlock Date" label in the commit window's last step, and the dashboard "At (tier), You Unlock:" block (hidden today by the catalog pause). Wait on Anderson's wording.
+- [ ] Store-order notices are still written with "Merch Bounties Unlocked!", "merch bounties available" and "(3x merch × 1.3x silver status)" wording by the `shopify-webhook` function in this project; fixing new ones needs Anderson's wording, then a function change and deploy.

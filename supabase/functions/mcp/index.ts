@@ -101,7 +101,7 @@ const IMPACT_ENGINES: ImpactEngine[] = [
     status: 'coming_soon'
   },
   {
-    name: 'GROUNDBALL',
+    name: 'ASSISTS',
     slug: 'groundball',
     category: 'Lacrosse',
     description: 'The lacrosse community within NCTR. Uniting players, coaches, and fans at every level of the sport.',

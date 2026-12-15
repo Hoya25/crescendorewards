@@ -102,7 +102,7 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
         } catch (fetchErr) {
           console.error('Universal auth check failed:', fetchErr);
           if (signInError.message.includes('Invalid login credentials')) {
-            setError('Incorrect email or password. If you signed up on Bounty Hunter, make sure you\'re using the same email.');
+            setError('Incorrect email or password.');
           } else if (signInError.message.includes('Email not confirmed')) {
             setError('Please verify your email first. Check your inbox for a confirmation link.');
           } else {
@@ -154,21 +154,6 @@ export function AuthModal({ mode: _mode, onClose, onSuccess, onToggleMode: _onTo
               Your status. Your rewards.
             </p>
           </div>
-
-          {/* BH Welcome Banner */}
-          {isFromBH && !statusMessage && !bhFound && (
-            <div
-              className="w-full mb-4 p-3"
-              style={{
-                backgroundColor: 'rgba(226, 255, 109, 0.1)',
-                border: '1px solid rgba(226, 255, 109, 0.25)',
-              }}
-            >
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#E2FF6D' }}>
-                Welcome from Bounty Hunter — sign in with your BH password
-              </p>
-            </div>
-          )}
 
           {statusMessage && (
             <div

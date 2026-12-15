@@ -62,7 +62,7 @@ export function PortfolioSummaryCard({ compact = false, showLink = true }: Portf
       } else {
         toast({
           title: "No balance data yet",
-          description: "Your account is synced but no wallet data found. Link a wallet in Bounty Hunter first.",
+          description: "Your account is synced but no wallet data found.",
         });
       }
     } catch (error) {

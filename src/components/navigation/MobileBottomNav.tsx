@@ -1,12 +1,12 @@
 import { Home, Gift, Zap, ShoppingBag, Lock } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const navItems = [
+const navItems: { icon: typeof Home; label: string; route?: string; external?: string }[] = [
   { icon: Home, label: "Home", route: "/dashboard" },
   { icon: Gift, label: "Rewards", route: "/rewards" },
   { icon: Lock, label: "Status", route: "/membership" },
-  { icon: ShoppingBag, label: "Merch", route: undefined, external: "https://merch.nctr.live" },
-  { icon: Zap, label: "Earn", route: undefined, external: "https://bountyhunter.nctr.live" },
+  { icon: ShoppingBag, label: "Merch", external: "https://merch.nctr.live" },
+  { icon: Zap, label: "Earn", route: "/earn" },
 ];
 
 export function MobileBottomNav() {

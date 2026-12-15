@@ -134,15 +134,11 @@ export function Auto360LockToggle() {
     setShowModal(false);
   };
 
-  // Status message: shown only while the switch is off
-  const renderStatusMessage = () => {
-    if (auto360lock) return null;
-    return (
-      <p className="text-xs text-muted-foreground mt-2">
-        Turn on to commit everything you earn automatically.
-      </p>
-    );
-  };
+  const renderStatusMessage = () => (
+    <p className="text-xs text-muted-foreground mt-2">
+      {auto360lock ? 'Everything you earn commits automatically.' : 'Turn on to commit everything you earn automatically.'}
+    </p>
+  );
 
   if (loading) {
     return (

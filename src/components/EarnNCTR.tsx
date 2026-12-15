@@ -212,7 +212,7 @@ export function EarnNCTR() {
           <div className="container mx-auto px-4 py-2.5">
             <p className="text-center text-sm text-muted-foreground">
               <Sparkles className="w-3.5 h-3.5 inline-block mr-1.5 text-primary" />
-              Invites and NCTR Merch earn you <span className="font-medium text-foreground">NCTR</span>.
+              NCTR Merch earns you <span className="font-medium text-foreground">NCTR</span>.
             </p>
           </div>
         </div>
@@ -221,11 +221,6 @@ export function EarnNCTR() {
       <div className="container mx-auto px-4 py-8">
         {/* Featured Opportunities Section */}
         <section className="mb-12">
-          <div className="flex items-center gap-2 mb-6">
-            <Sparkles className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-bold">Get Ready for Launch</h2>
-          </div>
-          
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[1, 2, 3].map(i => (
@@ -245,6 +240,9 @@ export function EarnNCTR() {
           )}
         </section>
 
+        {/* Shown only when there is something to list */}
+        {active.some(o => !o.isFeatured) && (
+        <>
         {/* Section Divider */}
         <div className="relative my-12">
           <div className="absolute inset-0 flex items-center">
@@ -320,9 +318,6 @@ export function EarnNCTR() {
                       <h3 className="font-semibold text-lg mb-2">
                         Explore another category
                       </h3>
-                      <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-                        Check back soon.
-                      </p>
                       {selectedCategory !== 'all' && (
                         <Button 
                           variant="outline" 
@@ -339,6 +334,8 @@ export function EarnNCTR() {
             </Card>
           )}
         </section>
+        </>
+        )}
 
         {/* Coming Soon Section */}
         {comingSoon.length > 0 && (

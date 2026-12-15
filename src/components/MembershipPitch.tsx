@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
+import { useAuthContext } from '@/contexts/AuthContext';
+import { launchButtonVisible } from '@/lib/visitorOnly';
 import { useTierBenefits } from '@/hooks/useTierBenefits';
 import { TierBenefitsTable } from '@/components/status/TierBenefitsTable';
 import { StatusSayBlock } from '@/components/status/StatusSayBlock';
@@ -52,6 +54,9 @@ export default function MembershipPitch() {
   const navigate = useNavigate();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const { total360Locked, progressToNextTier } = useUnifiedUser();
+  // The launch button is for signed-out visitors only; hidden until sign-in state is known.
+  const { user, loading: authLoading } = useAuthContext();
+  const showLaunchButton = launchButtonVisible({ signedIn: !!user, loading: authLoading });
   const benefits = useTierBenefits(total360Locked || 0);
 
   useEffect(() => {
@@ -160,14 +165,16 @@ export default function MembershipPitch() {
             Earn your way in.
           </div>
           <div style={{ fontSize: 14.5, lineHeight: 1.55, color: '#A9A89F', marginTop: 12, maxWidth: 480 }}>
-            You build status by earning: NCTR Merch and inviting friends. You're building the alliance, and it's owned by everyone who participates.
+            You build status by earning at NCTR Merch. You're building the alliance, and it's owned by everyone who participates.
           </div>
-          <button
-            onClick={() => navigate('/join')}
-            style={{ marginTop: 20, background: 'var(--nctr-lime)', color: 'var(--nctr-charcoal)', fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '15px 28px', border: 'none', cursor: 'pointer', borderRadius: 0 }}
-          >
-            Get ready for launch
-          </button>
+          {showLaunchButton && (
+            <button
+              onClick={() => navigate('/join')}
+              style={{ marginTop: 20, background: 'var(--nctr-lime)', color: 'var(--nctr-charcoal)', fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '15px 28px', border: 'none', cursor: 'pointer', borderRadius: 0 }}
+            >
+              Get ready for launch
+            </button>
+          )}
           <div style={{ marginTop: 16 }}>
             <button
               onClick={() => navigate('/rewards')}

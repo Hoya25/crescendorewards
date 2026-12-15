@@ -6,7 +6,7 @@ const ENGINES = [
   { name: 'SWEAT', line: 'Get into the trade.' },
   { name: 'THROTTLE', line: 'Keep riding.' },
   { name: 'OXYGEN', line: 'Get outside more.' },
-  { name: 'GROUNDBALL', line: 'Stay in the game.' },
+  { name: 'ASSISTS', line: 'Stay in the game.' },
 ];
 
 export function Section5Engines() {
@@ -18,7 +18,7 @@ export function Section5Engines() {
           Early members have the most time to build, learn and earn.
         </p>
         <p className="mt-6 max-w-2xl" style={{ fontFamily: dmSans, fontSize: '18px', color: 'var(--landing-ink)', lineHeight: 1.6 }}>
-          Each Impact Engine takes budget that used to vanish into ads and uses it to make one part of life more affordable to more people.
+          Each Impact Engine takes budget that would otherwise vanish into ads and uses it to make one part of life more affordable to more people.
         </p>
         <div className="mt-10" style={{ borderTop: '1px solid var(--landing-line)' }}>
           {ENGINES.map((e) => (

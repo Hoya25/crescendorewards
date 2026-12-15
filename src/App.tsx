@@ -22,7 +22,6 @@ import { MobileBottomNav } from "./components/navigation/MobileBottomNav";
 
 import { useClaimDeliveryNotifications } from "./hooks/useClaimDeliveryNotifications";
 import { useBHTokenAutoLogin } from "./hooks/useBHTokenAutoLogin";
-import { useReferralSuccessNotification } from "./hooks/useReferralSuccessNotification";
 import { useClaimBalance } from "./hooks/useClaimBalance";
 import { AppLayout } from "./components/layout/AppLayout";
 import { NavigationSafetyNet } from "./components/layout/NavigationSafetyNet";
@@ -66,14 +65,6 @@ const RefCodeRedirectPage = lazy(() => import('./pages/RefCodeRedirectPage'));
 const SubmitContentPage = lazy(() => import('./pages/SubmitContentPage'));
 const MyContentPage = lazy(() => import('./pages/MyContentPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
-
-// /bounties now lives in Bounty Hunter.
-function BountyHunterRedirect() {
-  useEffect(() => {
-    window.location.replace("https://bountyhunter.nctr.live");
-  }, []);
-  return null;
-}
 
 // /discover now lives in The Mall.
 function MallRedirect() {
@@ -154,7 +145,6 @@ function AppRoutes() {
 
   // Enable real-time toast notifications for claim delivery status updates
   useClaimDeliveryNotifications();
-  useReferralSuccessNotification();
 
   // Auto-login via BH token (?token=xxx)
   const { processing: bhTokenProcessing } = useBHTokenAutoLogin(isAuthenticated, loading);
@@ -316,7 +306,7 @@ function AppRoutes() {
             {/* BOUNTY BOARD - semi-public */}
             <Route 
               path="/bounties" 
-              element={<BountyHunterRedirect />} 
+              element={<Navigate to="/earn" replace />} 
             />
 
             {/* DEPOSIT */}

@@ -4,7 +4,6 @@ import { useUnifiedUser } from "@/contexts/UnifiedUserContext";
 import { Crown } from "lucide-react";
 import { DEFAULT_EARNING_MULTIPLIERS } from "@/utils/calculateReward";
 import { CrescendoProgressRing } from "@/components/brand/CrescendoLogo";
-import { NctrMarketReference } from "@/components/NctrMarketReference";
 import { useMemo } from "react";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -79,7 +78,6 @@ export function StatusHero() {
                   {tier?.display_name || "Bronze"} earning
                 </span>
               </p>
-              <NctrMarketReference nctrAmount={total360Locked} />
               {nctrLockedPoints > 0 && (
                 <p className="text-[13px] text-muted-foreground">
                   {nctrLockedPoints.toLocaleString()} NCTR committed · {tier?.display_name || "Bronze"} status
@@ -87,15 +85,7 @@ export function StatusHero() {
               )}
               {nctrBalancePoints > 0 && (
                 <p className="text-[13px] text-muted-foreground">
-                  {nctrBalancePoints.toLocaleString()} NCTR available to commit{' '}
-                  <a
-                    href="https://bountyhunter.nctr.live/lock"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    →
-                  </a>
+                  {nctrBalancePoints.toLocaleString()} NCTR available to commit
                 </p>
               )}
             </div>
@@ -177,7 +167,6 @@ export function StatusHero() {
                 <p style={{ fontFamily: 'var(--font-mono, "DM Mono", monospace)', fontSize: '18px', fontWeight: 500, color: '#E2FF6D' }}>
                   {lockBreakdown.total360.toLocaleString()} <span style={{ fontSize: '11px', color: '#5A5A58' }}>NCTR</span>
                 </p>
-                <NctrMarketReference nctrAmount={lockBreakdown.total360} />
                 <p style={{ fontFamily: 'var(--font-mono, "DM Mono", monospace)', fontSize: '10px', color: '#5A5A58', marginTop: '4px' }}>
                   Builds status
                 </p>
@@ -198,7 +187,6 @@ export function StatusHero() {
                 <p style={{ fontFamily: 'var(--font-mono, "DM Mono", monospace)', fontSize: '18px', fontWeight: 500, color: '#fff' }}>
                   {lockBreakdown.total90.toLocaleString()} <span style={{ fontSize: '11px', color: '#5A5A58' }}>NCTR</span>
                 </p>
-                <NctrMarketReference nctrAmount={lockBreakdown.total90} />
                 <p style={{ fontFamily: 'var(--font-mono, "DM Mono", monospace)', fontSize: '10px', color: '#E2FF6D', marginTop: '4px' }}>
                   Level up to 360LOCK →
                 </p>
@@ -219,7 +207,6 @@ export function StatusHero() {
                 <p style={{ fontFamily: 'var(--font-mono, "DM Mono", monospace)', fontSize: '18px', fontWeight: 500, color: '#fff' }}>
                   {availableNCTR.toLocaleString()} <span style={{ fontSize: '11px', color: '#5A5A58' }}>NCTR</span>
                 </p>
-                <NctrMarketReference nctrAmount={availableNCTR} />
               </div>
             )}
           </div>

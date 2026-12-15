@@ -18,7 +18,7 @@ interface HelpTooltipProps {
 // Predefined help content for common terms
 export const HELP_CONTENT = {
   nctr: "NCTR is earned through participation in NCTR Alliance and committed through 360LOCK for status.",
-  "360lock": "Commit your NCTR for 360 days to unlock higher status tiers and better rewards.",
+  "360lock": "Commit your NCTR for 360 days to reach higher status and open better rewards.",
   statusTier: "Your status sets how much you earn and which rewards open to you.",
   pendingNctr: "NCTR you've earned that hasn't been committed yet. Commit it via 360LOCK to increase your tier.",
   lockedNctr: "NCTR you've committed via 360LOCK. This determines your status tier.",

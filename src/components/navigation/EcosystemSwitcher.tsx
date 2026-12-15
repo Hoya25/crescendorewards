@@ -22,15 +22,10 @@ export function EcosystemSwitcher({ surface = "auto" }: EcosystemSwitcherProps) 
 
   return (
     <div className="w-full flex items-center justify-center" aria-label="Ecosystem apps">
-      <div className="grid grid-cols-3 w-full md:w-auto md:flex md:items-center text-[12px] uppercase tracking-[0.06em] md:tracking-[0.12em] font-medium">
+      <div className="grid grid-cols-2 w-full md:w-auto md:flex md:items-center text-[12px] uppercase tracking-[0.06em] md:tracking-[0.12em] font-medium">
         <a href="https://themall.nctr.live" className={cn(cell, otherName)}>
           <span>THE MALL</span>
           <span className={cn("font-normal", role)}>— Discover</span>
-        </a>
-        <span className={divider} aria-hidden="true" />
-        <a href="https://bountyhunter.nctr.live" className={cn(cell, otherName)}>
-          <span>BOUNTY HUNTER</span>
-          <span className={cn("font-normal", role)}>— Earn</span>
         </a>
         <span className={divider} aria-hidden="true" />
         <span

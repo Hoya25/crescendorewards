@@ -63,7 +63,7 @@ export default function JoinPage() {
             Create your account
           </a>
           <p className="mt-4 max-w-[560px]" style={{ ...muted, lineHeight: 1.6 }}>
-            Your alliance account is created on Bounty Hunter, where members earn. One account works across Crescendo and The Mall.
+            One account works across Crescendo and The Mall.
           </p>
           <p className="mt-4" style={muted}>
             Free to join. Your <InlineNctrMark surface="light" /> stays yours.

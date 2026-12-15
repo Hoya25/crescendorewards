@@ -84,7 +84,7 @@ export default function MembershipArrival() {
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 24, fontFamily: FONT_MONO, fontSize: 12, letterSpacing: '0.16em', color: 'var(--nctr-charcoal)' }}>
-            <span>EARN</span><span style={{ color: 'var(--nctr-charcoal)' }}>&rarr;</span><span>COMMIT</span><span style={{ color: 'var(--nctr-charcoal)' }}>&rarr;</span><span>UNLOCK</span>
+            <span>EARN</span><span style={{ color: 'var(--nctr-charcoal)' }}>&rarr;</span><span>COMMIT</span><span style={{ color: 'var(--nctr-charcoal)' }}>&rarr;</span><span>OPEN</span>
           </div>
 
           <button onClick={() => navigate('/dashboard')} style={{ marginTop: 26, background: 'var(--nctr-charcoal)', color: 'var(--nctr-paper)', fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '15px 0', textAlign: 'center', border: 'none', cursor: 'pointer', borderRadius: 0, width: '100%' }}>
