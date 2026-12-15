@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUnifiedUser } from '@/contexts/UnifiedUserContext';
 import { toast } from 'sonner';
 import { track } from '@/lib/track';
+import { claimsGrantedNow } from '@/lib/signupBonus';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { StepContribute } from './StepContribute';
@@ -53,9 +54,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         if (bonus?.awarded) {
           track('first_token_earned', { source: 'crescendo', amount: 25 });
         }
-        if (bonus?.success && bonus?.awarded && Number(bonus?.claims) > 0) {
-          claimsGranted = Number(bonus.claims);
-        }
+        claimsGranted = claimsGrantedNow(bonus);
 
         await refreshUnifiedProfile();
       } catch (err) {
