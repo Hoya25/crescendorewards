@@ -524,7 +524,7 @@ function Lock360Celebration({
     { label: 'Amount Committed', value: `${amount.toLocaleString()} NCTR` },
     { label: 'Commitment Duration', value: '360 Days' },
     { label: 'Status Tier', value: tierName, isBadge: true, badgeColor: tierColor, badgeEmoji: tierEmoji },
-    { label: 'Unlock Date', value: unlockDate },
+    { label: 'Commitment end date', value: unlockDate },
   ];
 
   return (

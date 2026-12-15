@@ -141,7 +141,7 @@ export function NextUnlocks() {
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">
-        At {nextTier?.display_name}, You Unlock:
+        At {nextTier?.display_name}, this opens:
       </h2>
 
       {loading ? (
