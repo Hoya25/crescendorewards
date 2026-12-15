@@ -14,7 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { NCTRLogo } from './NCTRLogo';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, Upload, Save, User, Mail, Wallet, Shield, LogOut, Link2, Unlink, RefreshCw, ExternalLink, Heart, Gift, X, Crown, ChevronRight, FileText, Check, Lock, TrendingUp, Sparkles, Truck, Package, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Upload, Save, User, Mail, Wallet, Shield, LogOut, Link2, Unlink, Heart, Gift, X, Crown, ChevronRight, FileText, Check, Lock, TrendingUp, Sparkles, Truck, Package, HelpCircle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { NotificationPreferences } from '@/components/profile/NotificationPreferences';
 import { Progress } from '@/components/ui/progress';
@@ -22,7 +22,6 @@ import { useAdminRole } from '@/hooks/useAdminRole';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useWalletAuth } from '@/hooks/useWalletAuth';
-import { useNCTRBalance } from '@/hooks/useNCTRBalance';
 import { getMembershipTierByNCTR } from '@/utils/membershipLevels';
 import { validateImageFile } from '@/lib/image-validation';
 import { compressImageWithStats, formatBytes } from '@/lib/image-compression';
@@ -98,7 +97,6 @@ export function ProfilePage() {
   const [avatarUrl, setAvatarUrl] = useState(unifiedProfile?.avatar_url);
   const { address, isConnected, linkWalletToAccount } = useWalletAuth();
   const [linkingWallet, setLinkingWallet] = useState(false);
-  const { balance: walletNCTRBalance, formattedBalance, isLoading: isLoadingBalance, contractAddress, refetch: refetchBalance } = useNCTRBalance();
   const [wishlistItems, setWishlistItems] = useState<any[]>([]);
   const [loadingWishlist, setLoadingWishlist] = useState(true);
   
@@ -638,57 +636,14 @@ export function ProfilePage() {
             {walletAddress && (
               <Card>
                 <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2">
-                      <Wallet className="w-5 h-5" />
-                      Wallet Balance
-                    </CardTitle>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => refetchBalance()}
-                      disabled={isLoadingBalance}
-                    >
-                      <RefreshCw className={`w-4 h-4 ${isLoadingBalance ? 'animate-spin' : ''}`} />
-                    </Button>
-                  </div>
-                  <CardDescription className="flex items-center gap-1">
-                    <NCTRLogo size="xs" /> tokens in your Base wallet
-                  </CardDescription>
+                  <CardTitle className="flex items-center gap-2">
+                    <Wallet className="w-5 h-5" />
+                    Your NCTR
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {isConnected ? (
                     <>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-muted-foreground">Wallet NCTR</span>
-                          <span className="text-2xl font-bold">
-                            {isLoadingBalance ? (
-                              <RefreshCw className="w-5 h-5 animate-spin" />
-                            ) : (
-                              `${parseFloat(formattedBalance).toLocaleString(undefined, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                              })}`
-                            )}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">Contract</span>
-                          <a
-                            href={`https://basescan.org/token/${contractAddress}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 text-primary hover:underline font-mono"
-                          >
-                            {contractAddress.slice(0, 6)}...{contractAddress.slice(-4)}
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        </div>
-                      </div>
-                      
-                      <Separator />
-                      
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
                           <span className="text-muted-foreground">Total NCTR</span>

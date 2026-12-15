@@ -77,12 +77,6 @@ export default function AboutPage() {
             <li>We are NOT Apillon's NCTR token on the Moonbeam blockchain</li>
             <li>We are NOT any other Nectar-branded token on centralized exchanges</li>
           </ul>
-          <p className="text-sm">
-            Verify the contract:{' '}
-            <code className="text-xs px-1.5 py-0.5 rounded" style={{ backgroundColor: '#1a1a1a', color: '#E2FF6D' }}>
-              0x973104fAa7F2B11787557e85953ECA6B4e262328
-            </code>
-          </p>
         </section>
 
         {/* Section 3 — Our Platforms */}

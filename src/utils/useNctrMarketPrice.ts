@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 const CACHE_KEY = 'nctr_market_price';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_AGE_MS = 60 * 60 * 1000;   // 1 hour hard expiry
-const DEXSCREENER_URL =
-  'https://api.dexscreener.com/latest/dex/tokens/0x973104fAa7F2B11787557e85953ECA6B4e262328';
+const PRICE_TIMEOUT_MS = 10_000;
 
 interface CachedPrice {
   price: number;
@@ -53,18 +53,14 @@ export function useNctrMarketPrice(): NctrMarketPrice {
 
     (async () => {
       try {
-        const res = await fetch(DEXSCREENER_URL);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const pairs: any[] = data?.pairs || [];
-        if (!pairs.length) throw new Error('No pairs found');
+        // The price is read from the get-nctr-price function.
+        const result = (await Promise.race([
+          supabase.functions.invoke('get-nctr-price', { body: {} }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), PRICE_TIMEOUT_MS)),
+        ])) as { data?: { nctr_usd?: number } | null; error?: unknown };
+        if (result?.error) throw new Error('Price unavailable');
 
-        // Find highest liquidity pair
-        const best = pairs.reduce((a: any, b: any) =>
-          (Number(b.liquidity?.usd) || 0) > (Number(a.liquidity?.usd) || 0) ? b : a
-        );
-
-        const priceUsd = Number(best.priceUsd);
+        const priceUsd = Number(result?.data?.nctr_usd);
         if (!priceUsd || isNaN(priceUsd)) throw new Error('Invalid price');
 
         writeCache(priceUsd);
