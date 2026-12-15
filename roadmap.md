@@ -24,5 +24,7 @@
 - [ ] Later slice: restyle pages that still have the old look inside the new frame (dashboard, profile and the others listed in the LIST-FRAME-1 report), including the unreadable white "YOUR NEXT MOVE" heading on the light-theme dashboard.
 - [x] EARN-TRUE-1 applied in the preview with Part D and Part G (2026-12-15); not published.
 - [ ] DASH-1: restage on top of EARN-TRUE-1 (Get Started card gone; this brief's Condition1 sentence wins over COPY 3). Waits on Anderson's "Proceed" and rulings.
-- [ ] "bounty" wording still in member view, no ruled replacement yet: welcome first step sentence, three lines in the commit window, three in the profile auto-commit switch, the "Bounty Reward" earnings label, and stored order notes shown in NCTR Earnings. Waits on Anderson's rulings.
-- [ ] /earn: the committed counter can stop on a negative number, and the Impact Engines card is squeezed at 1280. Reported only; waits on Anderson.
+- [x] EARN-TRUE-1b applied in the preview (2026-12-15): remaining "bounty" wording, footer line, /earn counter and Coming Soon cards; not published.
+- [ ] /earn at phone width: the Bounty Hunter and Invite Friends cards (All Ways to Earn) are squeezed by their earn label the same way the Coming Soon cards were. Reported; waits on Anderson.
+- [ ] Auto-commit switch: two lines still mention "Verified Long-Term Holder … 1 bonus NCTR for every 4 earned, unlocking with crew mechanics" and a "30-day clock". Reported; waits on Anderson's wording.
+- [ ] `check_referral_milestones` can be called by any signed-in member for any member id. It cannot pay today (no referral rows can be created), but it should check the caller. Needs a database change; waits on Anderson.

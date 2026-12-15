@@ -222,8 +222,8 @@ export function EarningOpportunityCard({
       
       {/* Content */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
-          <h3 className="font-bold text-base group-hover:text-primary transition-colors truncate">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+          <h3 className="font-bold text-base group-hover:text-primary transition-colors truncate max-w-full">
             {opportunity.name}
           </h3>
           {opportunity.isComingSoon && (
