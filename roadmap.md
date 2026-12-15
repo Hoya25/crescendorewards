@@ -31,5 +31,6 @@
 - [x] LANG-1 published (875b397) and statements D, E and the new Impact Engines description run on 2026-12-15 (1 row each); /earn checked on the live site.
 - [x] Impact Engines stored description replaced with Anderson's text.
 - [x] "Commitment end date" and "At (tier), this opens:" applied in the preview (not published).
-- [ ] Hidden dashboard block still says "Unlock at (tier)" and "Check back soon."; waits on Anderson's wording.
-- [ ] Store-order notices: new wording staged for `shopify-webhook` and a guarded statement for the 23 stored notices (Files, lang-1-follow-up.zip); neither applied. Waits on Anderson's "Proceed", his yes or no on removing the second "More Bounties Waiting" notice, and a ruling on the 19 stored second notices.
+- [x] Hidden dashboard block: "Opens at (tier)"; "Check back soon." deleted (preview, not published).
+- [x] Store-order notices (2026-12-15): `shopify-webhook` deployed with the new title and body and without the second notice; 23 stored notices rewritten; 19 stored second notices deleted.
+- [ ] Email to a store buyer with no account (`pending_purchase` in `send-account-notification`) still says "bounties" and "unlocking" and its button opens Bounty Hunter's sign-in. Waits on Anderson's wording.

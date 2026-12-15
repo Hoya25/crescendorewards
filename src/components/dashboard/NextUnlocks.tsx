@@ -155,7 +155,7 @@ export function NextUnlocks() {
       ) : unlocks.length === 0 ? (
         <Card className="border-dashed border-muted-foreground/20 bg-muted/30">
           <CardContent className="p-6 text-center text-sm text-muted-foreground">
-            Your next tier's catalog is rotating. Check back soon.
+            Your next tier's catalog is rotating.
           </CardContent>
         </Card>
       ) : (
@@ -194,7 +194,7 @@ export function NextUnlocks() {
                     </p>
                   )}
                   <p className="text-[10px] uppercase tracking-wide text-muted-foreground/60 mt-1">
-                    Unlock at {nextTier?.display_name}
+                    Opens at {nextTier?.display_name}
                   </p>
                 </div>
               </CardContent>

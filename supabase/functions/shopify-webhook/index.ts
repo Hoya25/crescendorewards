@@ -537,8 +537,8 @@ Deno.serve(async (req) => {
           await supabase.from('notifications').insert({
             user_id: authUserId,
             type: 'merch_bounty_unlock',
-            title: '🏆 Merch Bounties Unlocked!',
-            message: `Thanks for your purchase! You earned ${finalNctr.toLocaleString()} NCTR (${merchLockMultiplier}x merch × ${statusMultiplier}x ${tierAtTime} status). You have ${tierInfo.accessibleCount} merch bounties available.`,
+            title: 'You earned NCTR',
+            message: `Thanks for your purchase. You earned ${finalNctr.toLocaleString()} NCTR at NCTR Merch.`,
             metadata: {
               transaction_id: transaction.id,
               bounties_unlocked: tierInfo.accessibleCount,
@@ -553,31 +553,6 @@ Deno.serve(async (req) => {
             },
           });
 
-          if (tierInfo.tierName === 'bronze') {
-            await supabase.from('notifications').insert({
-              user_id: authUserId,
-              type: 'status_upgrade_prompt',
-              title: '🚀 More Bounties Waiting at Silver',
-              message: 'You unlocked Tier 1 merch bounties — complete them with 360LOCK and you are on your way to Silver status (13 for every 10).',
-              metadata: {
-                current_tier: 'bronze',
-                target_tier: 'silver',
-                locked_bounties: tierInfo.lockedCount,
-              },
-            });
-          } else if (tierInfo.tierName === 'silver') {
-            await supabase.from('notifications').insert({
-              user_id: authUserId,
-              type: 'status_upgrade_prompt',
-              title: '🔥 Tier 3 Bounties Waiting at Gold',
-              message: 'You have access to Tier 1 and Tier 2 merch bounties. Keep earning with 360LOCK to reach Gold (3 for every 2).',
-              metadata: {
-                current_tier: 'silver',
-                target_tier: 'gold',
-                locked_bounties: tierInfo.lockedCount,
-              },
-            });
-          }
         }
       } catch (bountyError) {
         console.error('Error processing merch bounty eligibility:', bountyError);
